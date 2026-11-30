@@ -1,0 +1,43 @@
+---
+layout: null
+permalink: /404.html
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>找不到页面 · LLMNews</title>
+</head>
+<body>
+  <main>
+    <h1>找不到页面</h1>
+    <p><a id="news-home" href="{{ '/' | relative_url }}">返回 LLMNews 首页</a></p>
+  </main>
+  <script>
+    (() => {
+      const home = new URL(document.getElementById('news-home').href);
+      const prefix = home.pathname + 'keyword=';
+      if (!location.pathname.startsWith(prefix)) return;
+
+      const segment = location.pathname.slice(prefix.length).replace(/\/$/, '');
+      if (!segment || segment.includes('/')) return;
+
+      let keyword;
+      try {
+        keyword = decodeURIComponent(segment);
+      } catch {
+        return;
+      }
+      if (!keyword.trim()) return;
+
+      home.search = location.search;
+      home.searchParams.set('keyword', keyword);
+      home.hash = location.hash;
+      location.replace(home.href);
+    })();
+  </script>
+</body>
+</html>
