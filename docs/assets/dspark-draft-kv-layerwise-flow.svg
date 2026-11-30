@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="680" viewBox="0 0 780 680" role="img" aria-labelledby="title desc">
+<title id="title">DSpark 目标前向、草稿 KV 和层级缓存的读写时序</title><desc id="desc">初始化登记草稿层的归属。写时等待草稿生成并写完 KV 后保存。读时，命中先返回，目标前向结束恢复草稿 KV，再由草稿模型读取。旧的名称不匹配会进入多余的等待。</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<style>text{font-family:'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif;fill:#0f172a}.title{font-size:31px;font-weight:700}.body,.strong,.section,.warning{font-size:19px}.strong,.section{font-weight:700}.small{font-size:16px;fill:#334155}.warning{fill:#9f1239}.ctrl{fill:#dbeafe;stroke:#88b4ef}.draft{fill:#fef3c7;stroke:#dfb462}.pool{fill:#dcfce7;stroke:#86c8a0}.arrow{stroke:#475569;stroke-width:2;fill:none}</style>
+<rect width="780" height="680" rx="16" fill="#f8fafc"/>
+<text x="36" y="44" class="title" text-anchor="start">DSpark：一份外部前缀要过两道门</text>
+<text x="36" y="72" class="body" text-anchor="start">写端等草稿写完；读端等草稿实际恢复。</text>
+<text x="144" y="110" class="strong" text-anchor="middle">目标模型</text>
+<text x="390" y="110" class="strong" text-anchor="middle">DSpark 草稿</text>
+<text x="636" y="110" class="strong" text-anchor="middle">外部缓存池</text>
+<path d="M36 194H744" stroke="#cbd5e1"/>
+<path d="M36 371H744" stroke="#cbd5e1"/>
+<path d="M36 578H744" stroke="#cbd5e1"/>
+<rect x="42" y="124" width="204" height="58" rx="9" class="ctrl"/>
+<text x="144" y="146" class="strong" text-anchor="middle">初始化时登记草稿层</text>
+<text x="144" y="168" class="small" text-anchor="middle">连接器按归属分流</text>
+<path d="M246 153H288" class="arrow" marker-end="url(#end)"/>
+<rect x="288" y="124" width="204" height="58" rx="9" class="draft"/>
+<text x="390" y="146" class="strong" text-anchor="middle">标识草稿缓存归属</text>
+<text x="390" y="168" class="small" text-anchor="middle">识别 SWA 别名</text>
+<path d="M492 153H534" class="arrow" marker-end="url(#end)"/>
+<rect x="534" y="124" width="204" height="58" rx="9" class="pool"/>
+<text x="636" y="146" class="strong" text-anchor="middle">建立层与缓存组映射</text>
+<text x="636" y="168" class="small" text-anchor="middle">在首次 forward 前完成</text>
+<text x="42" y="221" class="section" text-anchor="start">① 写入路径：草稿 KV 并不随目标前向一起写完</text>
+<rect x="42" y="242" width="204" height="58" rx="9" class="ctrl"/>
+<text x="144" y="264" class="strong" text-anchor="middle">目标 forward</text>
+<text x="144" y="286" class="small" text-anchor="middle">目标层保存照常运行</text>
+<path d="M246 271H288" class="arrow" marker-end="url(#end)"/>
+<rect x="288" y="242" width="204" height="58" rx="9" class="draft"/>
+<text x="390" y="264" class="strong" text-anchor="middle">DSpark propose</text>
+<text x="390" y="286" class="small" text-anchor="middle">把草稿 KV 写进切片</text>
+<path d="M492 271H534" class="arrow" marker-end="url(#end)"/>
+<rect x="534" y="242" width="204" height="58" rx="9" class="pool"/>
+<text x="636" y="264" class="strong" text-anchor="middle">wait_for_save</text>
+<text x="636" y="286" class="small" text-anchor="middle">补齐延迟保存的草稿切片</text>
+<text x="42" y="337" class="warning" text-anchor="start">旧路径：普通层 hook 先跑完，缓存组可能缺草稿切片。</text>
+<text x="42" y="400" class="section" text-anchor="start">② 读取路径：先查命中，再恢复草稿，最后实际消费</text>
+<rect x="534" y="420" width="204" height="58" rx="9" class="pool"/>
+<text x="636" y="442" class="strong" text-anchor="middle">外部前缀查找</text>
+<text x="636" y="464" class="small" text-anchor="middle">返回命中范围</text>
+<path d="M534 449H518V493H262V449H246" class="arrow" marker-end="url(#end)"/>
+<text x="390" y="516" class="small" text-anchor="middle">命中范围先到；页面未必已经可读</text>
+<rect x="42" y="420" width="204" height="58" rx="9" class="ctrl"/>
+<text x="144" y="442" class="strong" text-anchor="middle">目标 forward</text>
+<text x="144" y="464" class="small" text-anchor="middle">finish_forward 取草稿 KV</text>
+<path d="M246 449H288" class="arrow" marker-end="url(#end)"/>
+<rect x="288" y="420" width="204" height="58" rx="9" class="draft"/>
+<text x="390" y="442" class="strong" text-anchor="middle">草稿 KV 就绪</text>
+<text x="390" y="464" class="small" text-anchor="middle">进入 DSpark propose</text>
+<text x="42" y="548" class="warning" text-anchor="start">旧路径：.attn 未匹配 .swa_cache，草稿 hook 误入普通等待。</text>
+<text x="42" y="610" class="section" text-anchor="start">验收：记录命中 token、实际恢复、完成与输出对拍。</text>
+<text x="42" y="643" class="small" text-anchor="start">示意为 AscendStore 的层级路径；不等同于所有缓存后端。</text>
+</svg>
