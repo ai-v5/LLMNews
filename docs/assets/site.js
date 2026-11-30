@@ -7,7 +7,10 @@
   if (!search || !links.length || !empty || !clear) return;
 
   const sections = new Set(links.map((link) => link.dataset.navSection));
-  const requested = new URLSearchParams(window.location.search).get('section');
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get('section');
+  const keyword = params.get('keyword');
+  if (keyword !== null) search.value = keyword;
   const section = sections.has(requested) ? requested : 'all';
   const normalize = (value) => value.normalize('NFKC').trim().toLocaleLowerCase();
 
