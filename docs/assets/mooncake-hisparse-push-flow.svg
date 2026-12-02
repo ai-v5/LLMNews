@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="474" viewBox="0 0 600 474" role="img">
+<title>Mooncake V2 逐层 Push</title>
+<rect width="600" height="474" fill="#f5f8fb" rx="20"/>
+<g font-family="system-ui, Noto Sans CJK SC, sans-serif" fill="#153248">
+<text x="47" y="50" font-size="27" font-weight="700">每一层的 KV 怎么交接</text>
+<rect x="47" y="78" width="506" height="108" fill="#e6f2ff" rx="14"/>
+<circle cx="76" cy="107" r="15" fill="#1d4963"/><text x="76" y="113" fill="white" font-size="16" text-anchor="middle">1</text>
+<text x="103" y="114" font-size="21" font-weight="700">D 先准备目标地址</text>
+<text x="103" y="144" font-size="17">主机 Host Source  ←  Main KV</text>
+<text x="103" y="169" font-size="17">设备侧 Indexer  ←  索引 KV</text><path d="M300 187v17m-5-5 5 5 5-5" fill="none" stroke="#405a73" stroke-width="2"/>
+<rect x="47" y="207" width="506" height="108" fill="#e7f7f0" rx="14"/>
+<circle cx="76" cy="236" r="15" fill="#1d4963"/><text x="76" y="242" fill="white" font-size="16" text-anchor="middle">2</text>
+<text x="103" y="243" font-size="21" font-weight="700">P 每一层准备有效行</text>
+<text x="103" y="273" font-size="17">缓存恢复的前缀  ＋  新算出的后缀</text>
+<text x="103" y="298" font-size="17">只挑 D 仍缺少的那部分</text><path d="M300 316v17m-5-5 5 5 5-5" fill="none" stroke="#405a73" stroke-width="2"/>
+<rect x="47" y="336" width="506" height="108" fill="#fff0da" rx="14"/>
+<circle cx="76" cy="365" r="15" fill="#1d4963"/><text x="76" y="371" fill="white" font-size="16" text-anchor="middle">3</text>
+<text x="103" y="372" font-size="21" font-weight="700">发 WRITE，等写完再复用源槽</text>
+<text x="103" y="402" font-size="17">两端连续的地址段可合并</text>
+<text x="103" y="427" font-size="17">Mooncake DONE → D 可以继续生成</text>
+<text x="47" y="457" font-size="15" fill="#405a73">依据 vLLM-Ascend #23495 绘制。箭头示意先后，不代表耗时。</text></g>
+</svg>
