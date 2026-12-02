@@ -19,6 +19,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .skip-link:focus { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px; color: white; background: #161c4b; }
 .masthead { min-height: 96px; display: flex; align-items: center; gap: 24px; }
 .wordmark, .footer-brand { font-family: Georgia, serif; font-size: clamp(40px, 4.8vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -.07em; }
+.masthead-tagline { margin: 0; color: #56594f; font-size: clamp(12px, 1.22vw, 16px); font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
 .wordmark span { font-weight: 400; }
 .wordmark i { color: #a5c947; font-style: normal; }
 .header-rss { margin-left: auto; font-size: 11px; font-weight: 650; }
@@ -114,7 +115,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 36px); }
-  .masthead { min-height: 78px; }
+  .masthead { min-height: 78px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding-block: 14px; }
+  .masthead-tagline { grid-column: 1 / -1; grid-row: 2; }
+  .header-rss { grid-column: 2; grid-row: 1; }
   .wordmark { font-size: 43px; }
   .nav-links { gap: 0 20px; }
   .nav-links a { padding-block: 13px; }
