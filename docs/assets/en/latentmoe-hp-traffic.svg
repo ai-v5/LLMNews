@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="504" viewBox="0 0 720 504" role="img" aria-labelledby="t d" xml:lang="en">
+  <title id="t">Static HP exchanges and dynamic EP routing</title>
+  <desc id="d">Eight head slices occupy eight EP128 islands. Static head slices cross islands. Dynamic expert routing stays inside each island. Plan CP and state gathering separately.</desc>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="1" y="1" width="718" height="502" rx="20" fill="#f7fafc" stroke="#d4e0e6"/>
+    <rect x="26" y="27" width="5" height="25" rx="2" fill="#11766c" stroke="none"/>
+    <text x="43" y="49" font-size="21" fill="#11766c" font-weight="700" text-anchor="start">LLMNews / Supernode design 01</text>
+    <text x="28" y="99" font-size="37" fill="#102a3b" font-weight="700" text-anchor="start" style="font-size:31.8px">Static HP exchanges and dynamic EP routing</text>
+    <text x="29" y="136" font-size="21" fill="#415969" font-weight="400" text-anchor="start">HP8 × EP128 logical layout (3 islands shown)</text>
+    <text x="32" y="184" font-size="24" fill="#24569f" font-weight="700" text-anchor="start" style="font-size:22.5px">Across islands: exchange fixed slices at matching EP positions</text>
+    <rect x="31" y="207" width="658" height="51" rx="10" fill="#eff4f7" stroke="#d4e0e6"/>
+    <text x="47" y="241" font-size="23" fill="#102a3b" font-weight="700" text-anchor="start">Head 0</text>
+    <text x="154" y="241" font-size="23" fill="#11766c" font-weight="700" text-anchor="start">Dynamic EP128: dispatch / combine locally</text>
+    <rect x="642" y="219" width="24" height="25" rx="4" fill="#24569f" stroke="none"/>
+    <rect x="31" y="271" width="658" height="51" rx="10" fill="#e9f1ff" stroke="#d4e0e6"/>
+    <text x="47" y="305" font-size="23" fill="#102a3b" font-weight="700" text-anchor="start">Head 1</text>
+    <text x="154" y="305" font-size="23" fill="#11766c" font-weight="700" text-anchor="start">Dynamic EP128: dispatch / combine locally</text>
+    <rect x="642" y="283" width="24" height="25" rx="4" fill="#24569f" stroke="none"/>
+    <rect x="31" y="335" width="658" height="51" rx="10" fill="#eff4f7" stroke="#d4e0e6"/>
+    <text x="47" y="369" font-size="23" fill="#102a3b" font-weight="700" text-anchor="start">Head 7</text>
+    <text x="154" y="369" font-size="23" fill="#11766c" font-weight="700" text-anchor="start">Dynamic EP128: dispatch / combine locally</text>
+    <rect x="642" y="347" width="24" height="25" rx="4" fill="#24569f" stroke="none"/>
+    <line x1="654" y1="193" x2="654" y2="365" stroke="#24569f" stroke-width="3" stroke-dasharray="6 5"/>
+    <text x="31" y="417" font-size="22" fill="#415969" font-weight="400" text-anchor="start" style="font-size:18.5px">Backward/combine mirror the exchanges. Count CP and weight gathers separately.</text>
+    <rect x="28" y="440" width="664" height="43" rx="10" fill="#e3f5ef" stroke="none"/>
+    <text x="43" y="469" font-size="22" fill="#11766c" font-weight="700" text-anchor="start">1,024 positions can span smaller EP domains than EP1024</text>
+  </g>
+</svg>

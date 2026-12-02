@@ -2,7 +2,7 @@
 
 把公开、非敏感的每日 AI 新闻、每周 AI 专题和论文与开源项目解读，整理成可追溯的阅读体验。站点使用 GitHub Pages 和 Jekyll 构建；搜索和栏目筛选在浏览器中运行，不需要服务端或数据库。
 
-站点：<https://ai-v5.github.io/LLMNews/>
+站点：[中文](https://ai-v5.github.io/LLMNews/) · [English edition](https://ai-v5.github.io/LLMNews/en/) · [English RSS](https://ai-v5.github.io/LLMNews/en/feed.xml)
 
 [AI V5 项目导航](https://ai-v5.github.io/)收录本项目及其他公开项目。
 
@@ -45,6 +45,27 @@ sources:
 发布后可在仓库的 **Actions** 查看 Pages 构建状态；成功后访问文章和首页，检查链接、筛选及内容。Git 历史和公开 Pages 都是公开的，内部材料、个人敏感数据以及任何凭证都不应进入仓库。
 
 `last_modified_at` 是可选字段。已知实际发布日期时，可填入该日期。此后正文、相关链接或结构化数据有实质变更时更新该字段。请使用带引号的 `"YYYY-MM-DD"`，站点地图会将其作为 `lastmod` 输出。
+
+## 中英文配对发布
+
+中文稿仍按上面的模板写入 `docs/_posts/`。每篇英文全文放在 `docs/_en_posts/` 下的同名文件。保留原稿的 `date`、`section`、`demo` 和来源 URL，翻译标题、摘要、标签、来源说明、正文、表格和图注。含中文标注的图表及下载表格放在 `docs/assets/en/` 的对应相对位置。英文正文链接到其他本站文章时，使用该文章的英文地址。
+
+英文稿还需填写以下字段。日期为英文版实际发布或实质修订日期。原文指纹取当前中文 Markdown 文件的 SHA-256，统一以 LF 换行编码。中文稿修订后，先核对对应译文，再更新指纹。
+
+```yaml
+permalink: /en/YYYY/MM/DD/slug/
+translated_on: "YYYY-MM-DD"
+source_sha256: "<reviewed Chinese source hash>"
+```
+
+安装 Python 和 `PyYAML` 后运行以下命令。第一条输出指定文章的指纹，第二条核对全站配对、日期、栏目和来源。CI 还会用 GitHub Pages 构建器实际生成站点，检查文章访问路径、语言切换、canonical、RSS、站点地图与内部链接。
+
+```text
+python tools/check_editions.py --source-hash YYYY-MM-DD-slug.md
+python tools/check_editions.py
+```
+
+中文订阅保留在 `/LLMNews/feed.xml`，英文订阅位于 `/LLMNews/en/feed.xml`。两种语言的首页和订阅都按原稿日期排列。英文文章页另外标出英文版日期。
 
 ## 托管与交互边界
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 595" role="img" aria-labelledby="ttl desc" xml:lang="en">
+  <title id="ttl">How wide EP and DSpark share a decode step</title>
+  <desc id="desc">Blue: model ops · Purple: speculation · Orange: persistent state · Green: visible output</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" fill="#536b8c"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="718" height="593" rx="22" fill="#fcfdff" stroke="#d7e3f2"/>
+  <text x="25" y="36" fill="#122b4b" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start">How wide EP and DSpark share a decode step</text>
+  <text x="25" y="64" fill="#46607d" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start">Blue: model ops · Purple: speculation · Orange: persistent state · Green: visible output</text>
+  <rect x="25" y="87" width="670" height="63" rx="12" fill="#f2edff" stroke="#7959b2" stroke-width="1.4"/>
+  <text x="39" y="111" fill="#462a73" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">① Draft proposes candidates + confidence head</text>
+  <text x="39" y="134" fill="#462a73" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Keep a contiguous prefix per sequence. Set its budget from concurrency and throughput.</text>
+  <path d="M360 150 V175" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <rect x="25" y="180" width="670" height="75" rx="12" fill="#eaf3ff" stroke="#2763a5" stroke-width="1.4"/>
+  <text x="39" y="204" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">② Batched target forward: each DP rank runs its own attention</text>
+  <text x="39" y="227" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Read local KV and new queries. The MoE router selects experts for each position.</text>
+  <path d="M360 255 V278" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <rect x="25" y="283" width="670" height="75" rx="12" fill="#eaf3ff" stroke="#2763a5" stroke-width="1.4"/>
+  <text x="39" y="307" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">③ Dispatch tokens → expert GEMMs → combine on the source rank</text>
+  <text x="39" y="330" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Wide EP shards expert weights. EPLB replicates hot experts to relieve slow ranks.</text>
+  <path d="M360 358 V382" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <rect x="25" y="387" width="670" height="62" rx="12" fill="#f2edff" stroke="#7959b2" stroke-width="1.4"/>
+  <text x="39" y="411" fill="#462a73" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">④ Verify and sample to locate the first rejection</text>
+  <text x="39" y="434" fill="#462a73" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Example [A, B, C, D]: A and B pass, C fails. Discard the candidate states for C and D.</text>
+  <path d="M171 449 V478" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <path d="M492 449 V478" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <rect x="25" y="483" width="322" height="64" rx="12" fill="#e9f8f2" stroke="#237b64" stroke-width="1.4"/>
+  <text x="39" y="507" fill="#16493d" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">⑤a Stream confirmed tokens</text>
+  <text x="39" y="530" fill="#16493d" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Commit A and B. Target corrects C.</text>
+  <rect x="373" y="483" width="322" height="64" rx="12" fill="#fff1e5" stroke="#be662c" stroke-width="1.4"/>
+  <text x="387" y="507" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" style="font-size:15.6px">⑤b Update KV at the accepted boundary</text>
+  <text x="387" y="530" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Keep only accepted KV in the prefix</text>
+  <text x="26" y="574" fill="#263e60" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="start" style="font-size:14.1px">Output/device ≈ concurrency × steps/s × commits/step at steady state. Track operator work separately.</text>
+</svg>

@@ -6,10 +6,14 @@ layout: null
   <url><loc>{{ '/' | absolute_url | xml_escape }}</loc></url>
   <url><loc>{{ '/disclaimer/' | absolute_url | xml_escape }}</loc></url>
   <url><loc>{{ '/privacy/' | absolute_url | xml_escape }}</loc></url>
-  {% for post in site.posts %}
+  <url><loc>{{ '/en/' | absolute_url | xml_escape }}</loc></url>
+  <url><loc>{{ '/en/disclaimer/' | absolute_url | xml_escape }}</loc></url>
+  <url><loc>{{ '/en/privacy/' | absolute_url | xml_escape }}</loc></url>
+  {% assign articles = site.posts | concat: site.en_posts %}
+  {% for post in articles %}
   <url>
     <loc>{{ post.url | absolute_url | xml_escape }}</loc>
-    {% if post.last_modified_at %}<lastmod>{{ post.last_modified_at | xml_escape }}</lastmod>{% endif %}
+    {% assign updated = post.translated_on | default: post.last_modified_at %}{% if updated %}<lastmod>{{ updated | xml_escape }}</lastmod>{% endif %}
   </url>
   {% endfor %}
 </urlset>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 555" role="img" aria-labelledby="t d" xml:lang="en">
+  <title id="t">What drives HBM traffic in a decode step?</title>
+  <desc id="d">Weight and KV reads, execution rows and the conversion from bytes per step to bandwidth</desc>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#516b8c"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="738" height="553" rx="19" fill="#fbfdff" stroke="#d8e3ef"/>
+  <text x="26" y="42" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#142b49" font-weight="700">What drives HBM traffic in a decode step?</text>
+  <text x="26" y="71" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#46607d" font-weight="400">One rank. Verification, cross-layer sharing and on-chip reuse affect actual bytes.</text>
+  <rect x="26" y="96" width="323" height="107" rx="11" fill="#fff2e8" stroke="#b76534" stroke-width="1.4"/>
+  <text x="41" y="125" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#142b49" font-weight="700">① Weight reads</text>
+  <text x="41" y="149" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400" style="font-size:14.8px">This rank's expert shards + shared weights</text>
+  <text x="41" y="172" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400">One step's reads serve multiple tokens</text>
+  <rect x="389" y="96" width="325" height="107" rx="11" fill="#fff2e8" stroke="#b76534" stroke-width="1.4"/>
+  <text x="404" y="125" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#142b49" font-weight="700">② KV reads</text>
+  <text x="404" y="149" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400" style="font-size:14.0px">Long index scan + top-K KV + 128-token window</text>
+  <text x="404" y="172" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400" style="font-size:13.4px">Per sequence, reuse reads across verification rows</text>
+  <path d="M187 203 V221 H282 V243" fill="none" stroke="#516b8c" stroke-width="2.4" marker-end="url(#m)"/>
+  <path d="M552 203 V221 H458 V243" fill="none" stroke="#516b8c" stroke-width="2.4" marker-end="url(#m)"/>
+  <rect x="105" y="248" width="530" height="79" rx="11" fill="#eaf3ff" stroke="#2763a5" stroke-width="1.4"/>
+  <text x="120" y="277" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#142b49" font-weight="700">③ Target: attention → MoE → verification</text>
+  <text x="120" y="301" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400">Process Q rows, commit τ tokens/sequence. Rejections still cost work.</text>
+  <path d="M370 327 V352" fill="none" stroke="#516b8c" stroke-width="2.4" marker-end="url(#m)"/>
+  <rect x="105" y="357" width="530" height="80" rx="11" fill="#e9f8f2" stroke="#2d7867" stroke-width="1.4"/>
+  <text x="120" y="386" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#142b49" font-weight="700">④ From bytes per step to bandwidth utilization</text>
+  <text x="120" y="410" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#142b49" font-weight="400" style="font-size:14.5px">Steps/s × (weight, KV, activation and workspace bytes) ÷ rated HBM bandwidth</text>
+  <text x="27" y="478" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#254562" font-weight="700">Output tokens/s and executed rows/s differ. Measure inter-device traffic separately.</text>
+  <text x="27" y="514" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#254562" font-weight="400">890 B/token measures global KV storage density. HBM traffic per decode token varies.</text>
+</svg>

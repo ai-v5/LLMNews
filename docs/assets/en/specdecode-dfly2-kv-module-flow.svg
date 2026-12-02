@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="814" viewBox="0 0 720 814" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">DFly2 drafts from target-selected KV</title>
+  <desc id="desc">The previous target verification cached the top-k indices from the row before the anchor, plus KV latents for the paired layer. The draft gathers these positions and the local window. The KV, anchor and mask slots feed the parallel draft layer. A lightweight correction precedes target verification.</desc>
+  <defs>
+    <marker id="arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#344e61"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#235598"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#0e6b59"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#964b10"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b4098"/>
+    </marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="1" y="1" width="718" height="812" rx="22" fill="#f7fafc" stroke="#cbd9e2"/>
+    <rect x="28" y="31" width="6" height="24" rx="3" fill="#0e6b59" stroke="none"/>
+    <text x="46" y="51" fill="#0e6b59" font-size="20" font-weight="700" text-anchor="start">LLMNews / Speculative decoding</text>
+    <text x="28" y="101" fill="#122a3a" font-size="37" font-weight="700" text-anchor="start">DFly2 drafts from target-selected KV</text>
+    <text x="29" y="139" fill="#344e61" font-size="23" font-weight="400" text-anchor="start">Example: one paired sparse layer in DS-V4.1 Flash</text>
+    <rect x="124" y="163" width="472" height="70" rx="11" fill="#e8f1ff" stroke="#cbd9e2"/>
+    <text x="360.0" y="193" fill="#235598" font-size="28" font-weight="700" text-anchor="middle">Previous target verification</text>
+    <text x="360.0" y="220" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Row A−1 predicts anchor A</text>
+    <path d="M360 233 V251 H192 V273" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-b)"/>
+    <path d="M360 251 H528 V273" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-b)"/>
+    <rect x="28" y="275" width="329" height="84" rx="11" fill="#e8f1ff" stroke="#cbd9e2"/>
+    <text x="192.5" y="305" fill="#235598" font-size="25" font-weight="700" text-anchor="middle">Indices: top-512</text>
+    <text x="192.5" y="332" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle" style="font-size:19.4px">Distant positions selected at row A−1</text>
+    <rect x="363" y="275" width="329" height="84" rx="11" fill="#e8f1ff" stroke="#cbd9e2"/>
+    <text x="527.5" y="305" fill="#235598" font-size="25" font-weight="700" text-anchor="middle">Data: target KV latents</text>
+    <text x="527.5" y="332" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Read the paired layer cache</text>
+    <path d="M192 359 V385 H360 V410" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-b)"/>
+    <path d="M528 359 V385 H360" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="97" y="414" width="526" height="66" rx="11" fill="#e0f4ed" stroke="#cbd9e2"/>
+    <text x="360.0" y="444" fill="#0e6b59" font-size="28" font-weight="700" text-anchor="middle">Read indexed and local KV history</text>
+    <text x="360.0" y="471" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">512 distant + 128 local positions</text>
+    <path d="M360 480 V509" fill="none" stroke="#0e6b59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-g)"/>
+    <rect x="82" y="518" width="556" height="88" rx="11" fill="#e0f4ed" stroke="#cbd9e2"/>
+    <text x="360.0" y="548" fill="#0e6b59" font-size="28" font-weight="700" text-anchor="middle">Block-parallel draft layer</text>
+    <text x="360.0" y="575" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">History KV + anchor + 5 draft slots</text>
+    <text x="360.0" y="599" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle" style="font-size:21.3px">Also inject the final hidden state that produced the anchor</text>
+    <path d="M360 606 V631" fill="none" stroke="#964b10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-a)"/>
+    <rect x="82" y="639" width="556" height="68" rx="11" fill="#fff0dc" stroke="#cbd9e2"/>
+    <text x="360.0" y="669" fill="#964b10" font-size="28" font-weight="700" text-anchor="middle" style="font-size:24.5px">Sequential slot correction → target verification</text>
+    <text x="360.0" y="696" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle" style="font-size:18.6px">Use prior slots and shared context. The target confirms the output.</text>
+    <rect x="28" y="740" width="664" height="48" rx="10" fill="#e8f1ff" stroke="none"/>
+    <text x="45" y="772" fill="#235598" font-size="22" font-weight="700" text-anchor="start">All slots in a layer reuse indices, skipping a full-history scan.</text>
+  </g>
+</svg>

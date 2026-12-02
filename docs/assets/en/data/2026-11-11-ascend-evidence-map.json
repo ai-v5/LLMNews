@@ -1,0 +1,2416 @@
+{
+  "title": "Evidence map of Ascend papers and open-source projects",
+  "checked_on": "2026-11-11",
+  "scope": "A non-exhaustive survey of public materials. Each record represents one table entry in the article. These entries do not count unique institutions, models, users or chips.",
+  "evidence_legend": {
+    "A": "The primary paper, report, model card or experimental materials report an actual run. Firsthand community reports are marked separately. LLMNews did not independently reproduce them.",
+    "B": "Executable implementation of device, distributed or operator support. Hardware validation may cover only part of the feature set.",
+    "C": "Official support statement or guide. Production use requires separate evidence.",
+    "D": "Unverified, conflicting, simulated or lead-only evidence. Excluded from confirmed hardware-use findings."
+  },
+  "records": [
+    {
+      "id": "ascend-001",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "PanGu-α, 2021",
+      "fields": {
+        "Work and public version": "PanGu-α, 2021",
+        "Team or source": "Joint team including Huawei and Peng Cheng Laboratory",
+        "Explicit Ascend use": "2,048 Ascend 910s for language-model training up to 200B parameters",
+        "Evidence and limits": "A. Original paper. The original 910 is distinct from the 910B."
+      },
+      "sources": [
+        {
+          "title": "Original paper",
+          "url": "https://arxiv.org/abs/2104.12369"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-002",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "PanGu-Σ, 2023",
+      "fields": {
+        "Work and public version": "PanGu-Σ, 2023",
+        "Team or source": "Huawei-led",
+        "Explicit Ascend use": "1.085T-parameter sparse model, 512 Ascend 910s, 329B training tokens",
+        "Evidence and limits": "A. v1 paper. Extended PanGu-α into a sparse model rather than initializing entirely from scratch. Total and per-token active parameter counts differ."
+      },
+      "sources": [
+        {
+          "title": "v1 paper",
+          "url": "https://arxiv.org/html/2303.10845v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-003",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "CodeGeeX, KDD 2023, trained in 2022",
+      "fields": {
+        "Work and public version": "CodeGeeX, KDD 2023, trained in 2022",
+        "Team or source": "Led by Tsinghua and Zhipu, with Huawei collaborators",
+        "Explicit Ascend use": "13B code model, 1,536 Ascend 910s on 192 nodes, 850B tokens over about two months",
+        "Evidence and limits": "A. v2, Section 2.3 and Tables 2/3. Original implementation used MindSpore 1.7. The public PyTorch version does not identify the original training stack."
+      },
+      "sources": [
+        {
+          "title": "v2, Section 2.3 and Tables 2/3",
+          "url": "https://arxiv.org/html/2303.17568v2"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-004",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "FRAME, ACL Findings 2025",
+      "fields": {
+        "Work and public version": "FRAME, ACL Findings 2025",
+        "Team or source": "Meituan, Peking University, Beihang and Tsinghua",
+        "Explicit Ascend use": "3B pretraining experiments used 512 910Bs for over 180 hours per model. The 1.3B experiments used 96 cards.",
+        "Evidence and limits": "A. Appendix B.1. Read the budgets separately for each model size."
+      },
+      "sources": [
+        {
+          "title": "Appendix B.1",
+          "url": "https://aclanthology.org/2025.findings-acl.1040.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-005",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Haidass-143M-v1 / 1.5, 2026",
+      "fields": {
+        "Work and public version": "Haidass-143M-v1 / 1.5, 2026",
+        "Team or source": "DALabCommunity",
+        "Explicit Ascend use": "v1 model card reports about 100B tokens from scratch on 64 910Bs. v1.5 reports about 400B tokens and MindSpeed-LLM.",
+        "Evidence and limits": "A, author model cards, v1 and 1.5. These were not peer reviewed. The v1 card count cannot be assumed for v1.5."
+      },
+      "sources": [
+        {
+          "title": "v1",
+          "url": "https://huggingface.co/DALabCommunity/Haidass-143M-v1"
+        },
+        {
+          "title": "1.5",
+          "url": "https://huggingface.co/DALabCommunity/Haidass1.5-143M"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-006",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Pangu Ultra, 2025",
+      "fields": {
+        "Work and public version": "Pangu Ultra, 2025",
+        "Team or source": "Huawei-led",
+        "Explicit Ascend use": "135B dense model, 8,192 Ascend NPUs, 13.2T tokens",
+        "Evidence and limits": "A. v1 report. The source identifies the NPU platform without specifying 910B."
+      },
+      "sources": [
+        {
+          "title": "v1 report",
+          "url": "https://arxiv.org/html/2504.07866v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-007",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Pangu Ultra MoE, 2025",
+      "fields": {
+        "Work and public version": "Pangu Ultra MoE, 2025",
+        "Team or source": "Huawei-led",
+        "Explicit Ascend use": "718B MoE trained on about 6K Ascend NPUs",
+        "Evidence and limits": "A. v1 report. A separate publication from the previous report. More specific chip identification would be an inference."
+      },
+      "sources": [
+        {
+          "title": "v1 report",
+          "url": "https://arxiv.org/html/2505.04519v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-008",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "TeleChat2 / 2.5 / T1, 2025",
+      "fields": {
+        "Work and public version": "TeleChat2 / 2.5 / T1, 2025",
+        "Team or source": "China Telecom team",
+        "Explicit Ascend use": "Reports an Atlas 900 A2 training cluster of up to 8,000 Ascend NPUs",
+        "Evidence and limits": "A. Report. The text does not specify 910B. Cluster size is distinct from the number of devices allocated to each experiment."
+      },
+      "sources": [
+        {
+          "title": "Report",
+          "url": "https://arxiv.org/html/2507.18013v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-009",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "TeleChat3-MoE, 2025",
+      "fields": {
+        "Work and public version": "TeleChat3-MoE, 2025",
+        "Team or source": "Joint team including China Telecom and Huawei",
+        "Explicit Ascend use": "MoE family from 105B to over 1T with reported end-to-end training on Ascend clusters",
+        "Evidence and limits": "A. Report. More specific identification as 910B is unverified. The project includes Huawei participation."
+      },
+      "sources": [
+        {
+          "title": "Report",
+          "url": "https://arxiv.org/html/2512.24157v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-010",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "JIUTIAN-139MoE, 2024",
+      "fields": {
+        "Work and public version": "JIUTIAN-139MoE, 2024",
+        "Team or source": "China Mobile Jiutian",
+        "Explicit Ascend use": "The original report explicitly describes migrating from A800 to 910B and continuing training",
+        "Evidence and limits": "A, incomplete stage details. §2.5. The 910B-stage card count, token count and duration are not disaggregated. “Two months on 896 910Bs” is unsupported."
+      },
+      "sources": [
+        {
+          "title": "§2.5",
+          "url": "https://www.modelscope.cn/models/JiuTian-AI/JIUTIAN-139MoE-chat/resolve/master/JIUTIAN-139MOE%20TECHNICAL%20REPORT.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-011",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Open-Sora-Plan v1.5.0",
+      "fields": {
+        "Work and public version": "Open-Sora-Plan v1.5.0",
+        "Team or source": "Peking University YuanGroup / LanguageBind community",
+        "Explicit Ascend use": "512/384/256/256 910Bs in four image stages and 512 in each of five video stages",
+        "Evidence and limits": "A. Official version report. An 8.5B video generation model using MindSpeed-MM. Counts apply specifically to v1.5."
+      },
+      "sources": [
+        {
+          "title": "Official version report",
+          "url": "https://huggingface.co/LanguageBind/Open-Sora-Plan-v1.5.0/blob/main/Report-V1.5.0.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-012",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Intern Lumina U2, October 2026, v1",
+      "fields": {
+        "Work and public version": "Intern Lumina U2, October 2026, v1",
+        "Team or source": "Shanghai AI Laboratory-led, with university and Huawei authors",
+        "Explicit Ascend use": "1,024 910Bs at each of five training stages, plus Ascend inference and evaluation paths",
+        "Evidence and limits": "A. Section 5.2 and Appendix D. Built on LLaDA2.0-mini, so this does not show language-base pretraining from scratch. The 1,024 cards describe training, not a requirement per inference run."
+      },
+      "sources": [
+        {
+          "title": "Section 5.2 and Appendix D",
+          "url": "https://arxiv.org/html/2610.20818v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-013",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "DiC, CVPR 2025, v2",
+      "fields": {
+        "Work and public version": "DiC, CVPR 2025, v2",
+        "Team or source": "Peking University, Beijing University of Posts and Telecommunications, Huawei",
+        "Explicit Ascend use": "DiC-XL / H image diffusion models trained on eight 910Bs",
+        "Evidence and limits": "A. §4.1. Throughput used one A100 and cannot be reported as 910B inference speed."
+      },
+      "sources": [
+        {
+          "title": "§4.1",
+          "url": "https://arxiv.org/html/2501.00603v2"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-014",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "MindVL, September 2025, v1",
+      "fields": {
+        "Work and public version": "MindVL, September 2025, v1",
+        "Team or source": "Huawei",
+        "Explicit Ascend use": "MindVL-8B / 32B trained on a thousand-card-scale 910B cluster",
+        "Evidence and limits": "A. Sections 2 and 4.2.2. The source does not give an exact 1,024 cards. The models use existing Qwen2.5ViT and Qwen3 / DeepSeek V3 language bases, so this was not language-model training from scratch."
+      },
+      "sources": [
+        {
+          "title": "Sections 2 and 4.2.2",
+          "url": "https://arxiv.org/html/2509.11662v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-015",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "BitCPM-CANN, 2026 model cards",
+      "fields": {
+        "Work and public version": "BitCPM-CANN, 2026 model cards",
+        "Team or source": "OpenBMB",
+        "Explicit Ascend use": "Distributed quantization-aware training on 910B with Megatron-LM and MindSpeed for 0.5B / 1B / 3B / 8B models",
+        "Evidence and limits": "A, author model card. Official description. A separate 16-card 910C throughput report is outside the 910B result. Released weights use fake-quantized floating point."
+      },
+      "sources": [
+        {
+          "title": "Official description",
+          "url": "https://huggingface.co/openbmb/BitCPM-CANN-8B"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-016",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "OSUM-Pangu, March 2026, v1",
+      "fields": {
+        "Work and public version": "OSUM-Pangu, March 2026, v1",
+        "Team or source": "ASLP, Northwestern Polytechnical University",
+        "Explicit Ascend use": "Based on openPangu 7B, uses Ascend for both training and inference",
+        "Evidence and limits": "A. Report. Without an explicit 910 SKU, this is outside the confirmed 910B list."
+      },
+      "sources": [
+        {
+          "title": "Report",
+          "url": "https://arxiv.org/html/2603.10862v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-017",
+      "record_type": "paper_or_report",
+      "category": "Large-model and multimodal training",
+      "name": "Spark-Audio 1.0, October 2026, v1",
+      "fields": {
+        "Work and public version": "Spark-Audio 1.0, October 2026, v1",
+        "Team or source": "iFLYTEK",
+        "Explicit Ascend use": "Reports training audio models on domestic platforms including 910B and Hygon BW1000",
+        "Evidence and limits": "A. Report. No per-stage breakdown between the two chips supports a claim of exclusive 910B use throughout."
+      },
+      "sources": [
+        {
+          "title": "Report",
+          "url": "https://arxiv.org/html/2610.31292v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-018",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "Spark-Prover-X1, v3",
+      "fields": {
+        "Work and public version": "Spark-Prover-X1, v3",
+        "Team or source": "iFLYTEK Research",
+        "Explicit Ascend use": "512 910Bs for continued pretraining of a 7B model, 256 for Prover SFT, 128 for Formalizer SFT and 320 for GRPO",
+        "Evidence and limits": "A. §4.2. CPT, SFT and RL build on an existing mathematics base model. The work does not establish foundation LLM training from scratch."
+      },
+      "sources": [
+        {
+          "title": "§4.2",
+          "url": "https://arxiv.org/html/2511.13043v3"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-019",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "SummOrchestra / Beyond Overlap Metrics, ACL Findings 2026",
+      "fields": {
+        "Work and public version": "SummOrchestra / Beyond Overlap Metrics, ACL Findings 2026",
+        "Team or source": "Zhejiang Normal University, Huawei and other universities",
+        "Explicit Ascend use": "Eight 64GB 910Bs for SFT followed by GRPO on Qwen2.5 / Qwen3 dialogue summarization models",
+        "Evidence and limits": "A. §4.1. The hardware applies to the authors’ trained models. It does not identify the hardware running the external GPT teacher or judge."
+      },
+      "sources": [
+        {
+          "title": "§4.1",
+          "url": "https://aclanthology.org/2026.findings-acl.1161.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-020",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "verl Async RL Training Tuning Guide, 2026-10-26",
+      "fields": {
+        "Work and public version": "verl Async RL Training Tuning Guide, 2026-10-26",
+        "Team or source": "Official verl engineering report",
+        "Explicit Ascend use": "Tunes asynchronous RL resource allocation and pipelines on 910B for Qwen3-30B, Qwen3.5-35B, Qwen3-Omni and others",
+        "Evidence and limits": "A, engineering report. Original. Full run configurations are undisclosed. Local gains cannot be generalized across tasks. The URL date differs from the page publication date."
+      },
+      "sources": [
+        {
+          "title": "Original",
+          "url": "https://verl-project.github.io/posts/2026-10-23-async-rl-training-tuning/"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-021",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "MindSpeed RL, July 2025, v1",
+      "fields": {
+        "Work and public version": "MindSpeed RL, July 2025, v1",
+        "Team or source": "Official Ascend training system",
+        "Explicit Ascend use": "End-to-end comparison on 16 Ascend NPUs. A 671B MoE scales to 384 devices with 128GB each.",
+        "Evidence and limits": "A. Experimental setup. No specific 910 SKU. Only certain experiments used 384 cards. See below for maintenance status."
+      },
+      "sources": [
+        {
+          "title": "Experimental setup",
+          "url": "https://arxiv.org/html/2507.19017v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-022",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "Pangu Embedded, May 2025, v1",
+      "fields": {
+        "Work and public version": "Pangu Embedded, May 2025, v1",
+        "Team or source": "Huawei-led",
+        "Explicit Ascend use": "GRPO on a 7B model, with 1,024 Ascend NPUs for policy training/inference and another 256 for the reference model",
+        "Evidence and limits": "A. §2.6. No specific 910 SKU. Combining the pools into 1,280 policy devices would misstate the allocation."
+      },
+      "sources": [
+        {
+          "title": "§2.6",
+          "url": "https://arxiv.org/html/2505.22375v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-023",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "Attention Editing, April 2026, v1",
+      "fields": {
+        "Work and public version": "Attention Editing, April 2026, v1",
+        "Team or source": "China Merchants Bank AI Lab",
+        "Explicit Ascend use": "Converts Qwen3 attention to MLA / GateSWA and distills it on a 910B cluster, plus a separate single-910B inference experiment",
+        "Evidence and limits": "A. Sections 5.2 and 6.2. Training card count is undisclosed. Figure 4 explicitly uses H800, precluding a claim that all experiments used 910B."
+      },
+      "sources": [
+        {
+          "title": "Sections 5.2 and 6.2",
+          "url": "https://arxiv.org/html/2604.05688v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-024",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "Enhancing Cross-Lingual Emotion Detection with Data Augmentation and Token-Label Mapping, WASSA 2024",
+      "fields": {
+        "Work and public version": "Enhancing Cross-Lingual Emotion Detection with Data Augmentation and Token-Label Mapping, WASSA 2024",
+        "Team or source": "China Telecom Cloud team",
+        "Explicit Ascend use": "Eight 64GB 910Bs for fine-tuning on cross-lingual emotion recognition and trigger detection",
+        "Evidence and limits": "A. §4. Task-model experiments with XLM-R and others, distinct from large language model pretraining."
+      },
+      "sources": [
+        {
+          "title": "§4",
+          "url": "https://aclanthology.org/2024.wassa-1.53.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-025",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "Decoding Matters, EMNLP 2024",
+      "fields": {
+        "Work and public version": "Decoding Matters, EMNLP 2024",
+        "Team or source": "University of Science and Technology of China, National University of Singapore and Huawei",
+        "Explicit Ascend use": "Recommendation decoding experiments on six datasets, reporting a single 32GB 910B",
+        "Evidence and limits": "A. §6.1. The work concerns recommendation decoding and provides no evidence of general LLM cluster training."
+      },
+      "sources": [
+        {
+          "title": "§6.1",
+          "url": "https://aclanthology.org/2024.emnlp-main.589.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-026",
+      "record_type": "paper_or_report",
+      "category": "Continued training, reinforcement learning and task studies",
+      "name": "ECHO-LLaMA, EMNLP Industry 2025",
+      "fields": {
+        "Work and public version": "ECHO-LLaMA, EMNLP Industry 2025",
+        "Team or source": "Huawei Toronto Ascend team and University of Waterloo",
+        "Explicit Ascend use": "Conversion to a shared-KV LLaMA architecture and training performance comparisons on V100 and 910B",
+        "Evidence and limits": "A. Paper. Includes short training-step benchmarks rather than a full large-model training run from scratch."
+      },
+      "sources": [
+        {
+          "title": "Paper",
+          "url": "https://aclanthology.org/2025.emnlp-industry.156.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-027",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "xLLM Technical Report, October 2025, v1, JD with universities",
+      "fields": {
+        "Work and public version": "xLLM Technical Report, October 2025, v1, JD with universities",
+        "Platform and use": "910B / 910C inference serving. DeepSeek-R1 used 16 910Bs or eight 910Cs, with deployment reported in JD businesses.",
+        "Traceable evidence": "A. §5",
+        "Interpretation limits": "The framework speedups are tied to software versions, models and SLOs. They do not establish chip superiority over NVIDIA."
+      },
+      "sources": [
+        {
+          "title": "§5",
+          "url": "https://arxiv.org/html/2510.14686v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-028",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Serving Large Language Models on Huawei CloudMatrix384, 2025, v3, Huawei and SiliconFlow",
+      "fields": {
+        "Work and public version": "Serving Large Language Models on Huawei CloudMatrix384, 2025, v3, Huawei and SiliconFlow",
+        "Platform and use": "System of 384 dual-die NPUs called Ascend 910 in the paper. Section 5.1 allocates 256, with 96 for prefill and 160 for decode.",
+        "Traceable evidence": "A. Section 5.1 and Table 2",
+        "Interpretation limits": "We retain the reported model name. “910” identifies neither a 910B nor the original 2019 model here. 384 is system capacity. Perfect EPLB is an idealized projection."
+      },
+      "sources": [
+        {
+          "title": "Section 5.1 and Table 2",
+          "url": "https://arxiv.org/html/2506.12708v3"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-029",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Large-model serving Field Study, July 2026, v1",
+      "fields": {
+        "Work and public version": "Large-model serving Field Study, July 2026, v1",
+        "Platform and use": "16-device Ascend 910 system, CANN / vLLM-Ascend, MoE and multimodal inference",
+        "Traceable evidence": "A, author field report. Abstract",
+        "Interpretation limits": "A single-author report with no explicit B/C variant. Its evidentiary weight differs from independently reproducible multi-party benchmarks."
+      },
+      "sources": [
+        {
+          "title": "Abstract",
+          "url": "https://arxiv.org/abs/2607.08215"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-030",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "THOR, AAAI 2021",
+      "fields": {
+        "Work and public version": "THOR, AAAI 2021",
+        "Platform and use": "ResNet-50 training and second-order optimization on 8 / 256 Ascend 910s",
+        "Traceable evidence": "A. Conference paper",
+        "Interpretation limits": "Evidence for vision training and optimizer research, outside LLM workloads."
+      },
+      "sources": [
+        {
+          "title": "Conference paper",
+          "url": "https://ojs.aaai.org/index.php/AAAI/article/view/16867"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-031",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "APOLLO, MLSys 2022",
+      "fields": {
+        "Work and public version": "APOLLO, MLSys 2022",
+        "Platform and use": "Section 6.4 trains BERT and PanGu-α 2.6B on Ascend 910, including 64 / 128-card settings",
+        "Traceable evidence": "A. Conference paper",
+        "Interpretation limits": "Section 6.6 runs inference on GPUs. The experiments span platforms."
+      },
+      "sources": [
+        {
+          "title": "Conference paper",
+          "url": "https://proceedings.mlsys.org/paper_files/paper/2022/file/e175e8a86d28d935be4f43719651f86d-Paper.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-032",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "RazorAttention, ICLR 2025",
+      "fields": {
+        "Work and public version": "RazorAttention, ICLR 2025",
+        "Platform and use": "Appendix A.3 runs GLM-9B-1M at 128K / 256K context on eight 910Bs",
+        "Traceable evidence": "A. Conference paper",
+        "Interpretation limits": "KV cache and inference optimization. It does not identify GLM’s original training hardware."
+      },
+      "sources": [
+        {
+          "title": "Conference paper",
+          "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/2a98af4fea6a24b73af7b588ca95f755-Paper-Conference.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-033",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "XSched, OSDI 2025",
+      "fields": {
+        "Work and public version": "XSched, OSDI 2025",
+        "Platform and use": "Preemptive scheduling on Ascend 910b with CANN 8.0.0",
+        "Traceable evidence": "A+B. Pinned experimental artifacts",
+        "Interpretation limits": "Ascend corresponds to artifact fig7 and final paper Figure 9. Other experiments use Intel NPU3720 / NVIDIA DLA."
+      },
+      "sources": [
+        {
+          "title": "Pinned experimental artifacts",
+          "url": "https://github.com/XpuOS/xsched-artifacts/blob/e5ed1086200798ff1a81ea160d6aca30555bd1a2/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-034",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Automatically Planning Optimal Parallel Strategy for Large Language Models, December 2024 / arXiv 2501",
+      "fields": {
+        "Work and public version": "Automatically Planning Optimal Parallel Strategy for Large Language Models, December 2024 / arXiv 2501",
+        "Platform and use": "Two servers with 16 64GB 910bs and ModelLink for training profiling of Baichuan2 / Qwen / Aquila2 configurations",
+        "Traceable evidence": "A. Experimental setup",
+        "Interpretation limits": "Includes both simulated estimates and hardware measurements. Conclusions depend on tested models and layer counts."
+      },
+      "sources": [
+        {
+          "title": "Experimental setup",
+          "url": "https://arxiv.org/html/2501.00254v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-035",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Segmented Operations using Matrix Multiplications, 2025",
+      "fields": {
+        "Work and public version": "Segmented Operations using Matrix Multiplications, 2025",
+        "Platform and use": "Implements and tests segmented scan / sum on 910B with synthetic and LLM data",
+        "Traceable evidence": "A. Official abstract",
+        "Interpretation limits": "An operator algorithm experiment, separate from complete LLM training."
+      },
+      "sources": [
+        {
+          "title": "Official abstract",
+          "url": "https://arxiv.org/abs/2506.23906"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-036",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "NeutronSparse, 2026 preprint",
+      "fields": {
+        "Work and public version": "NeutronSparse, 2026 preprint",
+        "Platform and use": "SpMM sparse matrix multiplication on 910B with coordinated heterogeneous compute engines",
+        "Traceable evidence": "A. Official abstract",
+        "Interpretation limits": "Comparisons with MindSpore and GPU libraries require retaining configurations. The page’s SIGMOD 2027 designation does not mean the conference has already taken place."
+      },
+      "sources": [
+        {
+          "title": "Official abstract",
+          "url": "https://arxiv.org/abs/2606.22482"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-037",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "AcOrch, public 2026 preprint",
+      "fields": {
+        "Work and public version": "AcOrch, public 2026 preprint",
+        "Platform and use": "CPU–NPU cooperative sampled GNN training on 910B",
+        "Traceable evidence": "A. Official abstract",
+        "Interpretation limits": "Graph learning compared with MindSporeGL. The 2027 designation for Frontiers of Computer Science is the journal issue. We record the public preprint in 2026."
+      },
+      "sources": [
+        {
+          "title": "Official abstract",
+          "url": "https://arxiv.org/abs/2606.01161"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-038",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "AgenticCANN, 2026",
+      "fields": {
+        "Work and public version": "AgenticCANN, 2026",
+        "Platform and use": "Evaluates generated Ascend C operators on 910B across six operators and five pattern classes",
+        "Traceable evidence": "A. Official abstract",
+        "Interpretation limits": "The generated operators execute on Ascend. This does not identify where the generating agent or LLM was trained."
+      },
+      "sources": [
+        {
+          "title": "Official abstract",
+          "url": "https://arxiv.org/abs/2607.26661"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-039",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "W4A16 Mixed-Precision Matrix Multiplication on Decoupled Architecture, 2026",
+      "fields": {
+        "Work and public version": "W4A16 Mixed-Precision Matrix Multiplication on Decoupled Architecture, 2026",
+        "Platform and use": "INT4 dequantization, FP16 GEMM and Split-K kernel benchmarks on Ascend 910",
+        "Traceable evidence": "A. Official abstract",
+        "Interpretation limits": "The verified abstract does not specify a B/C subtype. Kernel gains cannot be transferred directly to end-to-end serving."
+      },
+      "sources": [
+        {
+          "title": "Official abstract",
+          "url": "https://arxiv.org/abs/2601.16536"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-040",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Hermes, USENIX ATC 2025",
+      "fields": {
+        "Work and public version": "Hermes, USENIX ATC 2025",
+        "Platform and use": "Ascend training performance analysis and optimization system, with reported production cases from 2022–2024",
+        "Traceable evidence": "A. Conference material",
+        "Interpretation limits": "The authors report 135 cases and 40 customers. We did not verify a specific 910 SKU."
+      },
+      "sources": [
+        {
+          "title": "Conference material",
+          "url": "https://www.usenix.org/conference/atc25/presentation/zhou"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-041",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Squeezing Operator Performance Potential for the Ascend Architecture, ASPLOS 2025",
+      "fields": {
+        "Work and public version": "Squeezing Operator Performance Potential for the Ascend Architecture, ASPLOS 2025",
+        "Platform and use": "Ascend operator performance analysis on workloads including MobileNetV3 and PanGu 100B",
+        "Traceable evidence": "A. Authors’ paper PDF",
+        "Interpretation limits": "Platform confirmed, specific 910 SKU unconfirmed. We do not assign it to the 910B category."
+      },
+      "sources": [
+        {
+          "title": "Authors’ paper PDF",
+          "url": "https://grace-liu.github.io/static/papers/25-ASPLOS-ascend.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-042",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "DataHelix, November 2026",
+      "fields": {
+        "Work and public version": "DataHelix, November 2026",
+        "Platform and use": "Eight 910Bs for input data scheduling in 11 types of video and multimodal training workloads",
+        "Traceable evidence": "A. Paper",
+        "Interpretation limits": "The systems experiment concerns the input pipeline. It does not show full Ascend pretraining for all these foundation models."
+      },
+      "sources": [
+        {
+          "title": "Paper",
+          "url": "https://arxiv.org/abs/2611.09411"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-043",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Ascend to Science, July 2026, v1, Peng Cheng Laboratory",
+      "fields": {
+        "Work and public version": "Ascend to Science, July 2026, v1, Peng Cheng Laboratory",
+        "Platform and use": "Different experiments on 910A / 910B / 910C covering HPL-MxP, low-rank SVD, GEMM, quantum simulation and Monte Carlo",
+        "Traceable evidence": "A. Paper and experimental appendix",
+        "Interpretation limits": "Scientific computing outside LLMs. Combining hardware generations, precisions and baselines into a single generic speedup would be inappropriate."
+      },
+      "sources": [
+        {
+          "title": "Paper and experimental appendix",
+          "url": "https://arxiv.org/html/2607.20120v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-044",
+      "record_type": "paper_or_report",
+      "category": "Inference, systems and non-LLM workloads",
+      "name": "Tensor Yard, 2021, Huawei and Moscow State University",
+      "fields": {
+        "Work and public version": "Tensor Yard, 2021, Huawei and Moscow State University",
+        "Platform and use": "ResNet inference and tensor decomposition optimization on Ascend 310",
+        "Traceable evidence": "A. Original paper",
+        "Interpretation limits": "310 inference, distinct from 910-series training. Its inclusion reflects Ascend uses beyond large-model training."
+      },
+      "sources": [
+        {
+          "title": "Original paper",
+          "url": "https://arxiv.org/html/2108.04029v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-088",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "ENEC, April 2026, v2, Institute of Computing Technology at CAS, UCAS and Huawei",
+      "fields": {
+        "Work and public version": "ENEC, April 2026, v2, Institute of Computing Technology at CAS, UCAS and Huawei",
+        "Platform and use": "Lossless model weight compression, decompression and inference on Ascend 910B2. End-to-end experiments use Qwen3-32B / Falcon-40B.",
+        "Traceable evidence": "A. Section VI and artifact appendix",
+        "Interpretation limits": "Uncompressed inference offloads part of the weights to CPU because they do not fit on one card. Gains need not apply to fully HBM-resident weights. The paper does not identify those models’ original pretraining hardware."
+      },
+      "sources": [
+        {
+          "title": "Section VI and artifact appendix",
+          "url": "https://arxiv.org/html/2604.03298v2"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-089",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "AscSpMM, 2026-11-09, v1, Xi’an Jiaotong University",
+      "fields": {
+        "Work and public version": "AscSpMM, 2026-11-09, v1, Xi’an Jiaotong University",
+        "Platform and use": "Vector–Cube pipelined SpMM on 910B3 with CANN 8.5.0, including two-layer GCN inference in TorchNPU / MindSpore",
+        "Traceable evidence": "A. §V-A",
+        "Interpretation limits": "Sparse operators and graph-network inference. The A100 is a cross-platform reference. Performance depends on sparsity and matrix shapes. This is outside LLM training."
+      },
+      "sources": [
+        {
+          "title": "§V-A",
+          "url": "https://arxiv.org/html/2611.11823v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-090",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Ascend-SpMM, 2026-11-01, v1, Beijing University of Posts and Telecommunications and Huawei",
+      "fields": {
+        "Work and public version": "Ascend-SpMM, 2026-11-01, v1, Beijing University of Posts and Telecommunications and Huawei",
+        "Platform and use": "Atlas 800I A2 with CANN 8.5.0, 820 sparse matrices and end-to-end two-layer GCN training",
+        "Traceable evidence": "A. Sections 4.1 and 4.5",
+        "Interpretation limits": "The source gives a system product name without a 910 subtype. We do not infer one from specifications. This is separate from AscSpMM above. A 2027 conference template does not establish that the conference has occurred."
+      },
+      "sources": [
+        {
+          "title": "Sections 4.1 and 4.5",
+          "url": "https://arxiv.org/html/2611.01936v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-091",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Streaming-dLLM, 2026, v3",
+      "fields": {
+        "Work and public version": "Streaming-dLLM, 2026, v3",
+        "Platform and use": "Official repository labels its OpenPangu extension 910B and supplies an NPU inference path. The repository and paper Table 7 list the same six-task results.",
+        "Traceable evidence": "A+B. Hardware from pinned repository documentation, matched to paper Section 4.4 and Table 7",
+        "Interpretation limits": "The repository reports about 1.4–1.6× for this extension. Section 4.1 still broadly states that experiments use one A800. Thus the paper itself does not consistently identify 910B. The maximum 68.2× is outside this Ascend set. Original base-model training hardware remains unknown."
+      },
+      "sources": [
+        {
+          "title": "pinned repository documentation",
+          "url": "https://github.com/xiaoshideta/Streaming-dLLM/blob/c4320c2d42f049f4610d8273217f5d168146d016/README.md"
+        },
+        {
+          "title": "paper Section 4.4 and Table 7",
+          "url": "https://arxiv.org/html/2601.17917v3"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-092",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "AURORA-LM, August 2026, v1, Nanjing University, Nanyang Technological University, Imperial College and others",
+      "fields": {
+        "Work and public version": "AURORA-LM, August 2026, v1, Nanjing University, Nanyang Technological University, Imperial College and others",
+        "Platform and use": "The authors report their own training and evaluation on Ascend, including 130M and 1.01B denoisers",
+        "Traceable evidence": "A+B. Sections 4 and 6.2 and device implementation",
+        "Interpretation limits": "Parameter counts exclude the autoencoder. SKU and card count are undisclosed and cannot be inferred from example commands. Some baselines cite other work and do not belong to the Ascend experiments."
+      },
+      "sources": [
+        {
+          "title": "Sections 4 and 6.2",
+          "url": "https://arxiv.org/html/2608.02602v1"
+        },
+        {
+          "title": "device implementation",
+          "url": "https://github.com/fyv587/AURORA-LM/blob/cfa6cfe87fb612880cd9158e43f31e0d7b91d178/src/aurora/utils/device_utils.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-093",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "PV-Decoding, Findings of EMNLP 2026",
+      "fields": {
+        "Work and public version": "PV-Decoding, Findings of EMNLP 2026",
+        "Platform and use": "Dream-7B / GSM8K inference on one Ascend device against Fast-dLLM at concurrency 1/4/8",
+        "Traceable evidence": "A. Published paper, Section 5.3 and Table 2",
+        "Interpretation limits": "PV1/2 throughput improves about 7–13.6%, while the multi variant declines. arXiv HTML and the PDF/published version disagree on the 910B3 detail, so we retain generic Ascend."
+      },
+      "sources": [
+        {
+          "title": "Published paper, Section 5.3 and Table 2",
+          "url": "https://aclanthology.org/2026.findings-emnlp.2228.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-094",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "FastAttention, October 2024, v1",
+      "fields": {
+        "Work and public version": "FastAttention, October 2024, v1",
+        "Platform and use": "Attention operator and LLaMA2-7B full-model throughput on one 910B, PanGu-38B/71B end-to-end inference on 8×910B, plus combined attention, Linear and AllReduce tests",
+        "Traceable evidence": "A. Sections 5.2–5.3 and Tables 2, 4 and 6",
+        "Interpretation limits": "Up to 10.7× applies to the attention operator. Table 6 gives about 5.16× LLaMA2-7B throughput on one 910B with 512 input tokens and batch=1. The 256K result uses V100. We found no official corresponding open-source code during this check."
+      },
+      "sources": [
+        {
+          "title": "Sections 5.2–5.3 and Tables 2, 4 and 6",
+          "url": "https://arxiv.org/html/2410.16663v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-095",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Laga, July 2026, v1, China Mobile Jiutian authors",
+      "fields": {
+        "Work and public version": "Laga, July 2026, v1, China Mobile Jiutian authors",
+        "Platform and use": "Eight 910Bs on one node and 16 ranks across nodes for MLA training communication and activation memory",
+        "Traceable evidence": "A. Sections 4.1 and 4.4–4.7",
+        "Interpretation limits": "Communication bytes are analytically calculated. Memory and throughput are measured. Tests use an attention layer/four-layer prototype with published DeepSeek-V3 dimensions, outside complete DeepSeek-V3 pretraining or full-stack Megatron-Core benchmarking."
+      },
+      "sources": [
+        {
+          "title": "Sections 4.1 and 4.4–4.7",
+          "url": "https://arxiv.org/html/2607.17644v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-096",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "AVSG, September 2026, v1",
+      "fields": {
+        "Work and public version": "AVSG, September 2026, v1",
+        "Platform and use": "12-node 910B cluster, 64GB/chip, sparse KV offload serving experiments for GLM-5.3",
+        "Traceable evidence": "A. Section 4.5, Table 2 and Appendix G",
+        "Interpretation limits": "Throughput rises while TPOT and TTFT still incur costs relative to no offload. Retain the five prefill / one decode instances and request distribution."
+      },
+      "sources": [
+        {
+          "title": "Section 4.5, Table 2 and Appendix G",
+          "url": "https://arxiv.org/html/2609.37538v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-097",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "VPP, August 2026, v1",
+      "fields": {
+        "Work and public version": "VPP, August 2026, v1",
+        "Platform and use": "Authors specify Atlas 900 A3 SuperPoD and 16 910C NPUs for chunked prefill up to 1M input",
+        "Traceable evidence": "A. §6.1",
+        "Interpretation limits": "One output token per request isolates prefill rather than full multitoken decode. We retain the authors’ NPU count without converting between cards and dies."
+      },
+      "sources": [
+        {
+          "title": "§6.1",
+          "url": "https://arxiv.org/html/2608.26523v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-098",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "FlashOffloading, November 2026, v1",
+      "fields": {
+        "Work and public version": "FlashOffloading, November 2026, v1",
+        "Platform and use": "910C KV offload with single-die kernels and an end-to-end 1P1D setup on four servers, 32 cards/64 dies",
+        "Traceable evidence": "A. §6.1–6.4",
+        "Interpretation limits": "Kernel and end-to-end experiments use hardware. Some cache-policy evaluations use offline trace simulation, so the measurements are not all hardware results."
+      },
+      "sources": [
+        {
+          "title": "§6.1–6.4",
+          "url": "https://arxiv.org/html/2611.07542v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-099",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "OmniInfer, November 2025, v1, Huawei Theory Lab",
+      "fields": {
+        "Work and public version": "OmniInfer, November 2025, v1, Huawei Theory Lab",
+        "Platform and use": "DeepSeek-R1 INT8 serving on 910C, with 10 nodes in the best 6P8-1D32 configuration",
+        "Traceable evidence": "A. Sections 6.1–6.2 and Table 2",
+        "Interpretation limits": "The system combines OmniAttn, expert scheduling, PD and other changes. The entire gain cannot be assigned to one operator. QPM means requests per minute in the paper."
+      },
+      "sources": [
+        {
+          "title": "Sections 6.1–6.2 and Table 2",
+          "url": "https://arxiv.org/html/2511.22481v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-100",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Boundary-Protection W8A8 HiFloat8, 2026, v1",
+      "fields": {
+        "Work and public version": "Boundary-Protection W8A8 HiFloat8, 2026, v1",
+        "Platform and use": "Quantized Wan2.1-T2V-14B video generation on 64GB 910B with CANN 8.2.RC1",
+        "Traceable evidence": "A. §IV-F",
+        "Interpretation limits": "In the 49-frame offload configuration, PTQ took 887 seconds versus 763 for BF16, giving no speedup in this implementation. Only five prompts were used. The native mapping and QDQ overhead descriptions warrant care and do not establish a native HiF8 advantage."
+      },
+      "sources": [
+        {
+          "title": "§IV-F",
+          "url": "https://arxiv.org/html/2606.00957v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-101",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Rethinking Streaming Video Diffusion Model, September 2026, v1",
+      "fields": {
+        "Work and public version": "Rethinking Streaming Video Diffusion Model, September 2026, v1",
+        "Platform and use": "Training on 16×Ascend 910B2C, DP=16, BF16. Inference on 4/8/12 910B2Cs for streaming video DiT with context parallelism.",
+        "Traceable evidence": "A. Section 5, Table 3 and Appendix A Table 4",
+        "Interpretation limits": "Student weights are fully updated, with LoRA versus full-parameter adaptation for the fake-score network. This is adaptation of a base model. Inference gains cover steady-state DiT, including communication/cache and excluding VAE and pipeline fill/drain. They do not describe end-to-end video gains."
+      },
+      "sources": [
+        {
+          "title": "Section 5, Table 3 and Appendix A Table 4",
+          "url": "https://arxiv.org/html/2609.22283v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-102",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "Efficient Multi-Scale Deformable Attention on NPU, May 2025, v1, Tencent WeChat",
+      "fields": {
+        "Work and public version": "Efficient Multi-Scale Deformable Attention on NPU, May 2025, v1, Tencent WeChat",
+        "Platform and use": "Ascend forward/backward profiling of multiscale deformable attention with CANN 8.1.RC1.beta1",
+        "Traceable evidence": "A. §5.1–5.2",
+        "Interpretation limits": "No 910 subtype specified. Train(Fwd+Bwd) in the table is combined operator time, not full detector training speed."
+      },
+      "sources": [
+        {
+          "title": "§5.1–5.2",
+          "url": "https://arxiv.org/html/2505.14022v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-103",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "HA-NPU / Empowering Hybrid Attention Models on NPUs, September 2026, v1",
+      "fields": {
+        "Work and public version": "HA-NPU / Empowering Hybrid Attention Models on NPUs, September 2026, v1",
+        "Platform and use": "Linear and hybrid attention on Ascend 310P/310B, with end-to-end model evaluation on 310P",
+        "Traceable evidence": "A. Section 7.1 and Figures 13–15",
+        "Interpretation limits": "310B covers selected kernel tests only. The paper says vLLM-Ascend cannot run its end-to-end path there. Neither is a 910-series device, and other NPU platforms cited in the paper are not automatically Ascend."
+      },
+      "sources": [
+        {
+          "title": "Section 7.1 and Figures 13–15",
+          "url": "https://arxiv.org/html/2609.32114v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-104",
+      "record_type": "paper_or_report",
+      "category": "Additional diffusion model, systems and operator experiments",
+      "name": "openPangu-R-7B-Diffusion, official model card, Huawei",
+      "fields": {
+        "Work and public version": "openPangu-R-7B-Diffusion, official model card, Huawei",
+        "Platform and use": "Block diffusion model continued from openPangu-Embedded-7B. The authors report the entire model training and inference process used Ascend.",
+        "Traceable evidence": "A, author model card. Pinned version description",
+        "Interpretation limits": "It builds on an existing model. Atlas 800T A2 64GB is a deployment requirement and cannot identify the hardware model/count used throughout training. We record Streaming-dLLM’s third-party inference experiment separately without double-counting independent adopters."
+      },
+      "sources": [
+        {
+          "title": "Pinned version description",
+          "url": "https://huggingface.co/openpangu/openPangu-R-7B-Diffusion/blob/c708886fb188687e862230c61d45c0e65d863e7e/README_EN.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-045",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "DeepSpeed, deepspeedai upstream",
+      "fields": {
+        "Project and affiliation": "DeepSpeed, deepspeedai upstream",
+        "Implementation or documentation": "NPU installation and verification guide, with NPU Accelerator / op_builder",
+        "Grade": "B+C",
+        "Scope of support": "The guide names Atlas 300T A2 as the verified platform and automatic detection from v0.12.6. CUDA operators do not all have equivalents."
+      },
+      "sources": [
+        {
+          "title": "NPU installation and verification guide",
+          "url": "https://github.com/deepspeedai/DeepSpeed/blob/b9100c541ac1b8e25148bc8000d1ad45c4c095db/docs/_tutorials/accelerator-setup-guide.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-046",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "Accelerate, Hugging Face upstream",
+      "fields": {
+        "Project and affiliation": "Accelerate, Hugging Face upstream",
+        "Implementation or documentation": "Device and distributed state, NPU launch options and large-model dispatch",
+        "Grade": "B",
+        "Scope of support": "Goes beyond an import. Actual training strategy and dependencies still require version-specific checks."
+      },
+      "sources": [
+        {
+          "title": "Device and distributed state",
+          "url": "https://github.com/huggingface/accelerate/blob/f47439c1fb24721ea71ab98f9b512726b5a97828/src/accelerate/state.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-047",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "Transformers, Hugging Face upstream",
+      "fields": {
+        "Project and affiliation": "Transformers, Hugging Face upstream",
+        "Implementation or documentation": "NPU FlashAttention integration calling NPU attention",
+        "Grade": "B",
+        "Scope of support": "Establishes a particular attention execution path. Coverage of the whole model library requires additional evidence."
+      },
+      "sources": [
+        {
+          "title": "NPU FlashAttention integration",
+          "url": "https://github.com/huggingface/transformers/blob/a72a1c385297bfaf1c8a07b5f4e689a315b90b77/src/transformers/integrations/npu_flash_attention.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-048",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "Diffusers, Hugging Face upstream",
+      "fields": {
+        "Project and affiliation": "Diffusers, Hugging Face upstream",
+        "Implementation or documentation": "attention_processor uses torch_npu.npu_fusion_attention. The DreamBooth example has an NPU branch.",
+        "Grade": "B",
+        "Scope of support": "Extends Ascend adaptation to diffusion models. We did not check hardware CI for each model."
+      },
+      "sources": [
+        {
+          "title": "attention_processor",
+          "url": "https://github.com/huggingface/diffusers/blob/0905b667fe3f37f43b6ef9c6e05ad20636206938/src/diffusers/models/attention_processor.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-049",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "LlamaFactory, hiyouga upstream",
+      "fields": {
+        "Project and affiliation": "LlamaFactory, hiyouga upstream",
+        "Implementation or documentation": "v1 NPU guide and fused RMSNorm / RoPE / SwiGLU / MoE implementations",
+        "Grade": "B+C",
+        "Scope of support": "Current v1 docs list SFT, LoRA, DPO, RM and other support, excluding QLoRA. A different branch recipe in an older README should be kept separate."
+      },
+      "sources": [
+        {
+          "title": "v1 NPU guide",
+          "url": "https://github.com/hiyouga/LlamaFactory/blob/f28b1b45ae175b55778a78ebe49961b03a684ac0/docs/zh/multi-backend/npu/index.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-050",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "ms-swift, ModelScope upstream",
+      "fields": {
+        "Project and affiliation": "ms-swift, ModelScope upstream",
+        "Implementation or documentation": "Pinned NPU documentation explicitly verifies combinations on 8×910B3 64GB",
+        "Grade": "B+C",
+        "Scope of support": "Covers CPT/SFT/DPO/RM/GRPO/PPO and other paths. Its QLoRA, Liger and SGLang restrictions apply to this project’s integrations. The respective upstream projects have their own scope."
+      },
+      "sources": [
+        {
+          "title": "Pinned NPU documentation",
+          "url": "https://github.com/modelscope/ms-swift/blob/4c21511f00d610e88bbc186d86dc7b7269b5a4ab/docs/source_en/BestPractices/NPU-support.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-051",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "ColossalAI, hpcaitech upstream",
+      "fields": {
+        "Project and affiliation": "ColossalAI, hpcaitech upstream",
+        "Implementation or documentation": "NpuAccelerator imports torch_npu, sets HCCL and calls torch.npu",
+        "Grade": "B",
+        "Scope of support": "Also implements npu_fusion_attention. We have not confirmed hardware validation for every booster, plugin and model."
+      },
+      "sources": [
+        {
+          "title": "NpuAccelerator",
+          "url": "https://github.com/hpcaitech/ColossalAI/blob/da8f5c2dd56f97d3d23d3d222b114e1a3d4710f5/colossalai/accelerator/npu_accelerator.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-052",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "Ray, ray-project upstream",
+      "fields": {
+        "Project and affiliation": "Ray, ray-project upstream",
+        "Implementation or documentation": "NPU resource manager and scheduling documentation",
+        "Grade": "B",
+        "Scope of support": "Establishes device discovery, resource management and scheduling. A particular LLM training run needs additional evidence."
+      },
+      "sources": [
+        {
+          "title": "NPU resource manager",
+          "url": "https://github.com/ray-project/ray/blob/16aa1bb8588e0729ba2ecb37b0a4e191b091ed53/python/ray/_private/accelerators/npu.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-053",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "PaddleCustomDevice, PaddlePaddle upstream",
+      "fields": {
+        "Project and affiliation": "PaddleCustomDevice, PaddlePaddle upstream",
+        "Implementation or documentation": "Ascend custom-device backend, paddle_custom_npu and execution examples",
+        "Grade": "B+C",
+        "Scope of support": "Current docs explicitly list 910B and refer 910A users to release/2.6. Independent of torch_npu."
+      },
+      "sources": [
+        {
+          "title": "Ascend custom-device backend",
+          "url": "https://github.com/PaddlePaddle/PaddleCustomDevice/blob/d0e25eef753eadf23a2ab4a5d90de4fcca123c74/backends/npu/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-054",
+      "record_type": "open_source_project",
+      "category": "Training frameworks and device infrastructure",
+      "name": "MindSpore Transformers / MindFormers, MindSpore ecosystem",
+      "fields": {
+        "Project and affiliation": "MindSpore Transformers / MindFormers, MindSpore ecosystem",
+        "Implementation or documentation": "2.0.0 installation guide and architecture documentation",
+        "Grade": "C, documented framework path",
+        "Scope of support": "Covers pretraining, fine-tuning, inference and evaluation. The 2.0.0 installation page lists Atlas A2/A3 and dependencies. Keep version-specific matrices separate."
+      },
+      "sources": [
+        {
+          "title": "2.0.0 installation guide",
+          "url": "https://www.mindspore.cn/mindformers/docs/en/stable/installation.html"
+        },
+        {
+          "title": "architecture documentation",
+          "url": "https://www.mindspore.cn/mindformers/docs/en/r1.3.0/start/overview.html"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-055",
+      "record_type": "open_source_project",
+      "category": "Reinforcement learning and post-training",
+      "name": "verl, verl-project upstream",
+      "fields": {
+        "Project and affiliation": "verl, verl-project upstream",
+        "Implementation or documentation": "Ascend workflow configuration and installation guide",
+        "Grade": "B+C",
+        "Scope of support": "Training backends can combine with vLLM/SGLang rollout. We did not verify all combinations. Dependency version conflicts may need resolution."
+      },
+      "sources": [
+        {
+          "title": "Ascend workflow configuration",
+          "url": "https://github.com/verl-project/verl/blob/81464bb6d35cbb43962be42b0088a591e7020f21/.github/workflows/model_ascend.yml"
+        },
+        {
+          "title": "installation guide",
+          "url": "https://github.com/verl-project/verl/blob/main/docs/ascend_tutorial/en/get_start/install_guidance.rst"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-056",
+      "record_type": "open_source_project",
+      "category": "Reinforcement learning and post-training",
+      "name": "ROLL, Alibaba upstream",
+      "fields": {
+        "Project and affiliation": "ROLL, Alibaba upstream",
+        "Implementation or documentation": "NpuPlatform and Ascend RLVR guide",
+        "Grade": "B+C",
+        "Scope of support": "Docs explicitly name Atlas 900 A2 PODc / 910B1 and A3 products. The container image must match the hardware family."
+      },
+      "sources": [
+        {
+          "title": "NpuPlatform",
+          "url": "https://github.com/alibaba/ROLL/blob/7c0ded3d621ad4f45fb4d6675914de5eae8918eb/roll/platforms/npu.py"
+        },
+        {
+          "title": "Ascend RLVR guide",
+          "url": "https://github.com/alibaba/ROLL/blob/7c0ded3d621ad4f45fb4d6675914de5eae8918eb/docs_roll/docs/User%20Guides/Hardware%20Support/ascend_npu_rlvr.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-057",
+      "record_type": "open_source_project",
+      "category": "Reinforcement learning and post-training",
+      "name": "slime, THUDM upstream and associated adaptations",
+      "fields": {
+        "Project and affiliation": "slime, THUDM upstream and associated adaptations",
+        "Implementation or documentation": "NPUAccelerator and patch instructions",
+        "Grade": "B",
+        "Scope of support": "Requires external ascend-slime, a specific SGLang branch and Megatron patches. Workflows cannot universally run unmodified."
+      },
+      "sources": [
+        {
+          "title": "NPUAccelerator",
+          "url": "https://github.com/THUDM/slime/blob/79aa41a884ab0bf65222c94418f6357d3c31192b/slime/utils/accelerator/npu.py"
+        },
+        {
+          "title": "patch instructions",
+          "url": "https://github.com/THUDM/slime/blob/79aa41a884ab0bf65222c94418f6357d3c31192b/docker/npu_patch/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-058",
+      "record_type": "open_source_project",
+      "category": "Reinforcement learning and post-training",
+      "name": "AReaL, official areal-project adaptation branch",
+      "fields": {
+        "Project and affiliation": "AReaL, official areal-project adaptation branch",
+        "Implementation or documentation": "NPUPlatform and pinned installation guide",
+        "Grade": "B+C",
+        "Scope of support": "Uses the dedicated ascend-v1.0.5 branch and A2/A3 images. Supports vLLM-Ascend rollout with FSDP/Megatron training. This integration excludes SGLang. It does not establish full support on main."
+      },
+      "sources": [
+        {
+          "title": "NPUPlatform",
+          "url": "https://github.com/areal-project/AReaL/blob/2262610b8c87abe355b98194afcb6d0846c57795/areal/infra/platforms/npu.py"
+        },
+        {
+          "title": "pinned installation guide",
+          "url": "https://github.com/areal-project/AReaL/blob/2262610b8c87abe355b98194afcb6d0846c57795/docs/en/tutorial/installation_npu.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-059",
+      "record_type": "open_source_project",
+      "category": "Reinforcement learning and post-training",
+      "name": "TRL, Hugging Face upstream",
+      "fields": {
+        "Project and affiliation": "TRL, Hugging Face upstream",
+        "Implementation or documentation": "vLLM generation has NPU cache, memory and sleep mode handling",
+        "Grade": "B, limited scope",
+        "Scope of support": "Executable integration exists. Hardware validation of all RL algorithms remains unverified."
+      },
+      "sources": [
+        {
+          "title": "vLLM generation",
+          "url": "https://github.com/huggingface/trl/blob/6a7764ac47291f290521e5e6f8ef1176d068281c/trl/generation/vllm_generation.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-060",
+      "record_type": "open_source_project",
+      "category": "Inference serving and lightweight deployment",
+      "name": "vLLM Ascend, vllm-project community plugin",
+      "fields": {
+        "Project and affiliation": "vLLM Ascend, vllm-project community plugin",
+        "Implementation or documentation": "Official version documentation and pinned NPU LoRA implementation",
+        "Grade": "B+C",
+        "Scope of support": "The officially recommended standalone hardware plugin. The implementation lives beyond the vLLM core. Keep each release’s support matrix separate."
+      },
+      "sources": [
+        {
+          "title": "Official version documentation",
+          "url": "https://docs.vllm.ai/projects/ascend/en/v0.23.0/"
+        },
+        {
+          "title": "pinned NPU LoRA implementation",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c251a6a5ed5cc10f7ec6daa5b87d410d731bf6fd/vllm_ascend/lora/punica_npu.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-061",
+      "record_type": "open_source_project",
+      "category": "Inference serving and lightweight deployment",
+      "name": "SGLang, sgl-project upstream",
+      "fields": {
+        "Project and affiliation": "SGLang, sgl-project upstream",
+        "Implementation or documentation": "Ascend attention backend and A3 quickstart",
+        "Grade": "B+C",
+        "Scope of support": "Upstream contains NPU paths and depends on the separate sgl-kernel-npu project. ms-swift integration restrictions do not imply that SGLang lacks Ascend support."
+      },
+      "sources": [
+        {
+          "title": "Ascend attention backend",
+          "url": "https://github.com/sgl-project/sglang/blob/23a45fd33921164fa440fd7c28cc63341259c28c/python/sglang/srt/hardware_backend/npu/attention/ascend_backend.py"
+        },
+        {
+          "title": "A3 quickstart",
+          "url": "https://github.com/sgl-project/sglang/blob/23a45fd33921164fa440fd7c28cc63341259c28c/docs/docs/hardware-platforms/ascend-npus/getting-started/quick_start.mdx"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-062",
+      "record_type": "open_source_project",
+      "category": "Inference serving and lightweight deployment",
+      "name": "LMDeploy, InternLM upstream",
+      "fields": {
+        "Project and affiliation": "LMDeploy, InternLM upstream",
+        "Implementation or documentation": "Ascend PyTorchEngine guide and model matrix",
+        "Grade": "B+C",
+        "Scope of support": "Depends on dlinfer-ascend and lists A2/A3/300I Duo. The quickstart and matrix for the same version differ on A3 model scope. Check the intended combination before deploying."
+      },
+      "sources": [
+        {
+          "title": "Ascend PyTorchEngine guide",
+          "url": "https://github.com/InternLM/lmdeploy/blob/cf52797ec6890fb6fe99aee8c4768d209d5a720b/docs/en/get_started/ascend/get_started.md"
+        },
+        {
+          "title": "model matrix",
+          "url": "https://github.com/InternLM/lmdeploy/blob/cf52797ec6890fb6fe99aee8c4768d209d5a720b/docs/en/supported_models/supported_models.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-063",
+      "record_type": "open_source_project",
+      "category": "Inference serving and lightweight deployment",
+      "name": "llama.cpp, ggml-org upstream",
+      "fields": {
+        "Project and affiliation": "llama.cpp, ggml-org upstream",
+        "Implementation or documentation": "CANN backend docs, directly using AscendC / ACLNN",
+        "Grade": "B+C",
+        "Scope of support": "Explicit entries for 910B and 310P. 310P lacks BF16 support and has quantized matmul restrictions. Blank verification cells for 910/910C are not passes."
+      },
+      "sources": [
+        {
+          "title": "CANN backend docs",
+          "url": "https://github.com/ggml-org/llama.cpp/blob/b8abe41a5081728f9f4c824ef810902a11ab7ffd/docs/backend/CANN.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-064",
+      "record_type": "open_source_project",
+      "category": "Inference serving and lightweight deployment",
+      "name": "sherpa-onnx, k2-fsa upstream",
+      "fields": {
+        "Project and affiliation": "sherpa-onnx, k2-fsa upstream",
+        "Implementation or documentation": "Ascend models, commands and execution output",
+        "Grade": "B+C, speech inference path",
+        "Scope of support": "910B model deployment material exists. The original training hardware of the speech models remains a separate question."
+      },
+      "sources": [
+        {
+          "title": "Ascend models, commands and execution output",
+          "url": "https://k2-fsa.github.io/sherpa/onnx/ascend/models.html"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-065",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "TileLang mainline, tile-ai",
+      "fields": {
+        "Project and affiliation": "TileLang mainline, tile-ai",
+        "Implementation or documentation": "Pinned README and Ascend backend",
+        "Grade": "B+C",
+        "Scope of support": "Current mainline declares Ascend 950 support. The separate A2/A3 backend’s full status cannot be attributed to mainline."
+      },
+      "sources": [
+        {
+          "title": "Pinned README",
+          "url": "https://github.com/tile-ai/tilelang/blob/348e8072a824e217caf6d09c70272a8a5661c25f/README.md"
+        },
+        {
+          "title": "Ascend backend",
+          "url": "https://github.com/tile-ai/tilelang/blob/348e8072a824e217caf6d09c70272a8a5661c25f/tilelang/ascend/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-066",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "TileLang-Ascend, separate tile-ai backend",
+      "fields": {
+        "Project and affiliation": "TileLang-Ascend, separate tile-ai backend",
+        "Implementation or documentation": "Pinned README describes A2/A3 testing and validation, with GEMM / attention examples",
+        "Grade": "B+C",
+        "Scope of support": "Recorded separately from TileLang mainline by repository and hardware, without counting two independent end users."
+      },
+      "sources": [
+        {
+          "title": "Pinned README",
+          "url": "https://github.com/tile-ai/tilelang-ascend/blob/4805777d691b0c586e647fc0f975fa4cc306c00e/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-067",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "Liger-Kernel, LinkedIn upstream",
+      "fields": {
+        "Project and affiliation": "Liger-Kernel, LinkedIn upstream",
+        "Implementation or documentation": "Ascend installation and backend and backend description",
+        "Grade": "B+C",
+        "Scope of support": "Has mainline Ascend dispatch and HCCL. A CI badge alone does not mean we checked every hardware test."
+      },
+      "sources": [
+        {
+          "title": "Ascend installation and backend",
+          "url": "https://github.com/linkedin/Liger-Kernel/blob/42dc23c41dcaf1f95d858837aed5301fd4faa27a/README.md"
+        },
+        {
+          "title": "backend description",
+          "url": "https://github.com/linkedin/Liger-Kernel/blob/42dc23c41dcaf1f95d858837aed5301fd4faa27a/src/liger_kernel/ops/backends/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-068",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "FlagGems, flagos-ai upstream",
+      "fields": {
+        "Project and affiliation": "FlagGems, flagos-ai upstream",
+        "Implementation or documentation": "Ascend backend registration and BMM implementation",
+        "Grade": "B",
+        "Scope of support": "Executable Triton/CANN operator paths and NPU dispatch. Per-operator exclusions remain. Full-model validation across all shapes and precisions is unconfirmed."
+      },
+      "sources": [
+        {
+          "title": "Ascend backend registration",
+          "url": "https://github.com/flagos-ai/FlagGems/blob/4d3d9f70c9c92ae9adf004ed0202355fe26fd511/src/flag_gems/runtime/backend/_ascend/__init__.py"
+        },
+        {
+          "title": "BMM implementation",
+          "url": "https://github.com/flagos-ai/FlagGems/blob/4d3d9f70c9c92ae9adf004ed0202355fe26fd511/src/flag_gems/runtime/backend/_ascend/ops/bmm.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-069",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "MMCV, OpenMMLab upstream",
+      "fields": {
+        "Project and affiliation": "MMCV, OpenMMLab upstream",
+        "Implementation or documentation": "Per-operator Ascend support table and NPU C++ implementations",
+        "Grade": "B",
+        "Scope of support": "Operator-level support does not establish adaptation for every MMDetection / 3D model."
+      },
+      "sources": [
+        {
+          "title": "Per-operator Ascend support table",
+          "url": "https://github.com/open-mmlab/mmcv/blob/d2111bda571f3b3eb53954af6f9cff25f34e626f/docs/en/understand_mmcv/ops.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-070",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "DIOPI, DeepLink upstream",
+      "fields": {
+        "Project and affiliation": "DIOPI, DeepLink upstream",
+        "Implementation or documentation": "Ascend build implementation and Ascend NPU implementation",
+        "Grade": "B",
+        "Scope of support": "Third-party adaptation layer. We did not verify a complete per-operator pass matrix."
+      },
+      "sources": [
+        {
+          "title": "Ascend build implementation",
+          "url": "https://github.com/DeepLink-org/DIOPI/blob/b179d61735ce26bcc6585f38d194455afe28d2dc/impl/ascend/CMakeLists.txt"
+        },
+        {
+          "title": "Ascend NPU implementation",
+          "url": "https://github.com/DeepLink-org/DIOPI/blob/b179d61735ce26bcc6585f38d194455afe28d2dc/impl/ascend_npu/CMakeLists.txt"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-071",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "timm / pytorch-image-models, Hugging Face upstream",
+      "fields": {
+        "Project and affiliation": "timm / pytorch-image-models, Hugging Face upstream",
+        "Implementation or documentation": "NPU distributed-device code",
+        "Grade": "B",
+        "Scope of support": "Changelog records Ascend support. “Should work” is weaker than validation across all models."
+      },
+      "sources": [
+        {
+          "title": "NPU distributed-device code",
+          "url": "https://github.com/huggingface/pytorch-image-models/blob/43b549bfe9d680bc94284cfd0b611152d18e97d7/timm/utils/distributed.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-072",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "WeNet, wenet-e2e upstream",
+      "fields": {
+        "Project and affiliation": "WeNet, wenet-e2e upstream",
+        "Implementation or documentation": "AISHELL NPU training script and README installation instructions",
+        "Grade": "B+C",
+        "Scope of support": "A substantive training entry point for speech models. We did not verify a hardware benchmark."
+      },
+      "sources": [
+        {
+          "title": "AISHELL NPU training script",
+          "url": "https://github.com/wenet-e2e/wenet/blob/be6ad97fdb512589df113042f7ff3a29d392fb38/examples/aishell/s0/run_npu.sh"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-073",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "CogAgent, zai-org upstream",
+      "fields": {
+        "Project and affiliation": "CogAgent, zai-org upstream",
+        "Implementation or documentation": "Fine-tuning guide includes migration steps for Atlas A2, torch_npu and transfer_to_npu",
+        "Grade": "C, in-project example",
+        "Scope of support": "Does not establish ongoing hardware CI or identify the original pretraining platform."
+      },
+      "sources": [
+        {
+          "title": "Fine-tuning guide",
+          "url": "https://github.com/zai-org/CogAgent/blob/27498ca74268e05fdddd27f83c64671d50bc7146/finetune/README_en.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-074",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "ContentV, ByteDance upstream",
+      "fields": {
+        "Project and affiliation": "ContentV, ByteDance upstream",
+        "Implementation or documentation": "demo.py has USE_ASCEND_NPU and an actual migration branch",
+        "Grade": "B, demo scope",
+        "Scope of support": "Gives an Ascend entry point. Training, numerical equivalence and production scale require further evidence."
+      },
+      "sources": [
+        {
+          "title": "demo.py",
+          "url": "https://github.com/bytedance/ContentV/blob/8ad3ca206e4c9f0a29885de87476ce190a6c746d/demo.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-075",
+      "record_type": "open_source_project",
+      "category": "Operators, compilers, vision and speech",
+      "name": "FunASR, ModelScope upstream",
+      "fields": {
+        "Project and affiliation": "FunASR, ModelScope upstream",
+        "Implementation or documentation": "Ascend notes record a contributor’s partial run on 310P3. Deployment matrix lists restrictions.",
+        "Grade": "B+C, partial compatibility",
+        "Scope of support": "The contributor’s original run report differs from the later revised CPU check. Official production NPU runtime support for FunASR-Nano is unverified."
+      },
+      "sources": [
+        {
+          "title": "Ascend notes",
+          "url": "https://github.com/modelscope/FunASR/blob/2b4a0623613013b2b59ae289b189768426006cfa/docs/ascend_npu.md"
+        },
+        {
+          "title": "Deployment matrix",
+          "url": "https://github.com/modelscope/FunASR/blob/2b4a0623613013b2b59ae289b189768426006cfa/docs/deployment_matrix_zh.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-105",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "SemBlock, official TH-AI-Lab-PKU repository",
+      "fields": {
+        "Project and affiliation": "SemBlock, official TH-AI-Lab-PKU repository",
+        "Implementation or documentation": "NPU device and precision handling and environment and execution guide",
+        "Grade": "B+C",
+        "Scope of support": "Training and evaluation entry points use torch_npu, NPU availability, device/BF16/cache handling and more. No specific SKU or Ascend benchmark confirmed. The main experiments in paper Section 5.1 explicitly used one NVIDIA H20. Those results cannot be reassigned to Ascend."
+      },
+      "sources": [
+        {
+          "title": "NPU device and precision handling",
+          "url": "https://github.com/TH-AI-Lab-PKU/SemBlock/blob/c9507dbc82cbd17b900192596dfc1e80bc11cbea/llada/accelerator_utils.py"
+        },
+        {
+          "title": "environment and execution guide",
+          "url": "https://github.com/TH-AI-Lab-PKU/SemBlock/blob/c9507dbc82cbd17b900192596dfc1e80bc11cbea/README.md"
+        },
+        {
+          "title": "paper Section 5.1",
+          "url": "https://arxiv.org/html/2606.04964v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-106",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "SAID, official TH-AI-Lab-PKU repository",
+      "fields": {
+        "Project and affiliation": "SAID, official TH-AI-Lab-PKU repository",
+        "Implementation or documentation": "Ascend adaptation guide instructs users to add torch_npu and change device and synchronization calls",
+        "Grade": "C, manual changes required",
+        "Scope of support": "Officially documented adaptation path. Main-branch entry points we checked retain CUDA configuration, so this falls short of a complete out-of-the-box NPU backend. The paper gives no Ascend model or corresponding measured performance. Its maximum speedup cannot be assigned to Ascend."
+      },
+      "sources": [
+        {
+          "title": "Ascend adaptation guide",
+          "url": "https://github.com/TH-AI-Lab-PKU/SAID/blob/792d6d3ec5d646262a11b2c7979bb46716af038e/README.md"
+        },
+        {
+          "title": "paper",
+          "url": "https://arxiv.org/html/2606.04974v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-107",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "DeepInfer, official deepseek-ai repository",
+      "fields": {
+        "Project and affiliation": "DeepInfer, official deepseek-ai repository",
+        "Implementation or documentation": "Pinned support scope and NPU attention calls",
+        "Grade": "B+C",
+        "Scope of support": "Explicitly names Ascend 950, CANN 9.2 and DeepSeek-V4.1-Flash. The release is an offline inference core. Full serving still needs KV management, disaggregation and load balancing. The README performance plot uses SM100. Neither the plot nor a production claim about the framework identifies the chips in a specific production cluster."
+      },
+      "sources": [
+        {
+          "title": "Pinned support scope",
+          "url": "https://github.com/deepseek-ai/DeepInfer/blob/a679bb86ce36e883a98a97733492b686e5b9a08e/README.md"
+        },
+        {
+          "title": "NPU attention calls",
+          "url": "https://github.com/deepseek-ai/DeepInfer/blob/a679bb86ce36e883a98a97733492b686e5b9a08e/deepinfer/npu_ops/vit_attn.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-108",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "DeepEP-Ascend, official deepseek-ai repository",
+      "fields": {
+        "Project and affiliation": "DeepEP-Ascend, official deepseek-ai repository",
+        "Implementation or documentation": "950DT validation configuration and restrictions and dispatch kernel launch",
+        "Grade": "A+B, authors’ communication microbenchmark",
+        "Scope of support": "MoE dispatch/combine on Ascend 950DT with CANN 9.2.0, using a non-publicly distributed PoC HDK and manual configuration. Other generations lack equivalent validation. Parts of PP/Engram/Bucket are experimental or unimplemented. Full DeepEP functionality and large-model training remain separate claims."
+      },
+      "sources": [
+        {
+          "title": "950DT validation configuration and restrictions",
+          "url": "https://github.com/deepseek-ai/DeepEP-Ascend/blob/4dfccac4fc345519427e1019557301c9e59e9c76/README.md"
+        },
+        {
+          "title": "dispatch kernel launch",
+          "url": "https://github.com/deepseek-ai/DeepEP-Ascend/blob/4dfccac4fc345519427e1019557301c9e59e9c76/csrc/kernels/ep/dispatch.hpp"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-109",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "Helios, official PKU-YuanGroup repository",
+      "fields": {
+        "Project and affiliation": "Helios, official PKU-YuanGroup repository",
+        "Implementation or documentation": "Pinned README claims about 10 FPS for video generation on one Ascend NPU",
+        "Grade": "A, project-reported run, and C",
+        "Scope of support": "No 910 SKU disclosed. The exact NPU reproduction path needs checking. An import alone does not establish full functionality of the current CUDA/NCCL entry point. The H100’s 19.5 FPS and training optimizations are separate from the Ascend measurement."
+      },
+      "sources": [
+        {
+          "title": "Pinned README",
+          "url": "https://github.com/PKU-YuanGroup/Helios/blob/f1a8aadd7c42df29968b9ed73b5c3bc6ae2980c4/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-110",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "LightX2V, ModelTC upstream",
+      "fields": {
+        "Project and affiliation": "LightX2V, ModelTC upstream",
+        "Implementation or documentation": "Pinned dual-NPU launch script configures Ascend with Wan2.2 INT8/4step/Ulysses",
+        "Grade": "B",
+        "Scope of support": "A real deployment entry point beyond a dependency probe. We did not run hardware, verify CI or confirm specific 910B/C performance."
+      },
+      "sources": [
+        {
+          "title": "Pinned dual-NPU launch script",
+          "url": "https://github.com/ModelTC/LightX2V/blob/7d9cd357919478ee6f26b85f814595d6c3c06425/scripts/wan22/inference/distill/run_wan22_moe_i2v_distill_int8_4step_ulysses_npu.sh"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-111",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "vLLM-Omni / RainFusion, vllm-project integration",
+      "fields": {
+        "Project and affiliation": "vLLM-Omni / RainFusion, vllm-project integration",
+        "Implementation or documentation": "Official RainFusion docs describe MindIE-SD sparse video attention on Ascend",
+        "Grade": "C, official integration guide",
+        "Scope of support": "Depends on mindiesd. With sequence parallelism it uses Ulysses and ring_degree=1. The source excludes ring or AllGather-KV parallelism, which does not preclude running with sequence parallelism disabled. Warmup, skipped layers and short clips can fall back to dense execution. Selecting the backend does not guarantee sparse kernels run every time."
+      },
+      "sources": [
+        {
+          "title": "Official RainFusion docs",
+          "url": "https://docs.vllm.ai/projects/vllm-omni/en/latest/user_guide/diffusion/attention_backends/rainfusion/"
+        },
+        {
+          "title": "source",
+          "url": "https://github.com/vllm-project/vllm-omni/blob/c47ea33839041e6b835c4b39eb489123b15cd480/vllm_omni/diffusion/attention/backends/rainfusion_attn.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-112",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "DeepGEMM-Ascend, official deepseek-ai repository",
+      "fields": {
+        "Project and affiliation": "DeepGEMM-Ascend, official deepseek-ai repository",
+        "Implementation or documentation": "Pinned README and benchmark and numerical tests",
+        "Grade": "A+B, authors’ operator microbenchmark",
+        "Scope of support": "Covers BF16/FP8/FP4 GEMM, MQA/MegaMoE and others. The public benchmark specifically uses a 32-core 950DT. CANN version is written as 9.20 in the source. Utilization at one shape is distinct from model MFU, and CUDA scale layouts do not necessarily transfer."
+      },
+      "sources": [
+        {
+          "title": "Pinned README and benchmark",
+          "url": "https://github.com/deepseek-ai/DeepGEMM-Ascend/blob/3a35326271b069b8b5bf1a754435acd6cc91575b/README.md"
+        },
+        {
+          "title": "numerical tests",
+          "url": "https://github.com/deepseek-ai/DeepGEMM-Ascend/blob/3a35326271b069b8b5bf1a754435acd6cc91575b/tests/common.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-113",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "FlashMLA, deepseek-ai upstream",
+      "fields": {
+        "Project and affiliation": "FlashMLA, deepseek-ai upstream",
+        "Implementation or documentation": "Pinned support matrix and Ascend sparse prefill dispatch",
+        "Grade": "A+B, authors’ Ascend 950 operator report",
+        "Scope of support": "Ascend supports sparse prefill/decode. Fused norm/RoPE and other operations, plus dense forward/backward, are explicitly CUDA-only. The presence of backward operators elsewhere in the repository does not establish Ascend training support. Check shape/cache restrictions and ABI by version."
+      },
+      "sources": [
+        {
+          "title": "Pinned support matrix",
+          "url": "https://github.com/deepseek-ai/FlashMLA/blob/395cb3afbb331fef7b1b21e9340861b9436b42d8/README.md"
+        },
+        {
+          "title": "Ascend sparse prefill dispatch",
+          "url": "https://github.com/deepseek-ai/FlashMLA/blob/395cb3afbb331fef7b1b21e9340861b9436b42d8/csrc/api/sparse_prefill.cpp"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-114",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "DeepSelect, deepseek-ai upstream",
+      "fields": {
+        "Project and affiliation": "DeepSelect, deepseek-ai upstream",
+        "Implementation or documentation": "Ascend TopK kernel and pinned README",
+        "Grade": "B+C",
+        "Scope of support": "Ascend takes BF16 input, int32 indices and topk≤4096, with restrictions on vocabulary size and layout and no sorting by value. FP32 sampling remains CUDA-only. A default build architecture does not provide a complete measured hardware configuration."
+      },
+      "sources": [
+        {
+          "title": "Ascend TopK kernel",
+          "url": "https://github.com/deepseek-ai/DeepSelect/blob/bfa4507d935f17ebfc3d0f00ff7d3c9a4d0e5c18/csrc/ascend_kernels/kernel.asc"
+        },
+        {
+          "title": "pinned README",
+          "url": "https://github.com/deepseek-ai/DeepSelect/blob/bfa4507d935f17ebfc3d0f00ff7d3c9a4d0e5c18/README.md"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-115",
+      "record_type": "open_source_project",
+      "category": "Additional model inference and communication implementations",
+      "name": "TileKernels, deepseek-ai upstream",
+      "fields": {
+        "Project and affiliation": "TileKernels, deepseek-ai upstream",
+        "Implementation or documentation": "950 environment requirements, Ascend Engram backward and reference numerical tests",
+        "Grade": "B+C",
+        "Scope of support": "Includes training-related backward operators as well as inference adaptations. Requires 950, CANN≥9.2.0 and other dependencies. A statement about internal library use cannot establish completion of a particular model’s full training on 950."
+      },
+      "sources": [
+        {
+          "title": "950 environment requirements",
+          "url": "https://github.com/deepseek-ai/TileKernels/blob/c1cf914a82e6901c679445f872051ce44ac2cc63/README.md"
+        },
+        {
+          "title": "Ascend Engram backward",
+          "url": "https://github.com/deepseek-ai/TileKernels/blob/c1cf914a82e6901c679445f872051ce44ac2cc63/tile_kernels/engram/engram_gate_bwd_asc.py"
+        },
+        {
+          "title": "reference numerical tests",
+          "url": "https://github.com/deepseek-ai/TileKernels/blob/c1cf914a82e6901c679445f872051ce44ac2cc63/tests/engram/test_engram_gate_bwd.py"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-118",
+      "record_type": "open_source_project",
+      "category": "Historical run: profiling LLaDA2.1-flash on 910B",
+      "name": "LLaDA2.1-flash / SGLang historical run, April–August 2026",
+      "fields": {
+        "Case and source": "LLaDA2.1-flash / SGLang historical run, April–August 2026",
+        "Actual configuration": "April 23 issue #23565 gives SGLang 0.5.10, TP=8, BF16, JointThreshold, 32 requests, configured input 4096 / output 1536 tokens, maximum concurrency 1. H20 uses FlashInfer and 910B the Ascend backend.",
+        "Originally reported results": "H20 / 910B output throughput was 519.55 / 212.40 tok/s, mean TTFT 1355.06 / 3131.61 ms. The May 15 follow-up includes operator and host-wait profiling. Its profiler command uses only two requests, 4096 input and 100 output, separate from the original 32 requests / 1536 output experiment.",
+        "Evidence and limitations": "Grade A firsthand community run. We did not reproduce it, and maintainers have not confirmed a controlled chip comparison. Backends, full topologies and generation traces were not aligned. The June 9 results used a fork, another stack and FP16/online quantization on NPU. The related mini optimizations #27127, #31772 and #21094 merged. Flash PR #29433 closed unmerged. Multiblock prefill #31586 is still unmerged and that path requires FlashInfer. The issue closed automatically for inactivity, without repair acceptance."
+      },
+      "sources": [
+        {
+          "title": "April 23 issue #23565",
+          "url": "https://github.com/sgl-project/sglang/issues/23565"
+        },
+        {
+          "title": "May 15 follow-up",
+          "url": "https://github.com/sgl-project/sglang/issues/23565#issuecomment-4463490781"
+        },
+        {
+          "title": "June 9 results",
+          "url": "https://github.com/sgl-project/sglang/issues/23565#issuecomment-4661538231"
+        },
+        {
+          "title": "#27127",
+          "url": "https://github.com/sgl-project/sglang/pull/27127"
+        },
+        {
+          "title": "#31772",
+          "url": "https://github.com/sgl-project/sglang/pull/31772"
+        },
+        {
+          "title": "#21094",
+          "url": "https://github.com/sgl-project/sglang/pull/21094"
+        },
+        {
+          "title": "#29433",
+          "url": "https://github.com/sgl-project/sglang/pull/29433"
+        },
+        {
+          "title": "#31586",
+          "url": "https://github.com/sgl-project/sglang/pull/31586"
+        },
+        {
+          "title": "closed automatically for inactivity",
+          "url": "https://github.com/sgl-project/sglang/issues/23565#issuecomment-5228946254"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-076",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "AcceLLM, 2024",
+      "fields": {
+        "Entry or case": "AcceLLM, 2024",
+        "Assessment in this review": "Simulation, listed separately",
+        "Reason and source": "The abstract explicitly describes simulated evaluations including H100 and 910B2. It cannot serve as evidence of a hardware-only benchmark."
+      },
+      "sources": [
+        {
+          "title": "abstract",
+          "url": "https://arxiv.org/abs/2411.05555"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-077",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "UNIT, NeurIPS 2024",
+      "fields": {
+        "Entry or case": "UNIT, NeurIPS 2024",
+        "Assessment in this review": "Internally inconsistent author hardware statement",
+        "Reason and source": "Appendix A.1 of the final paper reports 128×910B 64GB for 150 hours and also CUDA 11.7. We retain both statements and the conflict, without speculating about the authors’ explanation or declaring the entire work false."
+      },
+      "sources": [
+        {
+          "title": "Appendix A.1 of the final paper",
+          "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/dcfb4b195fe1ec750ef13312974b620e-Paper-Conference.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-078",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "Parallel Scan on Ascend AI Accelerators",
+      "fields": {
+        "Entry or case": "Parallel Scan on Ascend AI Accelerators",
+        "Assessment in this review": "Candidate, primary text unverified",
+        "Reason and source": "Search indexing for OpenReview mentions 910B. Direct access hit browser verification, so we do not present the indexed summary as a full-text review."
+      },
+      "sources": [
+        {
+          "title": "OpenReview",
+          "url": "https://openreview.net/forum?id=wPepcNWMhs"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-079",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "AMLA, IndexSLM, A-IO, NPUMeter, AscQLUT",
+      "fields": {
+        "Entry or case": "AMLA, IndexSLM, A-IO, NPUMeter, AscQLUT",
+        "Assessment in this review": "Further verification needed",
+        "Reason and source": "AMLA, IndexSLM, A-IO, NPUMeter and AscQLUT have not received the same depth of review as the main table. Indexed fragments do not establish definite hardware conclusions."
+      },
+      "sources": [
+        {
+          "title": "AMLA",
+          "url": "https://arxiv.org/abs/2509.25224"
+        },
+        {
+          "title": "IndexSLM",
+          "url": "https://arxiv.org/abs/2607.09885"
+        },
+        {
+          "title": "A-IO",
+          "url": "https://arxiv.org/abs/2604.09752"
+        },
+        {
+          "title": "NPUMeter",
+          "url": "https://doi.org/10.1145/3820380"
+        },
+        {
+          "title": "AscQLUT",
+          "url": "https://www.sciencedirect.com/science/article/pii/S1383762126001578"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-080",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "Rethinking Expert Trajectory Utilization, RLKD",
+      "fields": {
+        "Entry or case": "Rethinking Expert Trajectory Utilization, RLKD",
+        "Assessment in this review": "RL candidates, hardware details pending full-text review",
+        "Reason and source": "The ACL entry exceeded the tool’s file-size limit. The original RLKD PDF denied automated access. Search leads alone do not establish successful full-text verification."
+      },
+      "sources": [
+        {
+          "title": "ACL entry",
+          "url": "https://aclanthology.org/2026.acl-long.1528/"
+        },
+        {
+          "title": "original RLKD PDF",
+          "url": "https://ojs.aaai.org/index.php/AAAI/article/download/40710/44671"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-081",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "LMGL-WD",
+      "fields": {
+        "Entry or case": "LMGL-WD",
+        "Assessment in this review": "Candidate, training hardware and stage unverified",
+        "Reason and source": "The original AAAI PDF was inaccessible in this review. We leave the device configuration open. Even if later evidence confirms Ascend for the task model, its training stage must be separated from pretraining of the underlying language model."
+      },
+      "sources": [
+        {
+          "title": "original AAAI PDF",
+          "url": "https://ojs.aaai.org/index.php/AAAI/article/download/38577/42539"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-082",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "Work on porting atmospheric and ocean models",
+      "fields": {
+        "Entry or case": "Work on porting atmospheric and ocean models",
+        "Assessment in this review": "Candidate, configuration and experiments unverified",
+        "Reason and source": "We could not retrieve the original AAAI PDF and leave unverified hardware parameters and performance comparisons unquoted."
+      },
+      "sources": [
+        {
+          "title": "original AAAI PDF",
+          "url": "https://ojs.aaai.org/index.php/AAAI/article/download/41497/45458"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-083",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "MagicDrive-V2",
+      "fields": {
+        "Entry or case": "MagicDrive-V2",
+        "Assessment in this review": "Compatibility lead, pending verification and excluded from measured Ascend training",
+        "Reason and source": "Direct retrieval of the ICCV 2025 supplement returned 403. We could not check original statements about main training hardware or compatibility scope."
+      },
+      "sources": [
+        {
+          "title": "ICCV 2025 supplement",
+          "url": "https://www.openaccess.thecvf.com/content/ICCV2025/supplemental/Gao_MagicDrive-V2_High-Resolution_Long_ICCV_2025_supplemental.pdf"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-084",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "AntAngelMed",
+      "fields": {
+        "Entry or case": "AntAngelMed",
+        "Assessment in this review": "Ascend deployment support, training hardware unknown",
+        "Reason and source": "The official model card gives deployment instructions for eight 64GB 910Bs and vLLM-Ascend. This does not show original training on 910B or hospital production deployment."
+      },
+      "sources": [
+        {
+          "title": "official model card",
+          "url": "https://huggingface.co/MedAIBase/AntAngelMed"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-085",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "Third-party Ascend reproduction of an original model",
+      "fields": {
+        "Entry or case": "Third-party Ascend reproduction of an original model",
+        "Assessment in this review": "Attributable only to the reproduction",
+        "Reason and source": "A third-party MindSpore / NPU port cannot retroactively change the original paper’s hardware."
+      },
+      "sources": [],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-086",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "MindIE / vLLM-Ascend guides for Qwen and other models",
+      "fields": {
+        "Entry or case": "MindIE / vLLM-Ascend guides for Qwen and other models",
+        "Assessment in this review": "Evidence only of specified deployment paths",
+        "Reason and source": "The guides do not establish Ascend pretraining for Qwen or a complete NPU backend in a model’s own repository."
+      },
+      "sources": [],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-087",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "OpenRLHF",
+      "fields": {
+        "Entry or case": "OpenRLHF",
+        "Assessment in this review": "Upstream merge unconfirmed, with separate third-party adaptation leads",
+        "Reason and source": "Ascend PR #605 closed unmerged. A third-party fork’s version, execution path and maintenance status need separate checks before making any claim about upstream default support."
+      },
+      "sources": [
+        {
+          "title": "Ascend PR #605",
+          "url": "https://github.com/OpenRLHF/OpenRLHF/pull/605"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-116",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "HiFA4, 2026",
+      "fields": {
+        "Entry or case": "HiFA4, 2026",
+        "Assessment in this review": "Theoretical latency estimation, excluded from measured hardware performance",
+        "Reason and source": "Section 7 and Appendices B/J describe instruction-scheduling estimates, a target NPU not yet public and hardware timing left for future work. The names Ascend/HiF4 or a speedup projection do not establish 910B measurements."
+      },
+      "sources": [
+        {
+          "title": "Section 7 and Appendices B/J",
+          "url": "https://arxiv.org/html/2607.04302v1"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    },
+    {
+      "id": "ascend-117",
+      "record_type": "qualified_or_pending",
+      "category": "4. Cases excluded from the strong-evidence list",
+      "name": "HATA, 2025",
+      "fields": {
+        "Entry or case": "HATA, 2025",
+        "Assessment in this review": "Original GPU experiments distinct from subsequent NPU lead",
+        "Reason and source": "Original Section 5.1 uses CUDA/GPU. A later vLLM-Ascend RFC cites the method, which does not change the original platform. Adaptation needs separate code and execution evidence."
+      },
+      "sources": [
+        {
+          "title": "Original Section 5.1",
+          "url": "https://arxiv.org/html/2506.02572v1"
+        },
+        {
+          "title": "later vLLM-Ascend RFC",
+          "url": "https://github.com/vllm-project/vllm-ascend/issues/5507"
+        }
+      ],
+      "checked_on": "2026-11-11"
+    }
+  ],
+  "revision_note": "Nov 11, 2026 follow-up: added missing cases including SemBlock and SAID, and the historical LLaDA2.1-flash / SGLang community run. Existing record IDs are preserved. Porting, hardware-run reports, historical results under differing configurations and current fix status are tracked separately.",
+  "field_labels": {
+    "work_and_public_version": "Work and public version",
+    "team_or_source": "Team or source",
+    "explicit_ascend_use": "Explicit Ascend use",
+    "evidence_and_limits": "Evidence and limits",
+    "platform_and_use": "Platform and use",
+    "traceable_evidence": "Traceable evidence",
+    "interpretation_limits": "Interpretation limits",
+    "project_and_affiliation": "Project and affiliation",
+    "implementation_or_documentation": "Implementation or documentation",
+    "grade": "Grade",
+    "scope_of_support": "Scope of support",
+    "case_and_source": "Case and source",
+    "actual_configuration": "Actual configuration",
+    "originally_reported_results": "Originally reported results",
+    "evidence_and_limitations": "Evidence and limitations",
+    "entry_or_case": "Entry or case",
+    "assessment_in_this_review": "Assessment in this review",
+    "reason_and_source": "Reason and source"
+  }
+}

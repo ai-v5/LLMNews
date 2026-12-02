@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="680" viewBox="0 0 780 680" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">DSpark target forward, draft KV and hierarchical cache timing</title>
+  <desc id="desc">At initialization, register which layers own draft KV. On writes, save after drafting finishes writing KV. On reads, lookup returns first, the end of target forward restores draft KV, and the draft then consumes it. An old name mismatch triggered a redundant wait.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+  </defs>
+  <style>text{font-family:Arial,Helvetica,sans-serif;fill:#0f172a}.title{font-size:31px;font-weight:700}.body,.strong,.section,.warning{font-size:19px}.strong,.section{font-weight:700}.small{font-size:16px;fill:#334155}.warning{fill:#9f1239}.ctrl{fill:#dbeafe;stroke:#88b4ef}.draft{fill:#fef3c7;stroke:#dfb462}.pool{fill:#dcfce7;stroke:#86c8a0}.arrow{stroke:#475569;stroke-width:2;fill:none}</style>
+  <rect width="780" height="680" rx="16" fill="#f8fafc"/>
+  <text x="36" y="44" class="title" text-anchor="start">Two synchronization points for a DSpark prefix</text>
+  <text x="36" y="72" class="body" text-anchor="start">Save after draft writes. Read after draft restoration.</text>
+  <text x="144" y="110" class="strong" text-anchor="middle">Target model</text>
+  <text x="390" y="110" class="strong" text-anchor="middle">DSpark draft</text>
+  <text x="636" y="110" class="strong" text-anchor="middle">External cache pool</text>
+  <path d="M36 194H744" stroke="#cbd5e1"/>
+  <path d="M36 371H744" stroke="#cbd5e1"/>
+  <path d="M36 578H744" stroke="#cbd5e1"/>
+  <rect x="42" y="124" width="204" height="58" rx="9" class="ctrl"/>
+  <text x="144" y="146" class="strong" text-anchor="middle">Register draft layers</text>
+  <text x="144" y="168" class="small" text-anchor="middle">Connector routes by owner</text>
+  <path d="M246 153H288" class="arrow" marker-end="url(#end)"/>
+  <rect x="288" y="124" width="204" height="58" rx="9" class="draft"/>
+  <text x="390" y="146" class="strong" text-anchor="middle">Mark draft KV owner</text>
+  <text x="390" y="168" class="small" text-anchor="middle">Recognize SWA aliases</text>
+  <path d="M492 153H534" class="arrow" marker-end="url(#end)"/>
+  <rect x="534" y="124" width="204" height="58" rx="9" class="pool"/>
+  <text x="636" y="146" class="strong" text-anchor="middle">Map layers to groups</text>
+  <text x="636" y="168" class="small" text-anchor="middle" style="font-size:15.5px">Before the first forward pass</text>
+  <text x="42" y="221" class="section" text-anchor="start">① Write path: draft KV finishes after target forward</text>
+  <rect x="42" y="242" width="204" height="58" rx="9" class="ctrl"/>
+  <text x="144" y="264" class="strong" text-anchor="middle">Target forward</text>
+  <text x="144" y="286" class="small" text-anchor="middle" style="font-size:15.9px">Target layers save as usual</text>
+  <path d="M246 271H288" class="arrow" marker-end="url(#end)"/>
+  <rect x="288" y="242" width="204" height="58" rx="9" class="draft"/>
+  <text x="390" y="264" class="strong" text-anchor="middle">DSpark propose</text>
+  <text x="390" y="286" class="small" text-anchor="middle">Write draft KV slices</text>
+  <path d="M492 271H534" class="arrow" marker-end="url(#end)"/>
+  <rect x="534" y="242" width="204" height="58" rx="9" class="pool"/>
+  <text x="636" y="264" class="strong" text-anchor="middle">wait_for_save</text>
+  <text x="636" y="286" class="small" text-anchor="middle">Save deferred draft slices</text>
+  <text x="42" y="337" class="warning" text-anchor="start">Formerly, normal layer hooks finished first and a cache group could lack draft slices.</text>
+  <text x="42" y="400" class="section" text-anchor="start">② Read path: look up the hit, restore draft KV, then consume it</text>
+  <rect x="534" y="420" width="204" height="58" rx="9" class="pool"/>
+  <text x="636" y="442" class="strong" text-anchor="middle" style="font-size:18.3px">External prefix lookup</text>
+  <text x="636" y="464" class="small" text-anchor="middle">Return hit span</text>
+  <path d="M534 449H518V493H262V449H246" class="arrow" marker-end="url(#end)"/>
+  <text x="390" y="516" class="small" text-anchor="middle">The hit span can arrive before pages are readable</text>
+  <rect x="42" y="420" width="204" height="58" rx="9" class="ctrl"/>
+  <text x="144" y="442" class="strong" text-anchor="middle">Target forward</text>
+  <text x="144" y="464" class="small" text-anchor="middle" style="font-size:15.6px">finish_forward gets draft KV</text>
+  <path d="M246 449H288" class="arrow" marker-end="url(#end)"/>
+  <rect x="288" y="420" width="204" height="58" rx="9" class="draft"/>
+  <text x="390" y="442" class="strong" text-anchor="middle">Draft KV ready</text>
+  <text x="390" y="464" class="small" text-anchor="middle">Run DSpark propose</text>
+  <text x="42" y="548" class="warning" text-anchor="start" style="font-size:18.7px">Formerly, .attn failed to match .swa_cache, sending the draft hook into a redundant wait.</text>
+  <text x="42" y="610" class="section" text-anchor="start">Check hit tokens, restoration, completion and output agreement.</text>
+  <text x="42" y="643" class="small" text-anchor="start">This diagram covers the AscendStore hierarchical cache path.</text>
+</svg>

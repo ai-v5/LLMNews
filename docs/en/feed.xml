@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{% assign stories = site.en_posts | sort: 'date' | reverse %}{% include feed.xml posts=stories ui=site.data.ui.en language="en" %}
