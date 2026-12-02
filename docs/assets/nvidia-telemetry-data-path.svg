@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="674" viewBox="0 0 1120 674" role="img" aria-labelledby="title desc">
+<title id="title">GPU、NIC 和交换机微秒级监控数据流</title><desc id="desc">设备产生计数或事件，在本地记录或聚合。主机和采集器按批读取，设备的采集周期不等于软件导出周期。</desc>
+<rect width="1120" height="674" rx="24" fill="#f6f8fd"/>
+<defs><marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10z" fill="#5d7090"/></marker></defs>
+<text x="37" y="59" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="700" fill="#112442">设备侧先记下来，CPU 再批量读</text>
+<text x="38" y="94" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="400" fill="#112442">计时、保存和导出是三件事。分清哪个环节的周期是 1 µs。</text>
+<text x="50" y="153" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" fill="#112442">01 · 硬件触发 / 事件</text>
+<text x="413" y="153" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" fill="#112442">02 · 设备侧记录 / 聚合</text>
+<text x="776" y="153" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" fill="#112442">03 · 主机消费 / 导出</text>
+<rect x="36" y="180" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+<text x="49" y="212" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">GPU：PMU / 核函数</text>
+<text x="49" y="242" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">PM 触发或 kernel 边界</text>
+<text x="49" y="269" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">硬件时钟；事件 ≠ 统计周期</text>
+<line x1="362" y1="234" x2="392" y2="234" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="399" y="180" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+<text x="412" y="212" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">PM 缓冲 / NCCL 事件环</text>
+<text x="412" y="242" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">计数器样本、GPU timestamp</text>
+<text x="412" y="269" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">按容量留存，满了须报溢出</text>
+<line x1="725" y1="234" x2="755" y2="234" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="762" y="180" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+<text x="775" y="212" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">CPU：CUPTI / Nsight</text>
+<text x="775" y="242" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">按批抓取、解码、对齐</text>
+<text x="775" y="269" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">NCCL 记录按 seq / channel join</text>
+<rect x="36" y="318" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+<text x="49" y="350" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">ConnectX：NIC 完成</text>
+<text x="49" y="380" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">HCA 对有完成记录的事件打点</text>
+<text x="49" y="407" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">固件诊断是另一条采样流</text>
+<line x1="362" y1="372" x2="392" y2="372" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="399" y="318" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+<text x="412" y="350" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">CQE / 诊断缓冲</text>
+<text x="412" y="380" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">完成时间戳 → CQ；固件 → 环</text>
+<text x="412" y="407" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">完成时刻不等于线上的帧时刻</text>
+<line x1="725" y1="372" x2="755" y2="372" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="762" y="318" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+<text x="775" y="350" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">Host / DPU：poll / DTS</text>
+<text x="775" y="380" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">批读 CQE 或固件样本</text>
+<text x="775" y="407" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">转换 PHC 时间；不逐事件 syscall</text>
+<rect x="36" y="456" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+<text x="49" y="488" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">Spectrum：交换芯片</text>
+<text x="49" y="518" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">HFT 按周期；WJH 按异常</text>
+<text x="49" y="545" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">内部约 1 µs 可做直方图</text>
+<line x1="362" y1="510" x2="392" y2="510" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="399" y="456" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+<text x="412" y="488" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">点 / 桶 / 事件</text>
+<text x="412" y="518" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">HFT 留点；直方图只留桶</text>
+<text x="412" y="545" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">按端口、TC 与阈值筛选</text>
+<line x1="725" y1="510" x2="755" y2="510" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="762" y="456" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+<text x="775" y="488" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#112442">Switch agent / Collector</text>
+<text x="775" y="518" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#112442">OTLP / IPFIX 或本地结果</text>
+<text x="775" y="545" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#435674">导出慢，不会改变捕获时刻</text>
+<rect x="36" y="603" width="1048" height="43" rx="14" fill="#e7f0fa" stroke="#b6cbea"/>
+<text x="53" y="631" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="19" font-weight="700" fill="#112442">验收必须同时看：设备实际周期 / 丢样或覆盖 / 时钟对齐误差 / 导出延迟 / 业务性能影响</text>
+</svg>
