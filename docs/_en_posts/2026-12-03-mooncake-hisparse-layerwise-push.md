@@ -8,7 +8,7 @@ tags: [vLLM, Mooncake, HiSparse, KV Cache]
 demo: false
 permalink: /en/2026/12/03/mooncake-hisparse-layerwise-push/
 translated_on: "2026-12-03"
-source_sha256: "66f905852573d1766fe721b422ca38ec0c9686875c318f242f914bc0365dbd81"
+source_sha256: "cb2c34cf8f8f72d2c4175a99c12b194b3a56b95498f5215fb36802c98bd33811"
 sources:
   - title: "Mooncake V2 layerwise Push: PR and test report"
     url: "https://github.com/vllm-project/vllm-ascend/pull/23495"
@@ -40,7 +40,7 @@ The [merged implementation](https://github.com/vllm-project/vllm-ascend/commit/4
 
 ## Why didn’t the 2,048 hits save a handoff?
 
-Let \(R\) be the set of positions D needs and \(C_D\) the set D has locally and can use. In this example, P hands off \(R \setminus C_D\). P’s local hit count determines how many rows it reads back rather than recomputes, not directly how many rows D still needs.
+In this test, **the KV positions P sends = all positions D needs minus those D can reuse locally**. P’s local hit count determines how many rows it reads back rather than recomputes, not directly how many rows D still needs.
 
 | Eight requests per phase | P external prefix hits (tokens) | D local prefix hits (tokens) | KV received by D (token positions) |
 | --- | ---: | ---: | ---: |
@@ -48,7 +48,7 @@ Let \(R\) be the set of positions D needs and \(C_D\) the set D has locally and 
 | P warm, D cold | 2,048 | 0 | 2,372 |
 | P warm, D warm | 2,048 | 2,048 | 324 |
 
-The third phase received \((2,372-324)/2,372=86.3\%\) fewer **KV token positions** than the first. This is a count for the tested requests, not a production hit rate or a measured reduction in wire bytes, bandwidth, or time to first token. To estimate link cost, account for valid bytes by layer and component, plus protocol overhead and queuing. The position ratio is a useful approximation for the payload ratio only if layout, precision, and other conditions stay the same.
+The third phase received 86.3% fewer **KV token positions** than the first: `(2,372 − 324) / 2,372 = 86.3%`. This is a count for the tested requests, not a production hit rate or a measured reduction in wire bytes, bandwidth, or time to first token. To estimate link cost, account for valid bytes by layer and component, plus protocol overhead and queuing. The position ratio is a useful approximation for the payload ratio only if layout, precision, and other conditions stay the same.
 
 This also changes scheduling. Subject to load balance, routing requests with a long shared prefix to a D replica that already has it can save a handoff. A hot replica can queue long enough to erase that gain. A production comparison should track **P recomputation tokens, D local hits, P-to-D payload and wire bytes, WRITE descriptors, wait time, TTFT, and TPOT**, and inspect p50 and p99 separately.
 

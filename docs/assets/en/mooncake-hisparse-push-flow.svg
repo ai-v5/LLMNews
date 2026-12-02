@@ -2,7 +2,7 @@
 <title>Mooncake V2 layerwise Push</title>
 <rect width="600" height="474" fill="#f5f8fb" rx="20"/>
 <g font-family="system-ui, Noto Sans CJK SC, sans-serif" fill="#153248">
-<text x="47" y="50" font-size="27" font-weight="700">How each layer’s KV moves</text>
+<text x="47" y="50" font-size="27" font-weight="700">KV flow for each layer</text>
 <rect x="47" y="78" width="506" height="108" fill="#e6f2ff" rx="14"/>
 <circle cx="76" cy="107" r="15" fill="#1d4963"/><text x="76" y="113" fill="white" font-size="16" text-anchor="middle">1</text>
 <text x="103" y="114" font-size="21" font-weight="700">D advertises destinations</text>
