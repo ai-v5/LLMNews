@@ -2,7 +2,7 @@
 title: "DeepSeek 线上推理拆账：950DT 的 277ms、137.9 tok/s 与 117.9 元/卡时从哪里来？"
 date: 2026-12-02T09:45:00+08:00
 last_modified_at: "2026-12-02"
-summary: "追溯 DeepSeek 12 月 1 日的真实流量披露和 DeepInfer 代码更新，图解 98K 前缀如何复用、宽 EP 与 DSpark 如何生成，并复算卡时收入、P/D 配比与资源利用率口径。"
+summary: "追溯 DeepSeek 12 月 1 日的真实流量披露和 DeepInfer 代码更新，图解 98K 前缀如何复用、宽 EP 与 DSpark 如何生成，并复算卡时收入、混合精度 MFU/MBU 情景和 SM100 机架形态。"
 section: explainer
 label: "推理系统深度研究"
 tags: [DeepSeek, DeepInfer, 昇腾, KV缓存, DSpark, 推理经济性]
@@ -115,11 +115,89 @@ P+D 池平均卡时收入 = (r × P 卡收入 + D 卡收入) / (r+1)
 
 举例：请求、输出与每个未命中位置的平均成本不变，命中从 97.2% 下滑到 95% 时，P 端需重算的量变为 **1.79 倍**。如果原来按 80% 规划，相同 P 池对应 **143%** 的简化需求；若仍留 20% 余量，950DT 的 P:D 就要从 1.24:1 增到约 **2.21:1**。因此，高复用 agent 流量的 P:D 不能借给低复用的 RAG 或新会话流量。这个推算假设未命中单位成本不变，且没加入缓存 I/O 或排队变化，不是外推实测。
 
-### 6.3 公开图不能报 MFU/MBU，但能明确下一轮做什么
+### 6.3 MFU：先算模型 FLOPs，再选分母
 
-借用模型报告的激活数，仅做「有用主干矩阵乘」的极简代理：P 端 2 × 8B × 26.03K ≈ 416.5 TFLOP/s/卡；D 端 2 × 16B × 7.409K ≈ 237.1 TFLOP/s/卡。对照约 1,243.8 和 570.9 TFLOP/s/卡。它们不是芯片计数器值：忽略注意力、Engram 查表与激活参数/矩阵乘参数差异、SWA/压缩状态重建、候选 draft 与被拒 target 行、精度和端到端开销。不能直接除以某个 BF16 或 FP8 峰值报百分比。
+在接近 98K 上下文的参考输入下，用公开配置重建模型计算量：**Prefill 约 19.45 GFLOP/未命中位置，Decode 约 38.05 GFLOP/目标模型验证行**。以表中吞吐代入，按混合精度分档估算，950DT 的 P/D 约 **48–64% / 42–55%**，GB200 候选约 **25–33% / 18–23%**。D 基准假设每提交一个输出平均要执行 1.5 条目标行。以下是**情景估算，不是线上 profiler**。
 
-更可取的做法是用 DeepInfer 的 [FLOPs 估算器](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/csrc/engine/flops_estimator.hpp)按实际每步的 q、k、producer/consumer 行、压缩后的注意力配对数与实际验证行计算。它计被拒的 target 验证行、不计 draft、视觉和部分小算子。最好并列给出「只按对外有用 token 的 MFU」和「包含 target 验证的执行利用」，再用设备计数器补 draft、FP4/FP8/BF16 与内存/互联分项。MBU 需要实际 HBM read/write bytes/s 和对应的可持续带宽基线；只知道模型大小、序列长度与 tok/s 不够。
+#### 算一行：MoE、Attention、Indexer 分开
+
+用 1017 的[公开配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json)、DeepInfer 的 [FLOPs 估算器](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/csrc/engine/flops_estimator.hpp)和 [HF 配置映射](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/hugging_face/config.py)建模。取一条长 98,440 的**合成**请求：P 有 2,756 个未命中位置，consumer 只跑尾部 140 个位置，暂不加 SWA miss 的额外 replay；D 的当前位置约 98K。
+
+- **MoE：**每层每行 2 × 3 × 5120 × 2304 × (6+1) = **0.49545 GFLOP**。3 是 SwiGLU 的 gate/up/down 三个矩阵，6+1 是路由/共享专家数；P 每新行平均摊到 20 + 20×140/2756 ≈ 21.02 层，D 是 40 层。
+- **主 Attention：**QK 和 AV 合计每 query-key 对 4 × 64 × 512 = **131,072 FLOP**。P producer 中 18 层使用至多 512 个压缩条目，20 层用至多 128 个滑窗条目；D 中是 35 层压缩 Attention 加 40 层滑窗，**共享 KV 存储不等于共享每层 query 计算**。
+- **Indexer：**每配对 2 × 32 × 128 = **8,192 FLOP**。层 2/8/14 扫半长；层 20 扫全长找候选；24/28/32/36 只扫最多 2048×8 = 16,384 个候选位置。P 下，层 20 及以后只记尾部 query，但写压缩 KV 的投影仍要覆盖新后缀。
+
+| 目标模型，GFLOP/位置 | Prefill 未命中位置 | Decode 验证行 |
+| --- | ---: | ---: |
+| MoE，含共享专家 | 10.41 | 19.82 |
+| Attention 投影，含压缩和 indexer 投影 | 5.39 | 10.25 |
+| 主 QK/AV + SWA | 1.62 | 3.22 |
+| Indexer 的 QK | 1.26 | 2.55 |
+| Engram 投影、router、mHC、LM head | 0.77 | 2.21 |
+| **总计** | **19.45** | **38.05** |
+
+敏感性：新后缀固定 2,756，从 64Ki 拉到 192Ki 上下文，P 约 **19.04→20.70 GFLOP/新行**，D 约 **37.38→40.06 GFLOP/目标行**。固定 98K，若只有 512 个新位置，P 升到约 **23.48**，因为尾窗开销摊到更少的新 token。线上平均长度和整体命中率不能唯一决定平均 FLOPs，仍需要两者的联合分布。本模型未计视觉、小算子、投机草稿和额外 cache replay。
+
+#### 从位置数到每卡有效算力：区分输出和执行
+
+P = 每 P 卡未命中 tok/s × 19.45G。D = 每 D 卡输出 tok/s × 38.05G × γ，γ 是目标验证行数/最终输出数。γ=1 是有用输出代理，不意味着关掉 DSpark 还能维持吞吐。官方离线图假设 3 草稿、4 行目标验证、3.25 token/步，γ≈1.23。如果固定 5 草稿、平均提交仍是 3.25，γ≈1.85。线上可变长验证没公开这两个量，以下取 **γ=1.5**，另扫 1.25–1.75。
+
+| P / D 各自按单卡 | 950DT | GB200 情景 | HGX B200 情景 |
+| --- | ---: | ---: | ---: |
+| P 满载目标 FLOP/s | 0.506 PFLOP/s | 1.512 PFLOP/s | 1.512 PFLOP/s |
+| D 有用输出代理，γ=1 | 0.282 PFLOP/s | 0.679 PFLOP/s | 0.679 PFLOP/s |
+| D 目标执行账，γ=1.5 | 0.423 PFLOP/s | 1.018 PFLOP/s | 1.018 PFLOP/s |
+| P / BF16 分母，日志等价口径 | 117% | 60% | 67% |
+| D / BF16 分母，γ=1.5，日志等价口径 | 98% | 41% | 45% |
+| **P 混合精度峰值时间占比** | **48–64%** | **25–33%** | **28–37%** |
+| **D 混合精度峰值时间占比，γ=1.5** | **42–55%** | **18–23%** | **20–25%** |
+
+**117% 不代表超峰值。** [DeepInfer 的设备定义](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deep_cluster/hardware/device.py#L148-L160)给 Ascend 的 BF16 分母为 432 TFLOP/s，NVIDIA major 10 按 Arm/x86 host 取 2,500/2,250 TFLOP/s。[日志](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/engine/stats_logger.py)却对各精度 FLOPs 等权求和，计被拒的目标行、不计 draft，因此 0.506/0.432 ≈117%。表内不是从生产环境取得的日志。
+
+混合精度用 **Σ(分项 FLOP/s ÷ 对应假设峰值)**：主 QK/AV 以 BF16 计，少量 router/mHC、LM head 也保守放到此档；投影/Indexer 等以 FP8 档近似；**MoE 整体**扫 FP8 同速到 2×FP8 两端。[MegaMoE 代码](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/models/v4_modules/mlp.py)可见 FP8 激活 + FP4 权重路径，不能直接把 W4A8 当原生 W4A4，也不能把 KV 的 FP4 存储当 Attention 的 FP4 算力。950DT 用 0.432/0.865 PFLOP/s 工程基线（FP8 以 432 档约 2×建模）；若按[华为公开的系列理论规格](https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech)改用 FP8/FP4 1/2 PFLOP/s、保留 432 的 BF16 锚点，P 约 **43–57%**、D 约 **38–49%**。GPU 按厂商 dense 规格：GB200 2.50/5.00，HGX B200 2.25/4.50 PFLOP/s。[GB200 规格](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) · [HGX 规格](https://www.nvidia.com/en-sg/data-center/hgx/)
+
+D 若把 γ 从 1.25 扫至 1.75，950DT 混合精度情景约 **35–64%**，GB200 约 **15–27%**。串行等效的峰值时间账不等于矩阵单元实测忙时；不应由此断言哪一项内核一定更高效。P 使用表中满载吞吐；收入模型的 80% 只能当规划场景，如按它计算整池的 P 有效供给，可再乘 0.8。
+
+### 6.4 MBU：分开权重、KV、激活三笔账
+
+![Decode HBM 流量图：每步读取专家权重和索引/主 KV，叠加激活和验证行工作区，以步频换算带宽]({{ '/assets/deepinfer-decode-mbu-data-flow.svg' | relative_url }})
+
+这里 MBU = 估计 HBM 读写总字节/s ÷ 标称 HBM 带宽（950DT **4 TB/s**、GB200 **8 TB/s**，十进制），不把 NVLink/URMA、PCIe 或 SSD 的链路速率算进来。
+
+**Decode 每步的三项：**
+
+1. **权重。** MXFP4 每参数约 0.5 B 数据加 1/32 B scale。单专家 3×5120×2304×(0.5+1/32) ≈ **18.80 MB**；用离线 EP64 + 64 冗余参考，40 层×7 槽/rank，路由专家约 **5.26 GB/卡**。加上复制的 Attention/shared expert/LM head、草稿等，设 **12 GB/步**有效权重读取，扫 10–16 GB/步。它不是静态显存占用，是否读满和重读由路由及 tile 决定。
+2. **KV。** 按 [cache 布局](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/cache_engine.py)，每条 index K / FP4 主 KV / MXFP8 SWA 各 **68 / 288 / 528 B**。L=98,440 时，单 query 的逻辑层访问：Indexer (3×L/2 + L + 4×16384)×68 ≈ **21.19 MB**；主 KV 35×512×288 ≈ **5.16 MB**；SWA 40×128×528 ≈ **2.70 MB**；合计 **29.06 MB/序列**。多验证行之间可复用，跨层和 kernel 也可能重读，基础场景设每序列每步的有效 HBM 字节为该逻辑量的 **1.5×**，扫 1–3×，不是已测放大，也不是理论上下界。**890 B/token** 是全局 KV 的存储密度，由 (3/2+1)×(288+68) 得到；98K 约 87.6 MB/序列，和每步读了多少是两个问题。
+3. **激活与工作区。** 每条执行行留 **3 MB**，扫 1–6 MB，代表投影与 mHC 中间量、索引暂存、专家搬运在 HBM 的部分。融合越深，重复访存可以越少；这一项没公开计数器。
+
+设每步提交 **τ=3.25**，则 950DT / 对照是 **42.43 / 73.51 step/s**（单流速度÷τ），等效 **53.7 / 74.7 流/rank**（每卡输出÷单流速度）。D 的公式是：步频×权重 + (每卡输出÷τ)×每流 KV×倍率 + 每卡输出×γ×每行激活。950DT 中值为 **0.509 + 0.099 + 0.033 ≈ 0.642 TB/s**；GB200 为 **0.882 + 0.239 + 0.080 ≈ 1.202 TB/s**。这要求单流与汇总速度能近似对应同一稳态，所得流数不是硬件实测并发。
+
+**Prefill 按新行数摊销权重，按 query 复用摊销 KV。** 参考离线 EP8/EP4，producer 路由专家约 **19.55/39.11 GB/卡**，包含每 rank 4/8 个冗余槽。加其他权重和一部分 consumer 后，例子用 **32/64 GB/步**除以 **8,192 新行/rank/步**。索引、主 KV、SWA 暂按 **32/8/32** 条 query 复用，每新行的参考 KV 读为 3×(L−2756/2)/2×68/32 + 18×512×288/8 + 20×128×528/32 ≈ **0.683 MB**，再留 3 MB/行给激活。上述每行字节乘未命中 tok/s，即 **0.198/0.894 TB/s**。作为量级比较，假设所有命中块只从外存搬一次，满载总输入率×97.2%×890B 对应 **0.80/2.40 GB/s/P 卡**的逻辑 KV 写入，未叠加进表，也不是 3FS 或链路实测。
+
+| HBM 建模场景 | 950DT，4 TB/s | GB200，8 TB/s |
+| --- | ---: | ---: |
+| P 中值带宽 / MBU | 0.198 TB/s / **4.9%** | 0.894 TB/s / **11.2%** |
+| P 轻/重访存组合 | 0.086–0.395 TB/s / 2.1–9.9% | 0.408–1.787 TB/s / 5.1–22.3% |
+| D 中值带宽 / MBU | 0.642 TB/s / **16.0%** | 1.202 TB/s / **15.0%** |
+| D 轻/重访存组合 | 0.408–1.219 TB/s / 10.2–30.5% | 0.749–2.338 TB/s / 9.4–29.2% |
+
+P 轻/重设定：新行批量 16,384/4,096；索引/主 KV/SWA 复用 64/16/64 与 16/4/16；激活 1/6 MB/行，权重不变。D 轻/重设定：τ 4/2.5，权重 10/16 GB/步，KV 倍率 1/3，γ 1.25/1.75，激活 1/6 MB/行。这些是可替换参数的压力测试，不是置信区间；事务放大、具体 layout、草稿 KV 等未单独校准。
+
+**整步只有 16% MBU，也可能是某段访存卡住。** 950DT 参考一步 23.6 ms；若 12 GB 权重集中在 5 ms 读，那个阶段就是 **2.4 TB/s（60% 标称）**，其余时间还可能花在 A2A、同步、调度或其他算子。vLLM 的[独立 GB200 剖面](https://vllm.ai/blog/2026-10-23-deepseek-v41-flash-pd-wide-ep#decode-scaling-wide-ep-and-balancing-experts-with-eplb)也见到 DEP4→DEP32 时 MegaMoE 13.4→6.0 ms，其余路径仍约 10 ms。优先测 **MoE kernel 的 HBM bytes/time、每层最慢 rank 的 A2A+等待、实际 τ/γ**，不要把整步平均余量当成可直接兑现的吞吐。
+
+### 6.5 SM100 形态：Decode 首选按 GB200 NVL72 建模
+
+| 候选 | 与证据的匹配与局限 |
+| --- | --- |
+| **GB200 NVL72** | CUDA CC **10.0**；72 GPU 单 NVLink 域，能部署离线参考的 EP64；Grace Arm，8 TB/s HBM/GPU，FP8 dense 5 PFLOP/s。**Decode 的首选工作假设** |
+| **HGX/DGX B200** | CC **10.0**；8 GPU 单节点，FP8 dense 4.5 PFLOP/s。**Prefill 很合理**；八个 8 卡节点虽可组成 64 GPU，却需跨 scale-out，不能解释离线图明确的单 scale-up 域 |
+| **GB300 NVL72 / B300** | CC **10.3**，严格说是 SM103；NVL72 可容纳 EP64。若团队只是用“NVIDIA major 10”作宽口径，软件不能排除。适合作备选，而非默认给生产对照套上 Blackwell Ultra 数字 |
+
+- **官方明说了什么：**Q&A 把 $47.5/卡时标为 SM100。[NVIDIA CC 表](https://developer.nvidia.com/cuda/gpus)将 B200/GB200 放在 10.0、B300/GB300 放在 10.3；但 [DeepInfer 辅助函数](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deep_cluster/hardware/device.py#L148-L160)只判断 GPU major==10，并用主机 Arm/x86 选分母，不是线上设备识别记录。
+- **拓扑最有判别力：**[DeepInfer 离线基准](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/README.md#performance-benchmarks)P=4、D=64，每个组在一个 scale-up 域。[NVIDIA 机架指南](https://docs.nvidia.com/dgx/dgxgb200-user-guide/dgxgb200-user-guide.pdf)给 GB200 NVL72 是一个 72 GPU NVLink 域。**64 是加入 EP communicator 的逻辑 rank 数，不是物理机架卡数**；另外 8 卡怎么用，资料没说。
+- **外部复测是旁证：**10 月 [vLLM 独立复测](https://vllm.ai/blog/2026-10-23-deepseek-v41-flash-pd-wide-ep#compared-to-deepinfer)在 GB200 上按相近配置（131K、nextn=3）测早期 DeepInfer 的 Decode 曲线，8–256 batch 各点吞吐约 6% 内；同文用 GB300 做了另外的整机架 AgentX 实验。这只验证了可行性和数量级，不能确认 12 月生产机器身份。
+- **一套可落地的 1:1 示意：**D 在一个 NVL72 域内取 64 rank（例如 16 个四 GPU tray 上的 rank）；P 另配 64 张逻辑配额，可用 8 台 B200 8 卡服务器，每台两个 EP4，或用另一组 GB200。D 专家 A2A 留在 NVLink 域；P→D 走跨池网络传 KV。不是 1 个机架塞 36P+36D，也不是 DeepSeek 实际 BOM。要定案，最值钱的是 **线上 P/D 各自的 PCI Device ID、GPU SKU、每组 NVLink 域与 rank 列表**。
+
 
 **建议按三组实验拆差距：**
 
