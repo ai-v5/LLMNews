@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="474" viewBox="0 0 600 474" role="img">
+<title>Mooncake V2 layerwise Push</title>
+<rect width="600" height="474" fill="#f5f8fb" rx="20"/>
+<g font-family="system-ui, Noto Sans CJK SC, sans-serif" fill="#153248">
+<text x="47" y="50" font-size="27" font-weight="700">How each layer’s KV moves</text>
+<rect x="47" y="78" width="506" height="108" fill="#e6f2ff" rx="14"/>
+<circle cx="76" cy="107" r="15" fill="#1d4963"/><text x="76" y="113" fill="white" font-size="16" text-anchor="middle">1</text>
+<text x="103" y="114" font-size="21" font-weight="700">D advertises destinations</text>
+<text x="103" y="144" font-size="17">Host Source  ←  Main KV</text>
+<text x="103" y="169" font-size="17">Device Indexer  ←  index KV</text><path d="M300 187v17m-5-5 5 5 5-5" fill="none" stroke="#405a73" stroke-width="2"/>
+<rect x="47" y="207" width="506" height="108" fill="#e7f7f0" rx="14"/>
+<circle cx="76" cy="236" r="15" fill="#1d4963"/><text x="76" y="242" fill="white" font-size="16" text-anchor="middle">2</text>
+<text x="103" y="243" font-size="21" font-weight="700">P prepares valid rows, layer by layer</text>
+<text x="103" y="273" font-size="17">Restored prefix  +  computed suffix</text>
+<text x="103" y="298" font-size="17">Select only the rows D still needs</text><path d="M300 316v17m-5-5 5 5 5-5" fill="none" stroke="#405a73" stroke-width="2"/>
+<rect x="47" y="336" width="506" height="108" fill="#fff0da" rx="14"/>
+<circle cx="76" cy="365" r="15" fill="#1d4963"/><text x="76" y="371" fill="white" font-size="16" text-anchor="middle">3</text>
+<text x="103" y="372" font-size="21" font-weight="700">WRITE, then wait before reusing the slot</text>
+<text x="103" y="402" font-size="17">Coalesce ranges contiguous on both ends</text>
+<text x="103" y="427" font-size="17">Mooncake DONE → D can start generating</text>
+<text x="47" y="457" font-size="15" fill="#405a73">Source: vLLM-Ascend #23495. Control and data flow, not timing.</text></g>
+</svg>
