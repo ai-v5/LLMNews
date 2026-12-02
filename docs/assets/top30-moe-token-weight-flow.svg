@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="530" viewBox="0 0 1100 530" role="img" aria-labelledby="title desc">
+<title id="title">一个 token 如何穿过 MoE，哪些参数参与计算</title><desc id="desc">一个 token 同时经过共享通路和 Top-K 路由专家；其余路由专家仍占权重容量。一美元买到的 token 数另由 API 定价决定。</desc>
+<rect width="1100" height="530" rx="24" fill="#f6f8fd"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10z" fill="#486990"/></marker></defs>
+<text x="42" y="51" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="32" font-weight="700">同一份 MoE 权重，要分开算三张账</text>
+<text x="42" y="84" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="18" font-weight="400">权重容量、单 token 执行量、API 账单，各有自己的分母。</text>
+<rect x="42" y="187" width="196" height="74" rx="13" fill="#ffffff" stroke="#c8d5e4"/>
+<text x="55" y="215" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">一个文本 token</text>
+<text x="55" y="241" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">层输入向量 x [d]</text>
+<rect x="292" y="122" width="253" height="74" rx="13" fill="#e7f1ff" stroke="#9cbbe6"/>
+<text x="305" y="150" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">常开通路 S</text>
+<text x="305" y="176" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">Attention、共享专家等</text>
+<rect x="292" y="244" width="253" height="74" rx="13" fill="#e7f1ff" stroke="#9cbbe6"/>
+<text x="305" y="272" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">路由器 Top-K</text>
+<text x="305" y="298" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">按 token 选择专家编号</text>
+<rect x="604" y="244" width="206" height="74" rx="13" fill="#e7f1ff" stroke="#9cbbe6"/>
+<text x="617" y="272" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">K 个被选专家</text>
+<text x="617" y="298" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">这次参与 FFN 计算</text>
+<rect x="604" y="346" width="206" height="74" rx="13" fill="#fff0dd" stroke="#e6b477"/>
+<text x="617" y="374" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">E−K 个其余专家</text>
+<text x="617" y="400" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">本 token 不执行</text>
+<rect x="849" y="170" width="206" height="74" rx="13" fill="#e7f1ff" stroke="#9cbbe6"/>
+<text x="862" y="198" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">聚合 → 层输出</text>
+<text x="862" y="224" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">常开与路由贡献合并</text>
+<polyline points="240,216 260,216 260,160 288,160" fill="none" stroke="#486990" stroke-width="2.4" marker-end="url(#a)"/>
+<polyline points="240,233 260,233 260,280 288,280" fill="none" stroke="#486990" stroke-width="2.4" marker-end="url(#a)"/>
+<path d="M547 281L600 281" fill="none" stroke="#486990" stroke-width="2.4" marker-end="url(#a)"/>
+<polyline points="547,160 755,160 755,199 845,199" fill="none" stroke="#486990" stroke-width="2.4" marker-end="url(#a)"/>
+<polyline points="812,281 826,281 826,222 845,222" fill="none" stroke="#486990" stroke-width="2.4" marker-end="url(#a)"/>
+<path d="M809 383H1044" stroke="#c08744" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="824" y="371" fill="#775020" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="17" font-weight="700">同样占权重容量</text>
+<rect x="42" y="443" width="319" height="67" rx="13" fill="#fff0dd" stroke="#e6b477"/>
+<text x="55" y="471" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">① 总参 P</text>
+<text x="55" y="497" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">所有唯一权重，包括未选专家</text>
+<rect x="390" y="443" width="319" height="67" rx="13" fill="#e7f1ff" stroke="#9cbbe6"/>
+<text x="403" y="471" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">② 激活 A</text>
+<text x="403" y="497" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">近似 S + (P−S)×K/E</text>
+<rect x="738" y="443" width="319" height="67" rx="13" fill="#ffffff" stroke="#c8d5e4"/>
+<text x="751" y="471" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="21" font-weight="700">③ 输出 $</text>
+<text x="751" y="497" fill="#16314d" font-family="Noto Sans CJK SC, Microsoft YaHei, system-ui, sans-serif" font-size="16" font-weight="400">按报价付费，不反推权重</text>
+</svg>
