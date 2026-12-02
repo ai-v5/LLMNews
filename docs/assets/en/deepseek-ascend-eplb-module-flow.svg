@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="845" viewBox="0 0 720 845" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">How expert replicas share weights and gradients</title>
+  <desc id="desc">Routing counts map a logical expert to physical slots for its original and replicas. Prefetch the original weights before routing. In the backward pass, use the same mapping to accumulate replica gradients into the original expert in FP32.</desc>
+  <defs>
+    <marker id="arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#344e61"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#235598"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#0e6b59"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#964b10"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b4098"/>
+    </marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="1" y="1" width="718" height="843" rx="22" fill="#f7fafc" stroke="#cbd9e2"/>
+    <rect x="28" y="31" width="6" height="24" rx="3" fill="#0e6b59" stroke="none"/>
+    <text x="46" y="51" fill="#0e6b59" font-size="20" font-weight="700" text-anchor="start">LLMNews / Open-source stack</text>
+    <text x="28" y="101" fill="#122a3a" font-size="37" font-weight="700" text-anchor="start" style="font-size:29.4px">How expert replicas share weights and gradients</text>
+    <text x="29" y="139" fill="#344e61" font-size="23" font-weight="400" text-anchor="start">DeepEP-Ascend V1.1: from logical expert to physical slot</text>
+    <rect x="143" y="160" width="434" height="67" rx="11" fill="#eeeafd" stroke="#cbd9e2"/>
+    <text x="360.0" y="190" fill="#5b4098" font-size="28" font-weight="700" text-anchor="middle">Count tokens per expert</text>
+    <text x="360.0" y="217" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Update the logical-to-physical expert map</text>
+    <path d="M360 227 V250 H164 V274" fill="none" stroke="#5b4098" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 7" marker-end="url(#arr-p)"/>
+    <path d="M360 250 H556 V274" fill="none" stroke="#5b4098" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 7" marker-end="url(#arr-p)"/>
+    <rect x="28" y="279" width="271" height="74" rx="11" fill="#e8f1ff" stroke="#cbd9e2"/>
+    <text x="163.5" y="309" fill="#235598" font-size="28" font-weight="700" text-anchor="middle" style="font-size:27.9px">Original expert E</text>
+    <text x="163.5" y="336" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Keeps weights Wₑ</text>
+    <rect x="421" y="279" width="271" height="74" rx="11" fill="#e8f1ff" stroke="#cbd9e2"/>
+    <text x="556.5" y="309" fill="#235598" font-size="28" font-weight="700" text-anchor="middle">Replica slot E′</text>
+    <text x="556.5" y="336" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Prefetch Wₑ</text>
+    <path d="M299 316 H416" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-b)"/>
+    <text x="360" y="300" fill="#235598" font-size="20" font-weight="700" text-anchor="middle">Weights</text>
+    <path d="M556 353 V376 H360 V410" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-b)"/>
+    <path d="M164 353 V376 H360" fill="none" stroke="#235598" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="88" y="414" width="544" height="68" rx="11" fill="#e0f4ed" stroke="#cbd9e2"/>
+    <text x="360.0" y="444" fill="#0e6b59" font-size="28" font-weight="700" text-anchor="middle">Wait for prefetch, then dispatch by slot</text>
+    <text x="360.0" y="471" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">E and E′ share one logical expert's tokens</text>
+    <path d="M360 482 V505" fill="none" stroke="#0e6b59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-g)"/>
+    <rect x="88" y="513" width="544" height="67" rx="11" fill="#e0f4ed" stroke="#cbd9e2"/>
+    <text x="360.0" y="543" fill="#0e6b59" font-size="28" font-weight="700" text-anchor="middle">Grouped GEMM → combine</text>
+    <text x="360.0" y="570" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Both outputs return to their source tokens</text>
+    <path d="M360 580 V601" fill="none" stroke="#964b10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-a)"/>
+    <rect x="88" y="609" width="544" height="66" rx="11" fill="#fff0dc" stroke="#cbd9e2"/>
+    <text x="360.0" y="639" fill="#964b10" font-size="28" font-weight="700" text-anchor="middle" style="font-size:27.3px">Backward: compute gradients separately</text>
+    <text x="360.0" y="666" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle">Original gradient Gₑ, replica gradient Gₑ′</text>
+    <path d="M360 675 V699" fill="none" stroke="#964b10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-a)"/>
+    <rect x="88" y="707" width="544" height="66" rx="11" fill="#fff0dc" stroke="#cbd9e2"/>
+    <text x="360.0" y="737" fill="#964b10" font-size="25" font-weight="700" text-anchor="middle" style="font-size:23.5px">Add replica gradients back using the same map</text>
+    <text x="360.0" y="764" fill="#344e61" font-size="22" font-weight="400" text-anchor="middle" style="font-size:19.2px">Accumulate in FP32. Replicas share the logical weight update.</text>
+    <rect x="28" y="783" width="664" height="48" rx="10" fill="#e8f1ff" stroke="none"/>
+    <text x="45" y="815" fill="#235598" font-size="22" font-weight="700" text-anchor="start" style="font-size:20.5px">Extra weight and gradient transfers can reduce hot-expert delays.</text>
+  </g>
+</svg>

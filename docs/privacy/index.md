@@ -2,6 +2,7 @@
 layout: default
 title: 隐私说明
 permalink: /privacy/
+alternate: /en/privacy/
 ---
 
 # 隐私说明

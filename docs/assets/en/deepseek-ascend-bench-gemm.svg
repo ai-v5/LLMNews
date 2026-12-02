@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="516" viewBox="0 0 720 516" role="img" aria-labelledby="t d" xml:lang="en">
+  <title id="t">What 4-bit weights mean for compute</title>
+  <desc id="d">BF16×BF16 reached 431 TFLOP/s, FP8×FP8 and FP8×FP4 each reached 861, and FP4×FP4 reached 1,701. These CANN 9.2 project microbenchmarks do not measure decode or compare releases before and after November.</desc>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="1" y="1" width="718" height="514" rx="20" fill="#f7fafc" stroke="#d4e0e6"/>
+    <rect x="26" y="27" width="5" height="25" rx="2" fill="#11766c" stroke="none"/>
+    <text x="43" y="49" font-size="21" fill="#11766c" font-weight="700" text-anchor="start">LLMNews / Open-source stack 01</text>
+    <text x="28" y="99" font-size="37" fill="#102a3b" font-weight="700" text-anchor="start">What 4-bit weights mean for compute</text>
+    <text x="29" y="136" font-size="21" fill="#415969" font-weight="400" text-anchor="start">950DT cold-L2 dense GEMM by input format</text>
+    <text x="232" y="178" font-size="20" fill="#415969" font-weight="400" text-anchor="start">TFLOP/s · Bars start at zero</text>
+    <text x="29" y="223" font-size="22" fill="#102a3b" font-weight="700" text-anchor="start">BF16 × BF16</text>
+    <rect x="232" y="205" width="383" height="22" rx="5" fill="#eff4f7" stroke="none"/>
+    <rect x="232" y="205" width="95.41791907514451" height="22" rx="5" fill="#24569f" stroke="none"/>
+    <text x="681" y="224" font-size="24" fill="#24569f" font-weight="700" text-anchor="end">431</text>
+    <text x="29" y="272" font-size="22" fill="#102a3b" font-weight="700" text-anchor="start">FP8 × FP8</text>
+    <rect x="232" y="254" width="383" height="22" rx="5" fill="#eff4f7" stroke="none"/>
+    <rect x="232" y="254" width="190.61445086705203" height="22" rx="5" fill="#11766c" stroke="none"/>
+    <text x="681" y="273" font-size="24" fill="#11766c" font-weight="700" text-anchor="end">861</text>
+    <text x="29" y="321" font-size="22" fill="#102a3b" font-weight="700" text-anchor="start">FP8 × FP4</text>
+    <rect x="232" y="303" width="383" height="22" rx="5" fill="#eff4f7" stroke="none"/>
+    <rect x="232" y="303" width="190.61445086705203" height="22" rx="5" fill="#11766c" stroke="none"/>
+    <text x="681" y="322" font-size="24" fill="#11766c" font-weight="700" text-anchor="end">861</text>
+    <text x="29" y="370" font-size="22" fill="#102a3b" font-weight="700" text-anchor="start">FP4 × FP4</text>
+    <rect x="232" y="352" width="383" height="22" rx="5" fill="#eff4f7" stroke="none"/>
+    <rect x="232" y="352" width="376.57976878612715" height="22" rx="5" fill="#a05213" stroke="none"/>
+    <text x="681" y="371" font-size="24" fill="#a05213" font-weight="700" text-anchor="end">1,701</text>
+    <text x="29" y="410" font-size="20" fill="#415969" font-weight="400" text-anchor="start">M / N / K = 4096 / 7168 / 16384, CANN 9.2</text>
+    <rect x="28" y="451" width="664" height="43" rx="10" fill="#e3f5ef" stroke="none"/>
+    <text x="43" y="480" font-size="22" fill="#11766c" font-weight="700" text-anchor="start" style="font-size:21.7px">On this large matrix, W4A8 and W8A8 both reach 861 TFLOP/s</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>{{ site.title | xml_escape }}</title>
+  <link>{{ include.ui.home | absolute_url | xml_escape }}</link>
+  <description>{{ include.ui.description | xml_escape }}</description>
+  <language>{{ include.language }}</language>
+  <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
+  {% for post in include.posts limit: 30 %}<item>
+    <title>{% if post.demo %}[{{ include.ui.demo }}] {% endif %}{{ post.title | xml_escape }}</title>
+    <link>{{ post.url | absolute_url | xml_escape }}</link>
+    <guid isPermaLink="true">{{ post.url | absolute_url | xml_escape }}</guid>
+    <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+    <description>{{ post.summary | xml_escape }}</description>
+  </item>{% endfor %}
+</channel></rss>

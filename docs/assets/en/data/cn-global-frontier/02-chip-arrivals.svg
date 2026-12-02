@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Shares of cumulative AI chip arrivals</title>
+  <desc id="desc">US and Chinese shares by chip count and H100-equivalent compute. Other regions are calculated as the remainder.</desc>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="0.0" y="0.0" width="880.0" height="470.0" rx="16" fill="#f6f9fd"/>
+    <text x="32.0" y="43.0" font-size="17" fill="#1c5694" font-weight="700" text-anchor="start">LLMNEWS  /  02</text>
+    <text x="32.0" y="86.0" font-size="33" fill="#13233a" font-weight="700" text-anchor="start">Chip count and compute tell different stories</text>
+    <text x="32.0" y="121.0" font-size="21" fill="#536378" font-weight="400" text-anchor="start">Cumulative arrivals, 2022 to June 2026 · Epoch AI revision of Nov 12, 2026</text>
+    <text x="32.0" y="181.0" font-size="24" fill="#13233a" font-weight="700" text-anchor="start">AI chip count</text>
+    <rect x="32.0" y="197.0" width="544.7" height="47.0" rx="0" fill="#1c5694"/>
+    <text x="304.4" y="227.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">66.8%</text>
+    <rect x="576.7" y="197.0" width="148.5" height="47.0" rx="0" fill="#a3372f"/>
+    <text x="650.9" y="227.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">18.2%</text>
+    <rect x="725.2" y="197.0" width="122.8" height="47.0" rx="0" fill="#14736c"/>
+    <text x="786.6" y="227.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">15.1%</text>
+    <text x="32.0" y="293.0" font-size="24" fill="#13233a" font-weight="700" text-anchor="start">Rated compute (H100e)</text>
+    <rect x="32.0" y="309.0" width="587.2" height="47.0" rx="0" fill="#1c5694"/>
+    <text x="325.6" y="339.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">72.0%</text>
+    <rect x="619.2" y="309.0" width="80.6" height="47.0" rx="0" fill="#a3372f"/>
+    <text x="659.5" y="339.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">9.9%</text>
+    <rect x="699.8" y="309.0" width="148.2" height="47.0" rx="0" fill="#14736c"/>
+    <text x="773.9" y="339.0" font-size="23" fill="white" font-weight="700" text-anchor="middle">18.2%</text>
+    <text x="32.0" y="406.0" font-size="23" fill="#536378" font-weight="700" text-anchor="start">Blue: US · Red: China · Green: other regions</text>
+    <text x="32.0" y="444.0" font-size="19" fill="#536378" font-weight="400" text-anchor="start">Rounding may affect totals. Rated compute does not measure online capacity or capacity per job.</text>
+  </g>
+</svg>

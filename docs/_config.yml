@@ -5,9 +5,18 @@ baseurl: "/LLMNews"
 timezone: Asia/Shanghai
 permalink: /:year/:month/:day/:title/
 markdown: kramdown
+collections:
+  en_posts:
+    output: true
 defaults:
   - scope:
       path: ""
       type: posts
     values:
+      layout: post
+  - scope:
+      path: ""
+      type: en_posts
+    values:
+      lang: en
       layout: post

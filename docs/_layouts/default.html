@@ -1,5 +1,15 @@
+{% assign language = page.lang | default: 'zh-CN' %}{% assign ui = site.data.ui[language] %}
+{% assign alternate = page.alternate %}
+{% if page.collection == 'posts' %}
+  {% assign candidate = page.url | prepend: '/en' %}
+  {% assign translation = site.en_posts | where: 'url', candidate | first %}
+  {% assign alternate = translation.url %}
+{% elsif page.collection == 'en_posts' %}
+  {% assign alternate = page.url | remove_first: '/en' %}
+{% endif %}
+{% if language == 'en' %}{% assign other_language = 'zh-CN' %}{% assign switch_label = '中文' %}{% else %}{% assign other_language = 'en' %}{% assign switch_label = 'English' %}{% endif %}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,27 +19,32 @@
     #analytics-consent button, #analytics-settings { cursor: pointer; }
   </style>
   <script src="{{ '/assets/analytics.js' | relative_url }}" defer></script>
-  {% if page.title %}<title>{{ page.title | escape }} · {{ site.title | escape }}</title>{% else %}<title>{{ site.title | escape }} · AI 新闻与专题解读</title>{% endif %}
-  <meta name="description" content="{{ page.summary | default: site.description | escape }}">
+  {% if page.title %}<title>{{ page.title | escape }} · {{ site.title | escape }}</title>{% else %}<title>{{ site.title | escape }} · {{ ui.home_title }}</title>{% endif %}
+  <meta name="description" content="{{ page.summary | default: ui.description | escape }}">
   <meta name="theme-color" content="#f5f3ed">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <link rel="alternate" type="application/rss+xml" title="LLMNews RSS" href="{{ '/feed.xml' | absolute_url }}">
+  {% if alternate %}
+  <link rel="alternate" hreflang="{{ language }}" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" hreflang="{{ other_language }}" href="{{ alternate | absolute_url }}">
+  {% endif %}
+  <link rel="alternate" type="application/rss+xml" title="LLMNews RSS" href="{{ ui.feed | absolute_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <script src="{{ '/assets/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到正文</a>
+  <a class="skip-link" href="#main">{{ ui.skip }}</a>
   <header class="site-header wrap">
     <div class="masthead">
-      <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="LLMNews 首页">LLM<span>News</span><i aria-hidden="true">.</i></a>
-      <p class="masthead-tagline"><span>LLM基于公开信息News进行DeepResearch分析解读，</span><span class="masthead-disclosure">全部由LLM客观分析生成，不代表人类观点。</span></p>
-      <a class="header-rss" href="{{ '/feed.xml' | relative_url }}"><span class="rss-icon" aria-hidden="true">↗</span> RSS 订阅</a>
+      <a class="wordmark" href="{{ ui.home | relative_url }}" aria-label="{{ ui.home_label }}">LLM<span>News</span><i aria-hidden="true">.</i></a>
+      <p class="masthead-tagline"><span>{{ ui.tagline }}</span><span class="masthead-disclosure">{{ ui.disclosure }}</span></p>
+      <a class="header-rss" href="{{ ui.feed | relative_url }}"><span class="rss-icon" aria-hidden="true">↗</span> {{ ui.rss }}</a>
     </div>
-    <nav class="navigation" aria-label="栏目导航">
+    <nav class="navigation" aria-label="{{ ui.nav }}">
       <div class="nav-links">
-        <a href="{{ '/' | relative_url }}?section=daily" data-nav-section="daily">每日AI新闻</a>
-        <a href="{{ '/' | relative_url }}?section=weekly" data-nav-section="weekly">每周 AI 大专题</a>
-        <a href="{{ '/' | relative_url }}?section=explainer" data-nav-section="explainer">解读专题</a>
+        <a href="{{ ui.home | relative_url }}?section=daily" data-nav-section="daily">{{ ui.sections.daily }}</a>
+        <a href="{{ ui.home | relative_url }}?section=weekly" data-nav-section="weekly">{{ ui.sections.weekly }}</a>
+        <a href="{{ ui.home | relative_url }}?section=explainer" data-nav-section="explainer">{{ ui.sections.explainer }}</a>
+        {% if alternate %}<a class="language-switch" lang="{{ other_language }}" hreflang="{{ other_language }}" href="{{ alternate | relative_url }}">{{ switch_label }}</a>{% endif %}
       </div>
     </nav>
   </header>
@@ -39,27 +54,27 @@
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
-        <a class="footer-brand" href="{{ '/' | relative_url }}">LLMNews<span>.</span></a>
-        <p>每日新闻，每周专题，深度解读。<br>只分享适合公开的内容。</p>
+        <a class="footer-brand" href="{{ ui.home | relative_url }}">LLMNews<span>.</span></a>
+        <p>{{ ui.footer }}<br>{{ ui.footer_note }}</p>
       </div>
       <div class="footer-right">
         <p>OPEN NOTES FOR CURIOUS MINDS</p>
-        <a href="{{ '/disclaimer/' | relative_url }}">免责声明 ↗</a>
-        <a href="{{ '/privacy/' | relative_url }}">隐私说明 ↗</a>
-        <button type="button" id="analytics-settings">统计设置</button>
-        <a href="https://ai-v5.github.io/">AI V5 项目导航 ↗</a>
-        <a href="{{ '/feed.xml' | relative_url }}">RSS 订阅 ↗</a>
+        <a href="{{ ui.disclaimer | relative_url }}">{{ ui.disclaimer_label }} ↗</a>
+        <a href="{{ ui.privacy | relative_url }}">{{ ui.privacy_label }} ↗</a>
+        <button type="button" id="analytics-settings">{{ ui.settings }}</button>
+        <a href="https://ai-v5.github.io/">{{ ui.projects }} ↗</a>
+        <a href="{{ ui.feed | relative_url }}">{{ ui.rss }} ↗</a>
         <a href="https://github.com/ai-v5/LLMNews">GitHub ↗</a>
-        <a href="https://github.com/openharmony/global_system_resources/blob/master/LICENSE_Fonts">字体：HarmonyOS Sans SC（设备支持时） ↗</a>
+        <a href="https://github.com/openharmony/global_system_resources/blob/master/LICENSE_Fonts">{{ ui.font }} ↗</a>
       </div>
     </div>
     <div class="wrap footer-bottom"><span>© LLMNEWS</span><span>READ SLOWLY. THINK CLEARLY.</span></div>
   </footer>
-  <div id="analytics-consent" role="region" aria-label="访问统计设置" hidden>
-    <p>本站使用 Google Analytics 统计访问量。允许后才加载统计代码。<a href="{{ '/privacy/' | relative_url }}">了解详情</a></p>
-    <p id="analytics-storage-warning" hidden>浏览器未能保存您的选择。本页已停止统计；请检查浏览器存储设置，清除此网站的本地存储，并关闭其他已打开的站点标签页后重新选择。</p>
-    <button type="button" id="analytics-accept">允许统计</button>
-    <button type="button" id="analytics-reject">拒绝统计</button>
+  <div id="analytics-consent" role="region" aria-label="{{ ui.consent_label }}" hidden>
+    <p>{{ ui.consent }}{% if language == 'en' %} {% endif %}<a href="{{ ui.privacy | relative_url }}">{{ ui.learn }}</a></p>
+    <p id="analytics-storage-warning" hidden>{{ ui.warning }}</p>
+    <button type="button" id="analytics-accept">{{ ui.accept }}</button>
+    <button type="button" id="analytics-reject">{{ ui.reject }}</button>
   </div>
 </body>
 </html>

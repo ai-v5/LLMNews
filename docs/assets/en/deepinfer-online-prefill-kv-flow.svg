@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 596" role="img" aria-labelledby="ttl desc" xml:lang="en">
+  <title id="ttl">How a 98K context goes through prefill</title>
+  <desc id="desc">Solid lines: data path · Dashed lines: state reads and writes</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10Z" fill="#536b8c"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="718" height="594" rx="22" fill="#fcfdff" stroke="#d7e3f2"/>
+  <text x="25" y="36" fill="#122b4b" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start">How a 98K context goes through prefill</text>
+  <text x="25" y="64" fill="#46607d" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start">Solid lines: data path · Dashed lines: state reads and writes</text>
+  <rect x="25" y="84" width="670" height="58" rx="12" fill="#f2f5fa" stroke="#667793" stroke-width="1.4"/>
+  <text x="39" y="108" fill="#293953" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">① Tokenize request → match hash chain → find cached block prefix</text>
+  <text x="39" y="131" fill="#293953" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Example: L=1,024. Assume L₁=768 hits under 128-token alignment and the L−134 limit.</text>
+  <path d="M195 142 V174" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <path d="M546 142 V174" fill="none" stroke="#536b8c" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="25" y="179" width="322" height="82" rx="12" fill="#fff1e5" stroke="#be662c" stroke-width="1.4"/>
+  <text x="39" y="203" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" style="font-size:16.4px">②a Read compressed block KV</text>
+  <text x="39" y="226" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">3FS / SSD → host shared memory → HBM</text>
+  <text x="39" y="247" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Reuse old block KV and index K</text>
+  <rect x="373" y="179" width="322" height="82" rx="12" fill="#fff1e5" stroke="#be662c" stroke-width="1.4"/>
+  <text x="387" y="203" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" style="font-size:16.5px">②b Check sliding-window state (SWA)</text>
+  <text x="387" y="226" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Hit: read host RAM, remotely if needed</text>
+  <text x="387" y="247" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" style="font-size:14.9px">Miss: replay 128 tokens to rebuild the window</text>
+  <path d="M185 261 V275 H360 V292" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <path d="M535 261 V275 H360 V292" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <rect x="25" y="297" width="670" height="86" rx="12" fill="#eaf3ff" stroke="#2763a5" stroke-width="1.4"/>
+  <text x="39" y="321" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">③ Small-EP prefill: reuse the prefix and compute the new suffix</text>
+  <text x="39" y="344" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">SWA hit: compute 256 from position 768. Miss: restart at 640 and replay 128 more.</text>
+  <text x="39" y="365" fill="#153355" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">CED consumers replay only the tail window. Existing block KV survives the replay.</text>
+  <path d="M186 383 V413" fill="none" stroke="#536b8c" stroke-width="2.6" marker-end="url(#arr)"/>
+  <path d="M532 383 V413" fill="none" stroke="#536b8c" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="25" y="418" width="322" height="80" rx="12" fill="#e9f8f2" stroke="#237b64" stroke-width="1.4"/>
+  <text x="39" y="442" fill="#16493d" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" style="font-size:17.1px">④a Prefill → decode handoff</text>
+  <text x="39" y="465" fill="#16493d" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Ready block KV + window state</text>
+  <text x="39" y="486" fill="#16493d" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" style="font-size:14.1px">Move to decode HBM and start generation</text>
+  <rect x="373" y="418" width="322" height="80" rx="12" fill="#fff1e5" stroke="#be662c" stroke-width="1.4"/>
+  <text x="387" y="442" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">④b Save state for future requests</text>
+  <text x="387" y="465" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Aligned blocks to 3FS. SWA in host RAM.</text>
+  <text x="387" y="486" fill="#6c3017" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Active decode avoids per-token SSD reads.</text>
+  <text x="26" y="533" fill="#263e60" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="start" style="font-size:14.9px">97.2% counts input-token hits. Hits still require matching, storage reads, transfers and queueing.</text>
+  <text x="26" y="562" fill="#526684" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start">Source: DeepInfer deployment Q&amp;A. Request lengths in this example are illustrative.</text>
+</svg>

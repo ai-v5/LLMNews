@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="674" viewBox="0 0 1120 674" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Microsecond telemetry across GPUs, NICs and switches</title>
+  <desc id="desc">Devices record or aggregate counters and events locally. Hosts and collectors read them in batches. Device sampling and software export have separate schedules.</desc>
+  <rect width="1120" height="674" rx="24" fill="#f6f8fd"/>
+  <defs>
+    <marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto">
+      <path d="M0 0L9 5L0 10z" fill="#5d7090"/>
+    </marker>
+  </defs>
+  <text x="37" y="59" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#112442">Devices record first. CPUs read in batches.</text>
+  <text x="38" y="94" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112442">Timing, buffering and export have separate clocks. Which stage takes 1 µs?</text>
+  <text x="50" y="153" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#112442">01 · Hardware trigger / event</text>
+  <text x="413" y="153" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#112442">02 · On-device capture</text>
+  <text x="776" y="153" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#112442">03 · Host read / export</text>
+  <rect x="36" y="180" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+  <text x="49" y="212" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">GPU: PMU / kernel</text>
+  <text x="49" y="242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">PM trigger or kernel boundary</text>
+  <text x="49" y="269" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674" style="font-size:15.4px">HW clock. Event time ≠ sampling period.</text>
+  <line x1="362" y1="234" x2="392" y2="234" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="399" y="180" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+  <text x="412" y="212" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">PM buffer / NCCL event ring</text>
+  <text x="412" y="242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">Counter samples, GPU timestamps</text>
+  <text x="412" y="269" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Finite capacity. Report overflow.</text>
+  <line x1="725" y1="234" x2="755" y2="234" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="762" y="180" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+  <text x="775" y="212" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">CPU: CUPTI / Nsight</text>
+  <text x="775" y="242" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">Fetch, decode and align batches</text>
+  <text x="775" y="269" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Join NCCL records by seq / channel</text>
+  <rect x="36" y="318" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+  <text x="49" y="350" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442" style="font-size:21.8px">ConnectX: NIC completions</text>
+  <text x="49" y="380" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">HCA timestamps reported completions</text>
+  <text x="49" y="407" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674" style="font-size:14.8px">Firmware diagnostics sample separately</text>
+  <line x1="362" y1="372" x2="392" y2="372" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="399" y="318" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+  <text x="412" y="350" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">CQE / diagnostic buffer</text>
+  <text x="412" y="380" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442" style="font-size:15.8px">Completion time → CQ. Firmware → ring.</text>
+  <text x="412" y="407" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Completion and wire times can differ</text>
+  <line x1="725" y1="372" x2="755" y2="372" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="762" y="318" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+  <text x="775" y="350" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">Host / DPU: poll / DTS</text>
+  <text x="775" y="380" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">Batch-read CQEs or firmware samples</text>
+  <text x="775" y="407" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Convert PHC time. No per-event syscall.</text>
+  <rect x="36" y="456" width="322" height="108" rx="14" fill="#e9f1ff" stroke="#aac2f9"/>
+  <text x="49" y="488" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">Spectrum: switch ASIC</text>
+  <text x="49" y="518" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">HFT: periodic. WJH: exceptions.</text>
+  <text x="49" y="545" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">On-chip histograms at ~1 µs</text>
+  <line x1="362" y1="510" x2="392" y2="510" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="399" y="456" width="322" height="108" rx="14" fill="#fff1df" stroke="#e7b77a"/>
+  <text x="412" y="488" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">Points / bins / events</text>
+  <text x="412" y="518" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442" style="font-size:14.9px">HFT keeps points. Histograms keep bins.</text>
+  <text x="412" y="545" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Filter by port, TC and threshold</text>
+  <line x1="725" y1="510" x2="755" y2="510" stroke="#5d7090" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="762" y="456" width="322" height="108" rx="14" fill="#ffffff" stroke="#c9d3e5"/>
+  <text x="775" y="488" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#112442">Switch agent / Collector</text>
+  <text x="775" y="518" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#112442">OTLP / IPFIX or local results</text>
+  <text x="775" y="545" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#435674">Export lag leaves capture time intact</text>
+  <rect x="36" y="603" width="1048" height="43" rx="14" fill="#e7f0fa" stroke="#b6cbea"/>
+  <text x="53" y="631" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#112442">Check device interval, sample loss or overwrite, clock alignment error, export lag and workload impact.</text>
+</svg>

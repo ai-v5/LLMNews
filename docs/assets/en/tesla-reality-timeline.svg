@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="690" viewBox="0 0 480 690" role="img" aria-labelledby="rv-title rv-desc" xml:lang="en">
+  <title id="rv-title">Tesla Reality View: shared visual features feed two independent paths</title>
+  <desc id="rv-desc">Based on Elon Musk's public account. Recent UVE features at 18 Hz feed a 3B driving model and a separate ~1B conditional mean-flow diffusion model. The latter adds noise to the previous visualization and denoises it with UVE features, producing a clip at the in-car UI resolution. Computation spans four UVE cycles at about 55.6 ms each. The clip has eight frames at 36 fps, about 27.8 ms each. Four cycles and eight frames each nominally cover about 222 ms. Aligning their lengths does not imply synchronized start and end times or a measured end-to-end latency.</desc>
+  <defs>
+    <marker id="rv-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 z" fill="#45566A"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="478" height="688" rx="22" fill="#F8FAFD" stroke="#D5DFEB" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#14243A">
+    <text x="26" y="45" font-size="19" font-weight="700" fill="#145754">TESLA REALITY VIEW</text>
+    <text x="26" y="85" font-size="32" font-weight="700">One visual stream, two paths</text>
+    <rect x="26" y="105" width="428" height="74" rx="13" fill="#E8EFF7" stroke="#AEBFD2" stroke-width="1.5"/>
+    <text x="240" y="138" text-anchor="middle" font-size="24" font-weight="700">Shared recent UVE features</text>
+    <text x="240" y="163" text-anchor="middle" font-size="19" fill="#374C65">Visual encoder updates at 18 Hz</text>
+    <path d="M240 179 V194 H111 V211 M240 194 H334 V211" fill="none" stroke="#45566A" stroke-width="2.5" marker-end="url(#rv-arrow)"/>
+    <path d="M111 201 V211" stroke="#45566A" stroke-width="2.5" marker-end="url(#rv-arrow)"/>
+    <rect x="26" y="212" width="170" height="177" rx="12" fill="#EDF2FC" stroke="#AABBDD" stroke-width="1.5"/>
+    <rect x="214" y="212" width="240" height="177" rx="12" fill="#E7F3F0" stroke="#9BBCB6" stroke-width="1.5"/>
+    <text x="43" y="246" font-size="22" font-weight="700" fill="#203E71">Driving</text>
+    <text x="231" y="246" font-size="22" font-weight="700" fill="#145754">Visualization</text>
+    <text x="43" y="281" font-size="21" font-weight="700" style="font-size:18.1px">3B driving model</text>
+    <text x="231" y="281" font-size="21" font-weight="700" style="font-size:17.2px">~1B conditional mean flow</text>
+    <text x="43" y="315" font-size="20">Driving actions</text>
+    <text x="231" y="310" font-size="20">Add noise to prior clip</text>
+    <text x="231" y="339" font-size="20" style="font-size:18.2px">Denoise with UVE features</text>
+    <text x="231" y="369" font-size="20" style="font-size:18.3px">Render a UI-resolution clip</text>
+    <text x="26" y="429" font-size="23" font-weight="700">Compute and playback timelines</text>
+    <text x="26" y="467" font-size="20" font-weight="700" fill="#203E71">UVE · 18 Hz · 4 compute cycles</text>
+    <g fill="#C9D8F1" stroke="#6884B4" stroke-width="1.25">
+      <rect x="26.5" y="480" width="103" height="22" rx="4"/>
+      <rect x="134.5" y="480" width="103" height="22" rx="4"/>
+      <rect x="242.5" y="480" width="103" height="22" rx="4"/>
+      <rect x="350.5" y="480" width="103" height="22" rx="4"/>
+    </g>
+    <text x="26" y="530" font-size="20" font-weight="700" fill="#145754">UI · 36 fps · 8 playback frames</text>
+    <g fill="#B8DED3" stroke="#537F74" stroke-width="1.25">
+      <rect x="26.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="80.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="134.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="188.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="242.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="296.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="350.5" y="543" width="49" height="22" rx="4"/>
+      <rect x="404.5" y="543" width="49" height="22" rx="4"/>
+    </g>
+    <text x="240" y="600" text-anchor="middle" font-size="21" font-weight="700">4 × 55.6 ms ≈ 222 ms ≈ 8 × 27.8 ms</text>
+    <text x="240" y="632" text-anchor="middle" font-size="20" font-weight="700" fill="#812E20">Equal durations ≠ measured end-to-end latency</text>
+    <text x="240" y="662" text-anchor="middle" font-size="17" fill="#475970">LLMNews · Based on Musk's public account</text>
+  </g>
+</svg>

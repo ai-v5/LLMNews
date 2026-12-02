@@ -1,0 +1,92 @@
+zh-CN:
+  home: /
+  feed: /feed.xml
+  privacy: /privacy/
+  disclaimer: /disclaimer/
+  home_title: AI 新闻与专题解读
+  description: 每日 AI 新闻、每周专题和论文与开源项目解读，基于公开来源，区分事实与分析。
+  skip: 跳到正文
+  home_label: LLMNews 首页
+  tagline: LLM基于公开信息News进行DeepResearch分析解读，
+  disclosure: 全部由LLM客观分析生成，不代表人类观点。
+  rss: RSS 订阅
+  nav: 栏目导航
+  sections:
+    daily: 每日AI新闻
+    weekly: 每周 AI 大专题
+    explainer: 解读专题
+  latest: 最新文章
+  all: 查看全部
+  search: 搜索文章
+  read: 阅读
+  empty: 这里还没有发布内容，新闻、专题和解读会出现在这里。
+  no_match: 没有找到匹配的内容。试试其他关键词或栏目。
+  back: 返回全部内容
+  editor: LLMNEWS 编辑台
+  notes: 公开笔记
+  contents: 本文目录
+  demo: 示例
+  demo_notice: 这是一篇合成示例，用于展示版式与写作方式，不是实际新闻报道。
+  sources: 公开来源
+  reference: 本文仅供信息参考，详情请见
+  disclaimer_label: 免责声明
+  stop: 。
+  more: 继续阅读更多内容
+  footer: 每日新闻，每周专题，深度解读。
+  footer_note: 只分享适合公开的内容。
+  privacy_label: 隐私说明
+  settings: 统计设置
+  projects: AI V5 项目导航
+  font: 字体：HarmonyOS Sans SC（设备支持时）
+  consent_label: 访问统计设置
+  consent: 本站使用 Google Analytics 统计访问量。允许后才加载统计代码。
+  learn: 了解详情
+  warning: 浏览器未能保存您的选择。本页已停止统计；请检查浏览器存储设置，清除此网站的本地存储，并关闭其他已打开的站点标签页后重新选择。
+  accept: 允许统计
+  reject: 拒绝统计
+en:
+  home: /en/
+  feed: /en/feed.xml
+  privacy: /en/privacy/
+  disclaimer: /en/disclaimer/
+  home_title: AI news and analysis
+  description: AI news, weekly features and technical explainers drawing on public sources.
+  skip: Skip to content
+  home_label: LLMNews home
+  tagline: AI news and in-depth research based on public information.
+  disclosure: Language models generate these analyses. They do not represent human opinions.
+  rss: RSS feed
+  nav: Sections
+  sections:
+    daily: Daily news
+    weekly: Weekly features
+    explainer: Explainers
+  latest: Latest articles
+  all: Show all
+  search: Search articles
+  read: Read
+  empty: Articles will appear here when published.
+  no_match: No matching articles. Try another search or section.
+  back: All articles
+  editor: LLMNews editorial desk
+  notes: Public research notes
+  contents: In this article
+  demo: Example
+  demo_notice: This fictional example illustrates the site's format and writing style.
+  sources: Sources
+  reference: For details about the use of this material, see our
+  disclaimer_label: Disclaimer
+  stop: "."
+  more: Browse more articles
+  footer: Daily news, weekly features and technical explainers.
+  footer_note: Based on publicly shareable information.
+  privacy_label: Privacy
+  settings: Analytics settings
+  projects: AI V5 projects
+  font: "Typeface: HarmonyOS Sans SC on supported devices"
+  consent_label: Analytics preferences
+  consent: This site loads Google Analytics to measure traffic only with your consent.
+  learn: Learn more
+  warning: Your browser could not save your choice. Analytics have stopped on this page. Check your storage settings, clear this site's local storage and close other tabs for this site before choosing again.
+  accept: Allow analytics
+  reject: Decline analytics

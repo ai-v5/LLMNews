@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="526" viewBox="0 0 720 526" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">GLM-5.4's two passes and two KV paths</title>
+  <desc id="desc">A 26-layer opening, a 28-layer block run twice, and a 24-layer tail. Sparse history from pass one and the latest 128 positions from pass two enter one softmax.</desc>
+  <rect width="720" height="526" rx="20" fill="#edf3fa"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#142a42">
+    <text x="32" y="47" font-size="27" font-weight="700">GLM-5.4: shared weights, partly shared KV</text>
+    <text x="32" y="80" font-size="18" fill="#415873">26 + 28 × 2 + 24 = 106 layer calls. FLOPs per call vary.</text>
+    <rect x="32" y="110" width="125" height="58" rx="10" fill="#d1deed"/>
+    <text x="94" y="145" text-anchor="middle" font-size="19" style="font-size:18.1px">26-layer intro</text>
+    <rect x="182" y="110" width="356" height="58" rx="10" fill="#1d4c7c"/>
+    <text x="360" y="145" text-anchor="middle" fill="white" font-size="21">28 shared layers × 2 passes</text>
+    <rect x="564" y="110" width="124" height="58" rx="10" fill="#d1deed"/>
+    <text x="626" y="145" text-anchor="middle" font-size="19">24-layer tail</text>
+    <g fill="#526b85" font-size="22">
+      <text x="161" y="145">→</text>
+      <text x="541" y="145">→</text>
+    </g>
+    <line x1="32" y1="192" x2="688" y2="192" stroke="#bdcddd"/>
+    <text x="32" y="229" font-size="21" font-weight="700">Pass-two attention: two inputs, one normalization</text>
+    <rect x="32" y="264" width="304" height="82" rx="12" fill="#d2e7fa"/>
+    <text x="54" y="298" font-size="21" font-weight="700">Pass-one sparse history</text>
+    <text x="54" y="325" font-size="17" style="font-size:16.8px">Reuse position IDs (top-2048 shown)</text>
+    <rect x="383" y="264" width="305" height="82" rx="12" fill="#d8eee9"/>
+    <text x="405" y="298" font-size="21" font-weight="700">Local KV from pass two</text>
+    <text x="405" y="325" font-size="17">New state, latest 128 positions</text>
+    <path d="M184 347v25h176v24m176-49v25H360" fill="none" stroke="#526b85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="m353 387 7 9 7-9" fill="none" stroke="#526b85" stroke-width="3"/>
+    <rect x="150" y="400" width="420" height="58" rx="13" fill="#16344f"/>
+    <text x="360" y="436" font-size="22" text-anchor="middle" fill="white" font-weight="700">Two sparse MLA inputs, one softmax</text>
+    <text x="32" y="492" font-size="17" fill="#415873">One position can differ across passes. This is a logical view of the data.</text>
+  </g>
+</svg>

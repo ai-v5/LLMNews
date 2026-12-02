@@ -1,0 +1,28 @@
+name: Check language editions
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  editions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install YAML reader
+        run: python -m pip install PyYAML==6.0.3
+      - name: Check translation coverage
+        run: python tools/check_editions.py
+      - name: Build with GitHub Pages
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+          future: true
+      - name: Verify bilingual pages, internal links, feeds and sitemap
+        run: python tools/check_editions.py --site _site

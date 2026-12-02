@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 823" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">MoE R3: KV and routing rows take different paths</title>
+  <desc id="desc">Prefill produces KV and routing rows. The client has routing rows for the first 48 Ki positions. Decode reuses prefix KV, recomputes the last 16 Ki and assembles position-aligned records for the learner.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0L9 4.5L0 9z" fill="#527395"/>
+    </marker>
+    <style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#14263e}.h{font-size:31px;font-weight:700}.sub{font-size:20px;fill:#44617c}.tag{font-size:18px;font-weight:700}.label{font-size:22px;font-weight:700}.note{font-size:18px;fill:#3f586e}.a{fill:none;stroke:#527395;stroke-width:2.6;marker-end:url(#arrow)}
+</style>
+  </defs>
+  <rect width="820" height="823" rx="24" fill="#f0f5fa"/>
+  <text x="32" y="54" class="h">KV arrives ahead of the routing rows</text>
+  <text x="32" y="88" class="sub">Disaggregated P/D + MoE routing replay (R3) · 64 Ki prompt example</text>
+  <rect x="26" y="111" width="768" height="232" rx="17" fill="#fff"/>
+  <text x="48" y="143" class="tag">01  P: prefill forward</text>
+  <rect x="206" y="157" width="408" height="53" rx="10" fill="#e2eeff" stroke="#91b1d6"/>
+  <text x="410" y="190" text-anchor="middle" class="label">64 Ki prompt tokens → model forward</text>
+  <path class="a" d="M410 210V227H223V248"/>
+  <path class="a" d="M410 210V227H600V248"/>
+  <rect x="52" y="250" width="342" height="66" rx="11" fill="#e2eeff"/>
+  <text x="69" y="277" class="label">Attention → KV blocks</text>
+  <text x="69" y="302" class="note" style="font-size:16.6px">KV connector makes blocks available to D</text>
+  <rect x="428" y="250" width="342" height="66" rx="11" fill="#ffedda"/>
+  <text x="445" y="277" class="label">MoE router → top-k expert IDs</text>
+  <text x="445" y="302" class="note" style="font-size:16.4px">Router rows stay on P when KV moves to D</text>
+  <path class="a" d="M223 316V403"/>
+  <rect x="26" y="355" width="768" height="220" rx="17" fill="none" stroke="#c2d2e2" stroke-width="1.5"/>
+  <text x="48" y="384" class="tag">02 D: Decode</text>
+  <text x="258" y="384" class="tag">Routing coverage sets the KV reuse limit</text>
+  <rect x="52" y="407" width="501" height="60" rx="10" fill="#d8f0e9" stroke="#8dbeae"/>
+  <rect x="553" y="407" width="217" height="60" rx="10" fill="#ffedda" stroke="#d7aa7f"/>
+  <text x="70" y="444" class="label">First 48 Ki: reuse KV up to client limit</text>
+  <text x="570" y="444" class="label" style="font-size:19.1px">Recompute last 16 Ki</text>
+  <text x="53" y="497" class="note">Client holds prefix routing rows.</text>
+  <text x="444" y="497" class="note">D lacks suffix rows. Rerun prompt forward.</text>
+  <text x="53" y="541" class="note" style="font-size:17.5px">Available KV and block size also limit reuse.</text>
+  <text x="444" y="541" class="note" style="font-size:17.4px">New KV + suffix and generation routing rows</text>
+  <path class="a" d="M600 576V620"/>
+  <rect x="26" y="588" width="768" height="207" rx="17" fill="none" stroke="#c2d2e2" stroke-width="1.5"/>
+  <rect x="52" y="624" width="342" height="49" rx="10" fill="#d8f0e9"/>
+  <rect x="428" y="624" width="342" height="49" rx="10" fill="#ffedda"/>
+  <text x="70" y="655" class="label">Client: prefix routing rows</text>
+  <text x="445" y="655" class="label" style="font-size:18.8px">D: routing rows returned this round</text>
+  <path class="a" d="M223 673V688H410V704"/>
+  <path class="a" d="M600 673V688H410V704"/>
+  <rect x="52" y="707" width="718" height="63" rx="10" fill="#e2eeff" stroke="#91b1d6"/>
+  <text x="70" y="735" class="label">03  Join by token position → learner replays expert choices</text>
+  <text x="70" y="760" class="note" style="font-size:15.6px">Check logical IDs, routing source and weight version. The last sampled token has no routing row yet.</text>
+</svg>
