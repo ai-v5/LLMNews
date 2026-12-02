@@ -1,0 +1,31 @@
+rank,model,aa_v5_0_2,total_B,decode_active_B,evidence,standard_output_USD_per_M,relative_total_per_USD,relative_active_per_USD,parameter_source,price_source
+1,Claude Fable 5.2,65,2000,120,H,40,0.178571,0.288462,https://www.anthropic.com/claude-fable-and-mythos-5-2,https://platform.claude.com/docs/en/about-claude/pricing
+2,GPT‑6.2 Astra,62,3500,160,H,40,0.312500,0.384615,https://deploymentsafety.openai.com/gpt-6-2-astra-sol,https://developers.openai.com/api/docs/pricing
+3,Gemini 4 Neon,62,2200,110,H,15,0.523810,0.705128,https://deepmind.google/models/model-cards/gemini-4-neon/,https://artificialanalysis.ai/models/gemini-4-neon
+4,Gemini 4 Carbon,60,2200,110,H,20,0.392857,0.528846,https://deepmind.google/models/model-cards/gemini-4-carbon/,https://artificialanalysis.ai/models/gemini-4-carbon
+5,Claude Opus 5.5,59,1400,90,H,20,0.250000,0.432692,https://platform.claude.com/docs/en/models/opus-5-5/overview,https://platform.claude.com/docs/en/about-claude/pricing
+6,GPT‑6.2 Sol,57,1400,70,H,10,0.500000,0.673077,https://deploymentsafety.openai.com/gpt-6-2-astra-sol,https://developers.openai.com/api/docs/pricing
+7,Claude Sonnet 5.5,55,900,55,H,10,0.321429,0.528846,https://platform.claude.com/docs/en/models/sonnet-5-5/overview,https://platform.claude.com/docs/en/about-claude/pricing
+8,Gemini 4 Hydrogen,54,650,35,H,7.5,0.309524,0.448718,https://deepmind.google/models/model-cards/gemini-4-hydrogen/,https://artificialanalysis.ai/models/gemini-4-hydrogen
+9,GPT‑6.1 Terra,51,600,35,H,5,0.428571,0.673077,https://developers.openai.com/api/docs/models/gpt-6.1-terra,https://developers.openai.com/api/docs/pricing
+10,Gemini 4 Argon,51,2200,110,H,20,0.392857,0.528846,https://deepmind.google/models/model-cards/gemini-4-argon/,https://artificialanalysis.ai/models/gemini-4-argon
+11,Muse Wonder Full,50,2500,130,H,,,,https://research.meta.ai/blog/muse-wonder,https://dev.meta.ai/products/meta-model-api
+12,Kimi K3.1 Pro,47,2800,104,A,10,1.000000,1.000000,https://huggingface.co/moonshotai/Kimi-K3.1-Pro,https://platform.kimi.ai/
+13,Muse Wonder,44,1500,75,H,20,0.267857,0.360577,https://research.meta.ai/blog/muse-wonder,https://artificialanalysis.ai/models/muse-wonder
+14,Qwen4‑Max,43,2400,71,A,4.5,1.904762,1.517094,https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max,https://artificialanalysis.ai/models/qwen4-max
+15,Step 5,40,600,27,B,2.7,0.793651,0.961538,https://www.stepfun.com/step-5,https://artificialanalysis.ai/models/step-5
+16,Amazon Ergo,38,1100,55,A,3,1.309524,1.762821,https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html,https://aws.amazon.com/products/ergo/pricing/
+17,Claude Haiku 5.5,37,300,25,H,0.5,2.142857,4.807692,https://platform.claude.com/docs/en/models/haiku-5-5/overview,https://platform.claude.com/docs/en/about-claude/pricing
+18,Muse Ember,36,300,20,H,0.5,2.142857,3.846154,https://research.meta.ai/blog/muse-ember,https://research.meta.ai/blog/muse-ember
+19,Grok 4.7,35,2100,120,D/H,6,1.250000,1.923077,https://spacexsi.com/news/grok-4-7,https://docs.grok.com/developers/models/grok-4.7
+20,Tencent Hy4,35,770,49,A,2.5,1.100000,1.884615,https://huggingface.co/tencent/Hy4,https://artificialanalysis.ai/models/tencent-hy4
+21,DeepSeek V4.1 Flash‑1017,32,552,16,A,1.2,1.642857,1.282051,https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017,https://api-docs.deepseek.com/quick_start/pricing/
+22,GLM‑5.3,32,753,40,A/B,4.4,0.611201,0.874126,https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json,https://artificialanalysis.ai/models/glm-5-3
+23,ERNIE 5.5 Flash Preview,31,280,14,A,1.13,0.884956,1.191287,https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview,https://artificialanalysis.ai/models/ernie-5-5-flash
+24,Inkling 2 Small,31,594,17,A,1,2.121429,1.634615,https://thinkingmachines.ai/model-card/inkling-2-small/,https://artificialanalysis.ai/models/inkling-2-small
+25,MiMo‑V2.6‑Pro,30,1020,42,A,0.87,4.187192,4.641910,https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL,https://artificialanalysis.ai/models/mimo-v2-6-pro
+26,Ling 3.1 Flash‑1019,30,560,25,A,0.9,2.222222,2.670940,https://huggingface.co/inclusionAI/Ling-3.1-flash-1019,https://artificialanalysis.ai/models/ling-3-1-flash
+27,MiniMax‑M3.1‑Flash,29,428,23,A,0.6,2.547619,3.685897,https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash,https://artificialanalysis.ai/models/minimax-m3-1-flash
+28,Qwen3.8‑Flash‑Next,28,125,6,A,0.47,0.949848,1.227496,https://huggingface.co/Qwen/Qwen3.8-Flash-Next,https://artificialanalysis.ai/models/qwen3-8-flash-next
+29,JoyAI‑VL‑Preview,28,284,13,B,,,,https://artificialanalysis.ai/models/joyai-vl,https://artificialanalysis.ai/models/joyai-vl/
+30,GPT‑6 Luna,28,180,12,H,0.5,1.285714,2.307692,https://developers.openai.com/api/docs/models/gpt-6-luna,https://developers.openai.com/api/docs/pricing
