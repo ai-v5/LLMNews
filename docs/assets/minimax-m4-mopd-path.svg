@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 574" role="img" aria-labelledby="title"><title id="title">MOPD：分域训练，合到一个学生</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#456583"/></marker></defs>
+<rect width="780" height="574" rx="26" fill="#f2f7fc"/>
+<text x="390" y="48" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="30" font-weight="720">MOPD：分域训练，合到一个学生</text>
+<rect x="30" y="83" width="340" height="87" rx="13" fill="#dcf3e8" stroke="#7190aa" stroke-width="1.6"/>
+<text x="200.0" y="122.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">各领域并行训练教师</text>
+<text x="200.0" y="148.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">代码、工程、金融等</text>
+<rect x="410" y="83" width="340" height="87" rx="13" fill="#dcecff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="580.0" y="122.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">学生生成自己的轨迹</text>
+<text x="580.0" y="148.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">包含工具返回与环境状态</text>
+<path d="M 200 170 V 213 H 303 V 239" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M 580 170 V 213 H 477 V 239" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="153" y="243" width="474" height="87" rx="13" fill="#ffeccc" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="282.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">用对应领域教师给同一轨迹打分</text>
+<text x="390.0" y="308.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">使用实际 sampled token 与相同上下文</text>
+<path d="M 390 330 V 370" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="153" y="374" width="474" height="86" rx="13" fill="#e8e2ff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="413.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">用 log-prob 差更新学生</text>
+<text x="390.0" y="439.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">先短轨迹学习，再延长交互</text>
+<path d="M 390 460 V 487" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="390" y="515" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="700">部署时只有统一学生</text>
+<text x="390" y="550" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">教师是独立模型，不是 MoE 层内专家</text>
+</svg>

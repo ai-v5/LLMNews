@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 666" role="img" aria-labelledby="title"><title id="title">MSA2 × MFlashKV: Select blocks, then fetch pages</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#456583"/></marker></defs>
+<rect width="780" height="666" rx="26" fill="#f2f7fc"/>
+<text x="390" y="48" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="30" font-weight="720">MSA2 × MFlashKV: Select blocks, then fetch pages</text>
+<rect x="155" y="75" width="470" height="71" rx="13" fill="#dcecff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="106.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Residual at n−2 → target-layer index</text>
+<text x="390.0" y="132.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Use layer n’s index weights</text>
+<path d="M 390 146 V 170" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="155" y="174" width="470" height="73" rx="13" fill="#dcecff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="206.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Select up to 128 history blocks</text>
+<text x="390.0" y="232.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Pool 4 index keys; 16 tokens per block</text>
+<path d="M 390 247 V 269 H 187 V 295" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M 390 247 V 269 H 593 V 295" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="36" y="299" width="302" height="80" rx="13" fill="#dcf3e8" stroke="#7190aa" stroke-width="1.6"/>
+<text x="187.0" y="335.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">HBM hit</text>
+<text x="187.0" y="361.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Pinned blocks and hot history</text>
+<rect x="442" y="299" width="302" height="80" rx="13" fill="#ffeccc" stroke="#7190aa" stroke-width="1.6"/>
+<text x="593.0" y="335.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">SSD miss</text>
+<text x="593.0" y="361.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Deduplicate; read 4 KiB pages</text>
+<path d="M 187 379 V 484 H 277 V 522" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M 593 379 V 404" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="442" y="408" width="302" height="73" rx="13" fill="#dcf3e8" stroke="#7190aa" stroke-width="1.6"/>
+<text x="593.0" y="440.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Fill reserved HBM slots</text>
+<text x="593.0" y="466.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Completion confirms readiness</text>
+<path d="M 593 481 V 496 H 503 V 522" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="138" y="526" width="504" height="81" rx="13" fill="#e8e2ff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="562.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Layer n main attention</text>
+<text x="390.0" y="588.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Wait until all selected blocks are ready</text>
+<text x="390" y="641" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Schematic: indexing and I/O overlap intervening compute</text>
+</svg>

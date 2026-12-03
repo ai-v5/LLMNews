@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 574" role="img" aria-labelledby="title"><title id="title">MOPD: Train specialists, consolidate one student</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#456583"/></marker></defs>
+<rect width="780" height="574" rx="26" fill="#f2f7fc"/>
+<text x="390" y="48" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="30" font-weight="720">MOPD: Train specialists, consolidate one student</text>
+<rect x="30" y="83" width="340" height="87" rx="13" fill="#dcf3e8" stroke="#7190aa" stroke-width="1.6"/>
+<text x="200.0" y="122.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Train specialists in parallel</text>
+<text x="200.0" y="148.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Coding, engineering, finance</text>
+<rect x="410" y="83" width="340" height="87" rx="13" fill="#dcecff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="580.0" y="122.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Student generates a trace</text>
+<text x="580.0" y="148.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Includes tool results and context</text>
+<path d="M 200 170 V 213 H 303 V 239" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M 580 170 V 213 H 477 V 239" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="153" y="243" width="474" height="87" rx="13" fill="#ffeccc" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="282.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Domain teacher scores the same trace</text>
+<text x="390.0" y="308.5" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Same sampled tokens and history</text>
+<path d="M 390 330 V 370" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="153" y="374" width="474" height="86" rx="13" fill="#e8e2ff" stroke="#7190aa" stroke-width="1.6"/>
+<text x="390.0" y="413.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="680">Update student using log-prob gap</text>
+<text x="390.0" y="439.0" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Start with short traces, extend later</text>
+<path d="M 390 460 V 487" fill="none" stroke="#456583" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="390" y="515" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="700">Serve the single consolidated student</text>
+<text x="390" y="550" text-anchor="middle" fill="#182f47" font-family="system-ui,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400">Teachers are separate models, not experts inside an MoE layer</text>
+</svg>
