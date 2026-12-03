@@ -1,6 +1,6 @@
 ---
 title: "How Lightning CP moves long-context traffic inside FlashAttention"
-date: 2026-12-04T07:30:00+08:00
+date: 2026-12-04T05:34:00+08:00
 summary: "Trace Ulysses, KV all-gather, and pass-Q through one attention layer, and put the eight-B200 1.39× result in context."
 section: explainer
 label: "Systems research"
@@ -8,7 +8,7 @@ tags: ["Context parallelism", "FlashAttention", "NVLink"]
 demo: false
 permalink: /en/2026/12/04/lightning-context-parallel-flashattention-nvlink/
 translated_on: "2026-12-04"
-source_sha256: "fedf6e12db877f17cc9c1299a3431a472b251277c1d8c63050b7ad6398de1bc1"
+source_sha256: "98bb114e62604ce0ee04170bee4ab4f4a720e4eb7b3db2925516a8d4289afd86"
 sources:
   - title: "Lightning Context Parallel v1"
     url: "https://arxiv.org/html/2612.04363v1"

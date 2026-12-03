@@ -1,6 +1,6 @@
 ---
 title: "长上下文怎么边搬边算？Lightning CP 把 NVLink 搬运塞进 FlashAttention"
-date: 2026-12-04T07:30:00+08:00
+date: 2026-12-04T05:34:00+08:00
 summary: "从 Ulysses、KV All-Gather 到 Pass-Q，拆开一层注意力的通信路径，读懂 8 张 B200 的 1.39 倍来自哪里。"
 section: explainer
 label: "系统解读"

@@ -1,6 +1,6 @@
 ---
 title: "AI Daily: DeepSeek spells out weight-release criteria, and speculative decoding gets a per-request budget"
-date: 2026-12-04T07:30:00+08:00
+date: 2026-12-04T05:34:00+08:00
 summary: "DeepSeek outlines its risk policy and OpenAI renews model access for Grok Build. Three systems papers examine long-context traffic, speculation under load, and small-cluster interconnects."
 section: daily
 label: "AI Daily"
@@ -8,7 +8,7 @@ tags: ["AI news", "Inference", "Open models"]
 demo: false
 permalink: /en/2026/12/04/ai-daily-deepseek-policy-cadence-minimesh/
 translated_on: "2026-12-04"
-source_sha256: "78e56e78a6b8a527e083acde18f8e58bddd4623f0c1a58ae424e3ed7da76de2c"
+source_sha256: "775da249483dc30a2a7790cedfee31f9d02ca588e854ac8d238d3da4c6f63566"
 sources:
   - title: "DeepSeek systemic risk management policy summary"
     url: "https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf"

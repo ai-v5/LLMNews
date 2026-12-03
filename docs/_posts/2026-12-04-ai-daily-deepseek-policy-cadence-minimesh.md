@@ -1,6 +1,6 @@
 ---
 title: "AI 日报：DeepSeek 公开权重发布门槛，投机解码开始算每条请求的账"
-date: 2026-12-04T07:30:00+08:00
+date: 2026-12-04T05:34:00+08:00
 summary: "DeepSeek 披露系统性风险政策，OpenAI 与 SpaceX 更新 Grok Build 协议。三项系统研究拆解长上下文通信、投机解码排队和小型设备互连。"
 section: daily
 label: "AI 动态"
