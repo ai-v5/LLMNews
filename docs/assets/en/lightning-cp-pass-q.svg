@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 618" role="img" aria-labelledby="t d">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#386696"/></marker></defs>
+<rect width="760" height="618" rx="22" fill="#f2f6fc"/>
+<title id="t">Pass-Q: Keep cached KV, move new queries</title><desc id="d">Two-GPU example: compute locally, merge at the owner</desc>
+<text x="380" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Pass-Q: Keep cached KV, move new queries</text>
+<rect x="196" y="78" width="368" height="77" rx="14" fill="#d7eafd" stroke="#6486a9" stroke-width="2"/>
+<text x="380" y="112" text-anchor="middle" font-size="25" font-weight="700" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">GPU 0 owns new query Q</text>
+<text x="380" y="140" text-anchor="middle" font-size="19" font-weight="400" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Communication warp signals readiness</text>
+<path d="M 380 155 V 193 H 192 V 242" fill="none" stroke="#386696" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M 380 155 V 193 H 568 V 242" fill="none" stroke="#386696" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="141" y="222" text-anchor="middle" font-size="18" font-weight="600" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Local Q</text>
+<text x="636" y="222" text-anchor="middle" font-size="18" font-weight="600" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Q over NVLink</text>
+<rect x="33" y="245" width="318" height="112" rx="14" fill="#dff4e9" stroke="#6486a9" stroke-width="2"/>
+<rect x="409" y="245" width="318" height="112" rx="14" fill="#dff4e9" stroke="#6486a9" stroke-width="2"/>
+<text x="192" y="280" text-anchor="middle" font-size="25" font-weight="700" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">GPU 0: local KV₀</text>
+<text x="568" y="280" text-anchor="middle" font-size="25" font-weight="700" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">GPU 1: local KV₁</text>
+<text x="192" y="326" text-anchor="middle" font-size="22" font-weight="400" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Compute partial O₀, LSE₀</text>
+<text x="568" y="326" text-anchor="middle" font-size="22" font-weight="400" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Compute partial O₁, LSE₁</text>
+<path d="M 192 357 V 427 H 288 V 456" fill="none" stroke="#386696" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M 568 357 V 427 H 472 V 456" fill="none" stroke="#386696" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="114" y="398" text-anchor="middle" font-size="18" font-weight="600" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Write local slot</text>
+<text x="643" y="398" text-anchor="middle" font-size="18" font-weight="600" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">NVLink write back</text>
+<rect x="98" y="460" width="564" height="105" rx="14" fill="#e7e1fc" stroke="#6486a9" stroke-width="2"/>
+<text x="380" y="504" text-anchor="middle" font-size="24" font-weight="700" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">GPU 0: Weight each partial output by its LSE</text>
+<text x="380" y="543" text-anchor="middle" font-size="23" font-weight="400" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">O = (w₀O₀ + w₁O₁) / (w₀ + w₁)</text>
+<text x="380" y="599" text-anchor="middle" font-size="18" font-weight="400" fill="#15324d" font-family="system-ui, Noto Sans CJK SC, sans-serif">Two KV shards shown; timing not to scale</text>
+</svg>
