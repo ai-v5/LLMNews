@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 625" role="img" aria-labelledby="t d">
+<title id="t">One MoE layer, two communication paths</title>
+<desc id="d">Orange for weights and activations, purple for collectives, blue for compute</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#617395"/></marker></defs>
+<rect width="960" height="625" rx="20" fill="#eff4fa"/>
+<text x="38" y="49" text-anchor="start" font-family="system-ui, sans-serif" font-size="32" fill="#142747" font-weight="700">One MoE layer, two communication paths</text>
+<text x="38" y="79" text-anchor="start" font-family="system-ui, sans-serif" font-size="19" fill="#142747" font-weight="500">8,192 Ironwood chips: EP16 × FSDP1024 = 16,384 logical devices</text>
+<rect x="35" y="103" width="890" height="510" rx="14" fill="white"/>
+<text x="55" y="140" text-anchor="start" font-family="system-ui, sans-serif" font-size="23" fill="#142747" font-weight="700">Weights | FSDP gathers weights for this EP rank</text>
+<rect x="55" y="162" width="243" height="75" rx="14" fill="#ffead5"/>
+<text x="176.5" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#743810" font-weight="700">Local weight shards</text>
+<text x="176.5" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#743810" font-weight="500">Cast BF16 → E4M3</text>
+<rect x="358" y="162" width="244" height="75" rx="14" fill="#eae2fa"/>
+<text x="480.0" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#49317a" font-weight="700">FSDP AllGather</text>
+<text x="480.0" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#49317a" font-weight="500">Gather over FSDP axis</text>
+<rect x="661" y="162" width="243" height="75" rx="14" fill="#ffead5"/>
+<text x="782.5" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#743810" font-weight="700">Full local expert weights</text>
+<text x="782.5" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#743810" font-weight="500">Feed the local expert GMM</text>
+<path d="M300 199L354 199" stroke="#617395" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+<path d="M604 199L657 199" stroke="#617395" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+<path d="M783 240 V318 H480 V359" stroke="#617395" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr)" fill="none"/>
+<text x="55" y="307" text-anchor="start" font-family="system-ui, sans-serif" font-size="23" fill="#142747" font-weight="700">Activations | duplicate tokens only for local hits</text>
+<rect x="55" y="361" width="243" height="75" rx="14" fill="#eae2fa"/>
+<text x="176.5" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#49317a" font-weight="700">EP AllGather</text>
+<text x="176.5" y="418" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#49317a" font-weight="500">Broadcast tokens to EP ranks</text>
+<rect x="358" y="361" width="244" height="75" rx="14" fill="#dceaff"/>
+<text x="480.0" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#113b79" font-weight="700">Sort + expert GMM</text>
+<text x="480.0" y="418" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#113b79" font-weight="500">Group tokens by local hits</text>
+<rect x="661" y="361" width="243" height="75" rx="14" fill="#ffead5"/>
+<text x="782.5" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#743810" font-weight="700">Weight and sum locally</text>
+<text x="782.5" y="418" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#743810" font-weight="500">Partial sums per token</text>
+<path d="M300 397L354 397" stroke="#617395" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+<path d="M604 397L657 397" stroke="#617395" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+<rect x="661" y="473" width="243" height="75" rx="14" fill="#eae2fa"/>
+<text x="782.5" y="504" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" fill="#49317a" font-weight="700">EP ReduceScatter</text>
+<text x="782.5" y="530" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#49317a" font-weight="500">Sum and return tokens</text>
+<path d="M783 440L783 469" stroke="#617395" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+<text x="55" y="506" text-anchor="start" font-family="system-ui, sans-serif" font-size="21" fill="#142747" font-weight="700">The axes shard different things:</text>
+<text x="55" y="536" text-anchor="start" font-family="system-ui, sans-serif" font-size="17" fill="#142747" font-weight="500">EP shards experts; FSDP shards weights inside an expert.</text>
+<text x="55" y="580" text-anchor="start" font-family="system-ui, sans-serif" font-size="15" fill="#455a76" font-weight="500">Original schematic; not a timing trace or physical topology.</text>
+</svg>
