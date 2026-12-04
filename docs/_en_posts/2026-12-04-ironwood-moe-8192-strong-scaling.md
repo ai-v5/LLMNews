@@ -3,12 +3,13 @@ title: "Where the Time Goes When Ironwood Scales DeepSeek-V3 to 8,192 Chips"
 date: 2026-12-04T12:40:00+08:00
 summary: "Reconstructing the 1.70-minute MLPerf score from nine logs, and unpacking FSDP × EP, FP8 collectives, and the small-batch scaling wall. Includes a figure-by-figure reading guide."
 section: explainer
+last_modified_at: "2026-12-04"
 label: "Training systems"
 tags: [Ironwood, TPU, DeepSeek, MoE, distributed training, MLPerf]
 demo: false
 permalink: /en/2026/12/04/ironwood-moe-8192-strong-scaling/
 translated_on: "2026-12-04"
-source_sha256: "51d35a664f5c75b8aba954a065a23e6c2b8428f68237f5225b1a9f2985a538f0"
+source_sha256: "fdc982af477d7ad57c6fd7eb8a4cab9814d02ecd486f40ca0a45ce4d9877a379"
 sources:
   - title: "Google: Ironwood, Part 1 (November 30, 2026)"
     url: "https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-1-scaling-to-8k-chips/"
@@ -44,7 +45,7 @@ The target is the first C4 validation log-perplexity at or below 3.6. The MLComm
 
 To reconstruct the score, calculate `(run_stop − run_start)/1000` for each log to get seconds, discard the fastest and slowest runs, multiply the median by the submitted `scaling_factor=1.016304347826087`, and divide by 60. At 8K this gives 100.507 × 1.016304… ÷ 60 ≈ 1.7024. It is neither the quickest 97.504-second run nor a simple mean. The median runs reach the target in 46, 46 and 47 steps respectively. **Do not use Part 1 Figure 1 throughput to reverse-engineer the scoreboard clock.** [Scoring rules §§12–13](https://github.com/mlcommons/training_policies/blob/master/training_rules.adoc#12-submission-results) · [2K logs](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x16x16/deepseekv3_671b) · [4K logs](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x16x32/deepseekv3_671b) · [8K logs](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x32x32/deepseekv3_671b)
 
-**State the strong-scaling baseline.** Part 1 Table 2 uses 512 chips: 8K efficiency is 1,625.5 ÷ (16 × 153.7) ≈ 66.1%. With 2K as the baseline, it is 406.9 ÷ (4 × 153.7) ≈ 66.2%. On the scoreboard, relative to the 2K median, 8K yields 296.811 ÷ (4 × 100.507) ≈ 73.8%, and 4K yields 95.8%. At 8K the official wall time is about 66% shorter, while chip-seconds rise to roughly **1.35×** the 2K result. This is not a measured power or rental bill. Independently, Part 2's per-chip throughput goes from 4,997 to 3,689, retaining 73.8%, with total throughput rising from about 10.23M to 30.22M tok/s. Similar percentages do not make the metrics interchangeable.
+**State the strong-scaling baseline.** Part 1 Table 2 uses 512 chips: 8K efficiency is 1,625.5 ÷ (16 × 153.7) ≈ 66.1%. With 2K as the baseline, it is 406.9 ÷ (4 × 153.7) ≈ 66.2%. On the scoreboard, relative to the 2K median, 8K yields 296.811 ÷ (4 × 100.507) ≈ 73.8%, and 4K yields 95.9%. At 8K the official wall time is about 66% shorter, while chip-seconds rise to roughly **1.35×** the 2K result. This is not a measured power or rental bill. Independently, Part 2's per-chip throughput goes from 4,997 to 3,689, retaining 73.8%, with total throughput rising from about 10.23M to 30.22M tok/s. Similar percentages do not make the metrics interchangeable.
 
 ## 2. Why only EP16 on 8,192 chips?
 
@@ -83,7 +84,9 @@ QWAG alone accounts for **56.0%** of the cumulative saving. It changes not only 
 
 Forward weight shards and tokens are sent as E4M3. The sort moves FP8 rows and the up GMM consumes them; the SwiGLU output remains BF16 until quantization inside the down GMM. The backward combine gradient moves in E5M2 while the weight-gradient ReduceScatter remains BF16; routing uses FP32 and the LM head uses BF16. The forward scale maps ±224 to E4M3's ±448 (multiply by two on entry, dequantize with 0.5, saturate beyond the representable range). Fixed scales avoid a dynamic absmax pass and cross-shard coordination, at the cost of clipping risk. Google calibrated the backward scale using dynamic ranges and tuned it for each scale. Input and transfer data types do not reveal the internal accumulator width.
 
-**How should utilization be calculated?** The Part 1 overview reports about 56% final EMFU at 2K. Part 2 reports 57%/55%/45%; Part 1's original recipe separately reports 42.8%/34.9%/28.9%. Keep them separate. As a rough independent check, DeepSeek-V3 publicly specifies about 37B active parameters; 6 × 37B gives approximately 222 GFLOP per training token. At 3,689 tok/s/chip and 4.614 PFLOP/s FP8 peak the rough **FP8-peak-normalized ratio is 17.7%**. With the 2.307 PFLOP/s BF16 denominator it is **35.5%**. Neither reproduces Google's EMFU: exact MLA, MTP, LM-head, mixed-precision and efficiency conventions are missing from this estimate. Throughput alone cannot reveal HBM MBU or ICI utilization; that requires auditable FLOPs, physical bytes and per-axis link traces. [DeepSeek-V3 report](https://arxiv.org/abs/2412.19437) · [Google Part 2](https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/)
+**What is the denominator for timed-run EMFU?** In [the MLPerf v6.1 supplement, page 11](https://mlcommons.org/wp-content/uploads/2026/11/MLPerf-Training-v6.1-Supplemental.pdf#page=11), Google reports **56% / 54% / 42%** at 2,048 / 4,096 / 8,192 Ironwood chips, all against **peak BF16**, even though expert and attention-projection matmuls run in FP8, core attention in BF16, and master weights in FP32. Part 2 reports 57% / 55% / 45% at those scales, while the original Part 1 recipe reports 42.8% / 34.9% / 28.9%. Keep these three reported series separate; the sources do not explain the difference between the timed-run numbers and Part 2.
+
+As a rough independent check, DeepSeek-V3 publicly specifies about 37B active parameters; 6 × 37B gives approximately 222 GFLOP per training token. At 3,689 tok/s/chip and 4.614 PFLOP/s FP8 peak the rough **FP8-peak-normalized ratio is 17.7%**. With the 2.307 PFLOP/s BF16 denominator it is **35.5%**. Neither reproduces Google's EMFU: exact MLA, MTP, LM-head, mixed-precision and efficiency conventions are missing from this estimate. Throughput alone cannot reveal HBM MBU or ICI utilization; that requires auditable FLOPs, physical bytes and per-axis link traces. [DeepSeek-V3 report](https://arxiv.org/abs/2412.19437) · [Google Part 2](https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/)
 
 ## 5. Three curves to measure before using this as a supernode blueprint
 
