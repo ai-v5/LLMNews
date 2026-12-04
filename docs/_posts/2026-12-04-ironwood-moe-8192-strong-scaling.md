@@ -3,6 +3,7 @@ title: "Ironwood 扩到 8,192 芯片，DeepSeek-V3 的时间花在哪？"
 date: 2026-12-04T12:40:00+08:00
 summary: "从九份 MLPerf 日志复算 1.70 分钟，拆解 FSDP×EP、FP8 通信和小批量的扩展瓶颈。附 Google 原文逐图中文导读。"
 section: explainer
+last_modified_at: "2026-12-04"
 label: "训练系统"
 tags: [Ironwood, TPU, DeepSeek, MoE, 分布式训练, MLPerf]
 demo: false
@@ -41,7 +42,7 @@ sources:
 
 榜单复算：用每份日志的 `(run_stop − run_start)/1000` 得秒数；三次去掉最快和最慢，就是中位数；乘随该配置提交的 `scaling_factor=1.016304347826087` 再除以 60。8K 是 100.507 × 1.016304… ÷ 60 ≈ 1.7024，既不是最快的 97.504 秒，也不是三次的直接均值。三个尺寸中位 run 的达标步数分别为 46、46、47；图 1 和表 2 的内部实验各有统计口径，**不能拿图 1 吞吐倒推榜单时钟**。[MLPerf 计分规则 §§12–13](https://github.com/mlcommons/training_policies/blob/master/training_rules.adoc#12-submission-results) · [2K 日志](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x16x16/deepseekv3_671b) · [4K 日志](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x16x32/deepseekv3_671b) · [8K 日志](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google/results/tpu7x-8x32x32/deepseekv3_671b)
 
-**强扩展效率要写基准。** Part 1 表 2 以 512 芯片为基准：8K 为 1,625.5 ÷ (16 × 153.7) ≈ 66.1%；改以 2K 为基准是 406.9 ÷ (4 × 153.7) ≈ 66.2%。正式榜单以 2K 为基准，用未四舍五入的中位时间是 296.811 ÷ (4 × 100.507) ≈ 73.8%，4K 为 95.8%。相应地，8K 达标墙钟缩短约 66%，但正式榜单的芯片秒约是 2K 的 **1.35×**。这不是能耗或租金实测。Part 2 的吞吐口径也可单独算：4,997→3,689，保留 73.8%，总吞吐约从 10.23M 到 30.22M tok/s。两个百分比接近，不代表两个指标可互换。
+**强扩展效率要写基准。** Part 1 表 2 以 512 芯片为基准：8K 为 1,625.5 ÷ (16 × 153.7) ≈ 66.1%；改以 2K 为基准是 406.9 ÷ (4 × 153.7) ≈ 66.2%。正式榜单以 2K 为基准，用未四舍五入的中位时间是 296.811 ÷ (4 × 100.507) ≈ 73.8%，4K 为 95.9%。相应地，8K 达标墙钟缩短约 66%，但正式榜单的芯片秒约是 2K 的 **1.35×**。这不是能耗或租金实测。Part 2 的吞吐口径也可单独算：4,997→3,689，保留 73.8%，总吞吐约从 10.23M 到 30.22M tok/s。两个百分比接近，不代表两个指标可互换。
 
 ## 2. 8,192 颗芯片，为什么 EP 只有 16？
 
@@ -80,7 +81,9 @@ QWAG 这一项独自占总节省的 **56.0%**；它不仅改前向字节数，�
 
 前向权重分片和 token 各自转 E4M3 后通信，排序搬 FP8，Up GMM 直接消费；SwiGLU 输出仍是 BF16，Down GMM 内再量化。反向 combine 梯度传输前改用 E5M2，权重梯度 ReduceScatter 仍为 BF16，路由计算用 FP32、LM head 仍 BF16。前向将 ±224 映射到 E4M3 的 ±448，即量化时乘 2、反量化时乘 0.5，超范围饱和。固定量纲省掉动态 absmax 和分片间的同步，但有裁剪风险；Google 先参考动态范围，再按规模调反向 scale。这里讨论输入与传输类型，不能据此判断矩阵内部累加位宽。
 
-**利用率怎么算？** Google 给的最终 2K 数 Part 1 概览约 56%，Part 2 报 57%/55%/45%；Part 1 基础配方调优末期单列 42.8%/34.9%/28.9%。不混用。工程上可做独立量级检查：公开 DeepSeek-V3 约 37B 激活参数，粗估每训练 token 为 6 × 37B ≈ 222 GFLOP；用 Part 2 的 3,689 tok/s/芯片与 4.614 PFLOP/s FP8 峰值，得到约 **17.7% 的 FP8 峰值归一值**；若分母换 2.307 PFLOP/s BF16 峰值，则是 **35.5%**。这两个数都不是 Google EMFU 的复现，因为没有精细计入 MLA、MTP、词头、混合精度与效率定义。不能把一项 FP8 峰值塞给所有算子，也不能从吞吐反推 HBM MBU 或 ICI 利用率：需要可对账的每算子 FLOPs、物理字节和每轴链路 trace。[DeepSeek-V3 报告](https://arxiv.org/abs/2412.19437) · [Google Part 2](https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/)
+**正式计时的 EMFU 以什么为分母？** Google 在 [MLPerf v6.1 补充说明第 11 页](https://mlcommons.org/wp-content/uploads/2026/11/MLPerf-Training-v6.1-Supplemental.pdf#page=11) 明确给出：2,048、4,096、8,192 颗 Ironwood 芯片分别是 **56%／54%／42%**，分母统一是 **BF16 峰值**，尽管专家与 Attention 投影用 FP8 矩阵乘、核心 Attention 用 BF16、主权重为 FP32。Part 2 同三种规模报 57%／55%／45%，Part 1 基础配方报 42.8%／34.9%／28.9%。三组数字对应不同报告口径，公开来源未解释正式计时与 Part 2 的差额。
+
+工程上可做独立量级检查：公开 DeepSeek-V3 约 37B 激活参数，粗估每训练 token 为 6 × 37B ≈ 222 GFLOP；用 Part 2 的 3,689 tok/s/芯片与 4.614 PFLOP/s FP8 峰值，得到约 **17.7% 的 FP8 峰值归一值**；若分母换 2.307 PFLOP/s BF16 峰值，则是 **35.5%**。这两个数都不是 Google EMFU 的复现，因为没有精细计入 MLA、MTP、词头、混合精度与效率定义。不能把一项 FP8 峰值塞给所有算子，也不能从吞吐反推 HBM MBU 或 ICI 利用率：需要可对账的每算子 FLOPs、物理字节和每轴链路 trace。[DeepSeek-V3 报告](https://arxiv.org/abs/2412.19437) · [Google Part 2](https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/)
 
 ## 5. 真要按它设计超节点，先测这三条曲线
 
