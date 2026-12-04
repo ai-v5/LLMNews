@@ -91,32 +91,113 @@ QWAG 这一项独自占总节省的 **56.0%**；它不仅改前向字节数，�
 2. **EP 和专家 batch 的交叉点。** 对每个 EP 宽度记录每 expert 的 token 分布、排序搬运字节、链路每跳流量及聚合尾部，同时比较 AG/RS 与 A2A。显存能切更细，并不说明扩大 token 网络域会更快。
 3. **时间和资源的交叉点。** 用相同目标损失比较芯片小时和墙钟，另外度量断点恢复、跨域等待和供数抖动。这个实验不跨 ICI 域。迁移到更大模型或集群，先验证权重轴和 token 轴的共享链路竞争，不要按这条 8K 单域曲线线性外推。
 
-## 附录：原文顺序与逐图中文导读
+## 附录：按 Google 原文顺序逐节读
 {: #original-guide}
 
-面向对照阅读，下表覆盖原文各节、五幅技术图、四张表及封面。图均链接 Google 原文件；此处为独立中文导读和数据整理，不是全文逐字译文或原图转载。原文与代码的适用范围各自注明。
+这份导读可以单独读：每节把 Google 做了什么、哪些数字能比较、结论卡在哪讲清楚。[打开 Google Part 1 原文](https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-1-scaling-to-8k-chips/) · [原封面](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Ironwood_header_banner.original.jpg)。文中五张技术图和四张表都链接到原文件，便于回看坐标、图注与细节。
 
-| 原文位置 | 媒体与观察 |
-|---|---|
-| 封面 / 概览 | [原封面](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Ironwood_header_banner.original.jpg) 是题图，不提供芯片测量。概览简报最终榜单与两条工程路线；正文聚焦第一条，未隐藏的主要是 8K EP ReduceScatter。 |
-| Results：图 1 | [原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image6_7.original.png)：上栏每个规模每日最佳 tok/s/芯片，下栏用各自 9 月 28 日为 1×。2K 为 2,057→3,736；4K 为 1,971→3,084；8K 为 1,568→2,501。结束点各约 1.82×、1.56×、1.60×；包含训练中评估，不含 Part 2 调度。 |
-| Scaling：表 1 | [原表](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_1_updated.original.png)：五种物理拓扑及 PBS/GA/EP/FSDP 见下表。评估实际是 1,024 条序列，少于逻辑 device 数；除 MoE 外用 EP 轴做序列分割，不能从训练布局直接推断评估布局。 |
-| Strong scaling：图 2 | [原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image2_6.original.png)：两轴对数；虚线从最快的 512 芯片 PBS4 按理想线性扩展。按 PBS 4/2/1 的拟合分别为 14.6+404.2×GA、29.8+213.4×GA、24.6+135.7×GA 秒，R²>0.999。截距是整场 run 的固定项近似，不能当作每步优化器耗时。 |
-| Strong scaling：表 2 | [原表](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_2_updated.original.png)：时间、效率、芯片秒的归一值见下表。效率基准固定为 512 芯片。 |
-| Optimization / Kernel：图 3 | [原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image7_5.original.png)：2 个 shard 都看见同一份 6 token，每 token Top-2。四专家在两个 shard 的有效排序窗口分别 7/5 行，各放进 9 行缓冲。Ragged Gather 不搬 padding；返回 Ragged Gather-Reduce 先在本地乘权重加总，再跨 rank ReduceScatter。反向两核角色交换。 |
-| Kernel 其余两项 | GMM v2 从每个专家起始行开始切 tile，避免跨边界的重复加载和计算，报告约 +10% 端到端。4,096 长、2,048 tile 的 causal 示例用 4×4 对角子块跳过空白，被访问区域内浪费从约三分之一降至约 11%；不是端到端提升。C4 拼接用 EOS 而无有效 segment mask，此配方跳过 segment ID，不可直接对需要文档隔离的 packing 使用。 |
-| FP8：图 4 | [原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image8_6.original.png)：上文七行消融按相同顺序列出。512 芯片、PBS1、GA1、EP16、FSDP64，属于特定拆解，不是主规模相同全局 batch。 |
-| FP8：图 5、表 3 | [原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image4_7.original.png) · [原表](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_3_updated.original.png)：图分前向与反向；表给出 FP8 覆盖 QK Splash、QKV/输出投影、Dense MLP、路由/共享专家与 MTP。**覆盖不等于整个模块所有张量均为 FP8**。 |
-| Chunking：表 4 | [原表](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_4_updated.original.png)：按序列切块，临时缓冲只留一个块，并留下跨块重叠机会。按均匀负载分配约 `all_gather_tokens/EP × top_k` 行，极端可能要乘 EP。整步 fallback 在罕见溢出时丢弃候选状态，用足量缓冲重跑整步、需要时编译；逐层 fallback 根据 Top-K 判断，走预编译的 chunked 路径，重跑更少但要为最坏缓冲付显存。两者都不丢 token。 |
-| Tuning | 2K PBS4 的 HBM 约 90%，做全重算；4K/8K 选留层输入、部分 MLA 中间值、路由索引。Up 前向 tile 512→256 行，权重梯度 tile 1,024→512，8K 评估 Attention 块 512→256 token。 |
-| Warm-up / Summary | 8K 初始首步约 55 秒，稳态约 4 秒。文件从 2,048 切到 16,384，减少 TFDS host 读到不需要的文件；训练和评估都先用合成数据预编译和热身。结尾强调并行布局、小批量、先量化瓶颈、HBM 与供数诊断，并把进一步跨层排程留给 Part 2。 |
+### 1. Overview：这次训练测的是什么？
 
-| 物理芯片 | PBS / GA | 物理拓扑 | EP / FSDP | Part 1 达标时间 | 相对 512 效率 | 芯片秒 |
-|---:|---:|---|---:|---:|---:|---:|
+测试对象是带 MLA、256 个路由专家和 MTP 的 DeepSeek-V3 671B。Google 固定模型、数据、全局 batch 和达标门槛，把同一工作量放到 2,048、4,096、8,192 颗 Ironwood 芯片上。单芯片 FP8 峰值 4,614 TFLOP/s，配 192 GiB HBM、7.38 TB/s；单 Pod 最多 9,216 颗。8,192 颗都在同一 ICI 域，不是跨 Pod 的测试。
+
+先认清两条路线：原文开头的 **1.70 分钟、2K 约 56% EMFU、2K→4K／8K 达标效率约 96%／74%** 属于最终成绩。后面大部分篇幅解释先做的 **FSDP+EP 基础配方**。它已经能扩到 8K，但还有 EP ReduceScatter 暴露；最终成绩加了 Part 2 的双微批调度等优化。1.70 分钟也不是从零训练 671B，起点和计时日志见正文第 1 节。
+
+### 2. Results：一周调优，单芯片吞吐怎么变？
+
+9 月 28 日至 10 月 5 日，全局都是 16,384 条 × 4,096 token，首次评估到 log-perplexity ≤3.6 即停止。[原图 1](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image6_7.original.png) 上半部分画每个规模每个观测日的最佳单芯片吞吐，下半部分分别以各自 9 月 28 日的成绩为 1×。这组吞吐包含训练中的评估，不含 Part 2 调度。
+
+| 芯片数 | 9 月 28 日 → 10 月 5 日（tok/s/芯片） | 吞吐提升 | 末期 EMFU |
+|---:|---:|---:|---:|
+| 2,048 | 2,057 → 3,736 | 1.82×（约 +82%） | 42.8% |
+| 4,096 | 1,971 → 3,084 | 1.56×（约 +56%） | 34.9% |
+| 8,192 | 1,568 → 2,501 | 1.60×（约 +60%） | 28.9% |
+
+第一列到最后一列的对比是**同规模前后调优**，不是加卡收益。比如 8K 每颗芯片比初版快 60%，仍然比同日调优后的 2K 单芯片吞吐低。
+
+### 3. Scaling / FSDP + EP recipe：模型和数据怎么摆？
+
+每颗芯片内有两个 chiplet，各有 1 个 TensorCore、2 个 SparseCore 和 96 GiB HBM；JAX 把每个 TensorCore 当作 1 个 device。原文说芯片内 D2D 链路比一维 ICI 链路快 6 倍；芯片间 ICI 为 3D 环面，标称单芯片双向 1.2 TB/s，另有 100 Gb/s/芯片的 DCN。这里整个训练切片留在 ICI 内，不能用这两种链路的标称比值推算跨域性能。
+
+因此预算必须用 **芯片数 × 2 × PBS × GA = 16,384**。PBS 是每 device 每微步的序列数，GA 是每次更新累积的微步数。作者在 512 到 8,192 芯片扫过 PBS 1、2、4 的可行组合，而 [原表 1](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_1_updated.original.png) 给的是各规模选中的配置：
+
+| 芯片 | PBS / GA | 芯片拓扑 | EP / FSDP | Part 1 时间 | 相对 512 扩展效率 | 芯片秒 |
+|---:|---:|---:|---:|---:|---:|---:|
 | 512 | 4 / 4 | 4×8×16 | 8 / 128 | 1,625.5 s | 100% | 1.00× |
 | 1,024 | 4 / 2 | 4×16×16 | 8 / 256 | 840.9 s | 97% | 1.03× |
 | 2,048 | 4 / 1 | 4×16×32 | 8 / 512 | 406.9 s | 100% | 1.00× |
 | 4,096 | 2 / 1 | 4×32×32 | 8 / 1,024 | 249.8 s | 81% | 1.23× |
 | 8,192 | 1 / 1 | 8×32×32 | 16 / 1,024 | 153.7 s | 66% | 1.51× |
 
-上表是 **Google Part 1 内部扫点**，2K、4K 拓扑并非正式提交的 8×16×16、8×16×32。本文根据公开材料独立分析，无私有测试；公开原始记录可复核，不代表将结论推广到其他硬件的实测。
+前四列来自表 1，计时与效率来自后文 [原表 2](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_2_updated.original.png)。2K、4K 的拓扑是 Part 1 内部扫点，正式提交用 8×16×16 和 8×16×32。
+
+**为什么这套组合有效：** 如果全用 FSDP，8K 的 16,384 个 device 不但难以整除许多权重维度，每层还要 gather 全部 256 个专家；而每台收到的本地 token 又太少，小 GEMM 容易卡在 HBM。EP8／16 把专家分成每 rank 32／16 个，在 EP 组汇集 token，FSDP 只凑齐本组专家的权重。作者没选 TP，因为将宽度为 2,048 的专家再切窄会降低算术强度；在这组任务上也没采用 PP，因为气泡超过通信节省。这两项判断不等于 TP、PP 普遍无效。
+
+**三种执行路径不要混：**
+
+- **训练 Attention：** EP 轴分 batch。4K／8K 用到 FSDP1024 时，Attention 小权重再切容易变成许多延迟主导的小 gather，于是 Part 1 把低秩 Q、低秩 KV 和 embedding 等维度上较小的 Attention 权重沿较窄 EP 轴切，在 FSDP 轴上复制。
+- **训练 MoE：** EP 组先 AllGather token，再在本地按命中专家复制，算完本地加权和后 ReduceScatter 回原分片。小 EP 环上，传输量不因路由倾斜而变化；专家计算量仍会倾斜。FSDP 的权重通信和这条 token 通信不是同一笔。
+- **评估：** 验证集只有 1,024 条序列，少于 device 数。在 MoE 以外，作者把 EP 轴改作上下文并行，拆的是一条序列，而不是继续沿 batch 分不同序列。
+
+### 4. Strong scaling：拐点为什么落在 2,048？
+
+[原图 2](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image2_6.original.png) 横轴是芯片数、纵轴是端到端秒数，均为对数刻度。基准虚线从最快的 512 芯片、PBS4 点出发。不同 PBS 下，整次跑分耗时对 GA 的拟合为：
+
+| PBS | 预测端到端耗时（秒） |
+|---:|---:|
+| 4 | 14.6 + 404.2 × GA |
+| 2 | 29.8 + 213.4 × GA |
+| 1 | 24.6 + 135.7 × GA |
+
+三条拟合 R² 都大于 0.999。截距约 15–30 秒是**整次跑分**中不随 GA 成比例变化的部分，不能当作单步梯度归约或优化器耗时。512→2,048 主要省掉重复微步，同 PBS 翻倍实测快 1.93–2.07×；最快 PBS4 配置相对 512 点保持 97–100% 效率。再往上 GA 没法低于 1，只能将 PBS4 降到 2、1。同一卡数比较，PBS2 比 PBS4 慢 6–9%，PBS1 慢 33–35%。如果从一开始就锁 PBS1，512→8,192 仍有 89% 效率。这里的交叉对照把「卡更多」与「每卡本地工作变小」部分分开了，但不是解耦所有网络、拓扑和内核因素的消融。
+
+### 5. Optimization：怎么决定下一步优化什么？
+
+Google 先用矩阵算力、HBM 和 ICI 给各路径画出理想耗时下限，再做 profile。优化优先级不是看哪个算子理论峰值最低，而是看哪条路径离自己的下限最远、且真正占了端到端时间。下列五节分别处理算子重复工作、低精搬运、暂存内存、重算与 tile、首步供数与编译。
+
+### 6. Kernel optimization：少搬没用的行，少算被遮掉的块
+
+- **GMM v2：** 老 ragged-dot 用统一行网格切 tile，一个 tile 跨了两个专家的分界，可能对两边分别加载和计算，再把无效结果 mask 掉。新 GMM 从每个专家的有效首行切分，按有效行做 DMA 和 GEMM。作者报告端到端约 **+10%**；不是所有 GEMM 都快 10%。
+- **Splash Attention：** 4,096 序列、前向 tile 为 2,048 时，因果对角块内原本有约 **1/3** 的已访问 QK 工作落在 mask 上。把对角 tile 再分成 **4×4** 子格，完全空的子格直接跳过，剩余访问工作中的浪费约 **11%**。C4 此处是 EOS 拼接的单 segment；跳过 segment ID 可省向量计算，但不能用于需要隔离文档的 packing。
+- **Ragged sort / unsort：** [原图 3](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image7_5.original.png) 用两片、四专家、六 token、Top-2 演示。两片各看到六个 token，实际排序窗口为 **7 行／5 行**，都使用九行缓冲，分别剩 **2 行／4 行 padding**。用全长 permutation 会多搬约 EP 倍，即这里的实际大规模配方为 8× 或 16× 量级；新核按运行时 expert offsets 只搬有效行。回程按 token ID 做加权局部求和，跨片求和由 ReduceScatter 完成。Gather 与 Gather-Reduce 互为转置，因此反向重用、角色对换。
+
+### 7. FP8 quantization：31% 改善主要省在通信哪里？
+
+[原图 4](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image8_6.original.png) 是 **512 芯片、PBS1、GA1、EP16、FSDP64** 的逐项叠加试验，和主实验不是同一 GBS。算力峰值 FP8 4,614 对 BF16 2,307 TFLOP/s；同形状 FP8 payload 是 BF16 一半，但固定开销和量化本身并不会减半。
+
+| 叠加顺序 | 额外节省 | 相对上一配置 |
+|---|---:|---:|
+| FP8 dot 与 GMM | 0.205 s | 4.7% |
+| 量化权重 AllGather | 0.762 s | 18.3% |
+| 扁平化 FSDP 权重布局 | 0.059 s | 1.7% |
+| 量化 token AllGather | 0.114 s | 3.4% |
+| 固定反向 scale | 0.123 s | 3.8% |
+| 反向通信前先量化 | 0.047 s | 1.5% |
+| FP8 Splash Attention | 0.050 s | 1.6% |
+
+总耗时 **4.375→3.015 s**，约降 31%；Google 按节省量分为通信 68%、计算 19%、scale 与布局 13%。QWAG 不只是减小前向权重字节：Google 还把原专家权重梯度的 AllReduce 路径改为 ReduceScatter，不能把 0.762 秒全归因于 FP8 链路带宽。各行是对前一版本的边际值，百分比不能直接相加。
+
+[原图 5](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image4_7.original.png) 追踪精度：前向权重、token 都先在本地转 E4M3，再分别沿 FSDP、EP 通信；ragged sort 保持 FP8，Up GMM 不重复量化。SwiGLU 中间量是 BF16，Down GMM 在核内重做量化。反向先把 combine 梯度转 E5M2，再做 AllGather 和重排，权重梯度 ReduceScatter 仍为 BF16。前向静态 per-tensor scale 将 ±224 映射到 ±448；反向固定 scale 按芯片规模校准。这样不必每步同步所有分片的 absmax，但要管住分布漂移和裁剪。路由及门控 logits 保持 FP32，LM head 保持 BF16。[原表 3](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_3_updated.original.png) 还覆盖 QK Splash、QKV／输出投影、Dense MLP、路由／共享专家和 MTP；这不是内部累加精度清单。
+
+### 8. Chunking strategy：保住所有 token，不为极端情况常驻一大块显存
+
+沿序列切成 N 块，每块走完 AllGather→Top-K→sort→GMM→unsort→ReduceScatter。临时空间只保留一块，也多了把一块通信塞进另一块计算的机会。如果组内一共 gather 了 T 个 token，均匀路由每 rank 约要 **T × Top-K ÷ EP** 行；极端情况一个 rank 可收近乎全部复制，需要 **EP 倍**，也就是原文两种 EP 下的 8 倍或 16 倍。
+
+作者选择中间容量，再给溢出接兜底：[原表 4](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Table_4_updated.original.png) 的 **整步重跑** 会丢弃溢出的候选状态，用最坏容量把整步重算，需要时才编译，适合很少溢出；**逐层切换** 用路由 Top-K 先判断，走预编译的分块 dropless 路径，只换有问题的一层，适合较常见的溢出，但要留更大的最坏情形缓冲。两条都不能丢 token；「丢弃候选状态」不是扔掉训练数据。
+
+### 9. Tuning：用省下的显存换掉一部分反向重算
+
+2K、PBS4 已经用到约 **90% HBM**，落在全重算方案。4K／8K 的自定义策略保留 decoder 层输入、MLA 的低秩与完整 Q/K/V 投影、带 log-sum-exp 的 attention 输出和输出投影，以及 Top-K ID、排序索引和每 expert 行数。反向用这些中间量交换重新计算的时间，不是把所有激活统统保存。
+
+大规模的 Up GMM 也换小 tile：前向 **512→256 行**，权重梯度 **1,024→512 行**。8K 评估时序列已经分片，Attention 块 **512→256 token**。这些是特定执行形状下的参数，不是一般情况下越小越好。
+
+### 10. Warm-up：第一次为什么比稳态多等约 51 秒？
+
+8K 初始首步约 **55 秒**、稳态约 **4 秒**。一部分是供数：TFDS 先给 host 分文件再做固定种子的 shuffle，原来有 host 读取自己不需要的内容。数据由 **2,048→16,384** 文件，和 8K 的逻辑 device 数对齐。另一部分是编译：训练和评估程序先预编译，并各跑一次合成输入作为热身，不预读实际训练或评估数据。文中的首步问题和正式榜单的计时边界是两个概念，做服务侧容量预算仍要单列冷启动。
+
+### 11. Summary：五条经验与一个没解决的瓶颈
+
+先把权重分片和专家分片配对；量化先找真瓶颈；显存装得下时保住大 PBS，再用 GA 补全局 batch；卡数加到 GA=1 以后要重新做通信遮盖设计；用低频兜底而不是处处最坏分配来支持 dropless。Part 1 已把三种规模的单芯片吞吐提高 1.56–1.82×，但 8K 最难藏的还是 **EP ReduceScatter**。Part 2 用双微批和跨层排程解决的正是这个尾巴，不能把其成绩算回 Part 1。
+
+### 12. Reproduce it yourself / Acknowledgements：该从哪份代码开始？
+
+要复现**这篇 Part 1**，从 [原文固定版本的 MaxText 配方](https://github.com/AI-Hypercomputer/maxtext/tree/32eb86f05e50557f844c18433c9bcf44a47cf8ce/benchmarks/deepseek3_671b_tpu7x) 选 2K／4K／8K 配置；要核对**榜单**，看 [MLPerf v6.1 的 Google 提交](https://github.com/mlcommons/training_results_v6.1/tree/d5458b9f8c3c4a767e6f2c894b008cb95200e6f7/Google)，两份不能替代。复现实验先对齐配方、拓扑、验证门槛与计时区间，再比较吞吐。原文最后向内核、模型、数据、系统及其他工程协作人员致谢，名单见原文。
