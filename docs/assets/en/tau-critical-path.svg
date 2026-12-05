@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">Four timing budgets, from device to workload</title>
+<rect width="800" height="520" rx="20" fill="#101a2d"/>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif}.title{font-size:30px;font-weight:750;fill:#f2f6ff}.sub{font-size:17px;fill:#b4c6e4}.txt{font-size:18px;fill:#e7eefb}.name{font-size:20px;font-weight:700;fill:#f2f6ff}.cyan{font-size:18px;font-weight:700;fill:#79d7fb}.green{font-size:18px;font-weight:700;fill:#8af0bd}.small{font-size:15px;fill:#c0d1e9}.tick{font-size:14px;fill:#c0d1e9}.cf{font-size:17px;font-weight:700;fill:#79d7fb}.dg{font-size:17px;font-weight:700;fill:#8af0bd}</style>
+<text x="32" y="48" class="title" text-anchor="start">Four timing budgets, from device to workload</text>
+<text x="32" y="76" class="sub" text-anchor="start">Find the exposed dependency that prevents the next step</text>
+<rect x="32" y="103" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="131" class="cyan" text-anchor="start">01  Device</text>
+<text x="210" y="131" class="name" text-anchor="start">Charge and discharge C·ΔV/I</text>
+<text x="210" y="155" class="small" text-anchor="start">Fix voltage, temperature and load</text>
+<path d="M 401 174 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="191" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="219" class="cyan" text-anchor="start">02  Circuit</text>
+<text x="210" y="219" class="name" text-anchor="start">Register → logic → register</text>
+<text x="210" y="243" class="small" text-anchor="start">Check wire RC, vertical hops and clock</text>
+<path d="M 401 262 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="279" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="307" class="cyan" text-anchor="start">03  Chip</text>
+<text x="210" y="307" class="name" text-anchor="start">Compute ↔ cache / HBM</text>
+<text x="210" y="331" class="small" text-anchor="start">Pipeline, memory and overlap</text>
+<path d="M 401 350 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="367" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="395" class="cyan" text-anchor="start">04  System</text>
+<text x="210" y="395" class="name" text-anchor="start">Protocol → link → synchronization</text>
+<text x="210" y="419" class="small" text-anchor="start">Queues and stragglers drive the tail</text>
+<text x="32" y="485" class="sub" text-anchor="start">Common units do not remove the need for a defined boundary and workload.</text>
+</svg>

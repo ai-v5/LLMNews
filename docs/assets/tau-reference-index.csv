@@ -1,0 +1,33 @@
+﻿paper_reference,first_author_or_institution,year,venue,volume_as_printed,pages_or_identifier,other_printed_numeric_context
+1,Moore,1965,Electronics,38,114–117,
+2,Dennard,1974,IEEE JSSC,9,256–268,
+3,Wong,2002,IBM JRD,46,133–168,
+4,Zhirnov,2003,Proceedings of the IEEE,9,1934–1939,numeric volume as printed
+5,Moore,1995,Proceedings of SPIE,2437,2–17,
+6,Taur,2021,Cambridge University Press,,,3rd edition
+7,IEEE,2024,IRDS,,,2023/2024 roadmap
+8,Flamm,2018,NBER,,,
+9,Soulié,2024,Journal of Applied Physics,136,171101,
+10,Batude,2012,IEEE JETCAS,2,714–722,3D sequential integration
+11,Hennessy,2019,Communications of the ACM,62,48–60,
+12,Zuo,2025,arXiv,,2506.12708,CloudMatrix384
+13,Loh,2007,IEEE Micro,27,31–48,3D die stacking
+14,Chen,2019,ECTC,,,69th conference; 3D heterogeneous integration
+15,Chen,2024,IEDM,,,
+16,Ingerly,2019,IEDM,,,3D integration
+17,Gomes,2022,Hot Chips,,,34th symposium; 3D platform
+18,Wuu,2022,ISSCC,,428–429,3D V-Cache; 64 MB; 7 nm; x86-64
+19,Vinet,2016,ESSDERC,,226–229,sequential 3D
+20,Santos,2016,3DIC,,,3DIC 2016
+21,Mallik,2017,IEDM,,,sequential 3D
+22,Vandooren,2018,ICICDT,,,sequential 3D
+23,Jiang,2024,NSDI,,,"21st symposium; 10,000 GPUs"
+24,Narayanan,2021,SC,,1–15,
+25,Horowitz,2014,ISSCC,,10–14,
+26,Gholami,2024,IEEE Micro,44,33–39,
+27,Aminabadi,2022,SC,,,
+28,Liu,2025,SIGCOMM,,114–128,
+29,Firestone,2018,NSDI,,51–64,15th symposium
+30,Liao,2025,IEEE Micro,45,20–29,hierarchically localized nD-FullMesh
+31,Yuan,2025,APL Photonics,10,060901,
+32,Shekhar,2024,Nature Communications,15,751,

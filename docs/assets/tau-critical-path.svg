@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+<title id="title">从器件到作业：四层时间预算</title>
+<rect width="800" height="520" rx="20" fill="#101a2d"/>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif}.title{font-size:30px;font-weight:750;fill:#f2f6ff}.sub{font-size:17px;fill:#b4c6e4}.txt{font-size:18px;fill:#e7eefb}.name{font-size:20px;font-weight:700;fill:#f2f6ff}.cyan{font-size:18px;font-weight:700;fill:#79d7fb}.green{font-size:18px;font-weight:700;fill:#8af0bd}.small{font-size:15px;fill:#c0d1e9}.tick{font-size:14px;fill:#c0d1e9}.cf{font-size:17px;font-weight:700;fill:#79d7fb}.dg{font-size:17px;font-weight:700;fill:#8af0bd}</style>
+<text x="32" y="48" class="title" text-anchor="start">从器件到作业：四层时间预算</text>
+<text x="32" y="76" class="sub" text-anchor="start">关键是找到未被重叠掩盖、真正阻挡下一步的路径</text>
+<rect x="32" y="103" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="131" class="cyan" text-anchor="start">01  器件</text>
+<text x="210" y="131" class="name" text-anchor="start">充放电 C·ΔV/I</text>
+<text x="210" y="155" class="small" text-anchor="start">固定 V、温度、负载</text>
+<path d="M 401 174 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="191" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="219" class="cyan" text-anchor="start">02  电路</text>
+<text x="210" y="219" class="name" text-anchor="start">寄存器 → 逻辑 → 寄存器</text>
+<text x="210" y="243" class="small" text-anchor="start">校核 RC、跨层与时钟</text>
+<path d="M 401 262 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="279" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="307" class="cyan" text-anchor="start">03  芯片</text>
+<text x="210" y="307" class="name" text-anchor="start">计算 ↔ cache / HBM</text>
+<text x="210" y="331" class="small" text-anchor="start">访存、流水线、通算重叠</text>
+<path d="M 401 350 v 14 m -5 -5 l 5 5 l 5 -5" stroke="#8af0bd" stroke-width="2" fill="none"/>
+<rect x="32" y="367" width="736" height="69" rx="12" fill="#1b2b47"/>
+<text x="53" y="395" class="cyan" text-anchor="start">04  系统</text>
+<text x="210" y="395" class="name" text-anchor="start">协议 → 链路 → 同步</text>
+<text x="210" y="419" class="small" text-anchor="start">队列和最慢 rank 决定尾部</text>
+<text x="32" y="485" class="sub" text-anchor="start">不同层可用同一个单位，但必须先固定测量边界与工作量。</text>
+</svg>
