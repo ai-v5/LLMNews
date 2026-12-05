@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="764" height="542" viewBox="0 0 764 542" role="img">
+<rect width="764" height="542" rx="22" fill="#f6f9ff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#456690"/></marker></defs>
+<title>从机房进线到芯片：四个计量边界</title>
+<text x="382" y="43" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="26" font-weight="700">从机房进线到芯片：四个计量边界</text>
+<rect x="31" y="63" width="702" height="74" rx="13" fill="#e9f0ff"/>
+<text x="382" y="92" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">1   设施总进线</text>
+<text x="382" y="119" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="17" font-weight="500">IT + 设施开销：制冷、泵、转换等</text>
+<path d="M 382 139 v 16" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="31" y="158" width="702" height="74" rx="13" fill="#dbeafe"/>
+<text x="382" y="187" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">2   机柜 AC 进线</text>
+<text x="382" y="214" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="17" font-weight="500">PDU 或独立仪表：稳态功率和短瞬态</text>
+<path d="M 382 234 v 16" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="31" y="253" width="702" height="74" rx="13" fill="#ffe8d3"/>
+<text x="382" y="282" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">3   电源架 → DC 母排 → 托盘</text>
+<text x="382" y="309" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="17" font-weight="500">CPU、NVSwitch、NIC、SSD 也用这份预算</text>
+<path d="M 382 329 v 16" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="31" y="348" width="702" height="74" rx="13" fill="#ffefd9"/>
+<text x="382" y="377" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">4   板卡 / 模块 → VR → GPU + HBM</text>
+<text x="382" y="404" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="17" font-weight="500">可按支持字段采遥测，不是原始供电轨波形</text>
+<rect x="31" y="441" width="702" height="75" rx="13" fill="#e0f2ea"/>
+<text x="382" y="470" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="18" font-weight="700">独立控制路径：机柜与 GPU 上报遥测；</text>
+<text x="382" y="497" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="16" font-weight="500">DPS 和负载档位下发预算；设施保护仍独立承担。</text>
+</svg>
