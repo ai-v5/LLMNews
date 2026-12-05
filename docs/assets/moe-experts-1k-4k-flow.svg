@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="636" viewBox="0 0 780 636" role="img">
+<rect width="780" height="636" rx="24" fill="#f6f9ff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#456690"/></marker></defs>
+<title>一个 token 如何找到专家并拿回结果</title>
+<text x="390" y="41" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="27" font-weight="700">一个 token 如何找到专家并拿回结果</text>
+<rect x="26" y="62" width="350" height="504" rx="18" fill="#fff" stroke="#cddcf0"/>
+<text x="201" y="95" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">平面：全体打分</text>
+<rect x="43" y="114" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="145" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">1  输入 token</text>
+<path d="M 201 165 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="186" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="217" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">2  计算 N 个专家分数</text>
+<path d="M 201 237 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="258" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="289" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">3  取 Top-K、装包</text>
+<path d="M 201 309 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="330" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="361" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">4  向所选 rank 分发向量</text>
+<path d="M 201 381 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="402" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="433" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">5  专家 FFN / Grouped GEMM</text>
+<path d="M 201 453 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="474" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="505" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">6  回传、按权重相加</text>
+<rect x="404" y="62" width="350" height="504" rx="18" fill="#fff" stroke="#cddcf0"/>
+<text x="579" y="95" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">分组：先约束目的域</text>
+<rect x="421" y="114" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="145" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">1  输入 token</text>
+<path d="M 579 165 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="186" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="217" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">2  先选少数目的组</text>
+<path d="M 579 237 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="258" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="289" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">3  组内打分、选专家、装包</text>
+<path d="M 579 309 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="330" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="361" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">4  按组去重，跨域分发</text>
+<path d="M 579 381 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="402" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="433" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">5  组内分发，执行专家 FFN</text>
+<path d="M 579 453 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="474" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="505" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">6  组内合并、跨域回传</text>
+<text x="390" y="599" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="18" font-weight="500">橙色：激活搬运　·　蓝色：打分与专家计算</text>
+<text x="390" y="623" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="15" font-weight="500">示意流程，不代表某个实测网络设计</text>
+</svg>
