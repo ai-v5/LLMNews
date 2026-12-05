@@ -1,15 +1,15 @@
 ---
 title: "18 months of ByteDance Seed research: What shipped, and who used it?"
 date: 2026-12-05T17:10:00+08:00
-last_modified_at: "2026-12-05"
+last_modified_at: "2026-12-06"
 summary: "A cross-checked research map starting with 157 official records. Foundation models, algorithms and systems, with downstream evidence distinguishing adoption, replication, citation and evaluation."
 section: explainer
 label: "Research map"
 tags: [ByteDance Seed, Foundation models, Reinforcement learning, Training systems]
 demo: false
 permalink: /en/2026/12/05/seed-research-18-months/
-translated_on: "2026-12-05"
-source_sha256: "8ac5b33eba36e228f3a59c14c99031ce3b9ade40bdfa2f09313732c18b3fee9c"
+translated_on: "2026-12-06"
+source_sha256: "d170ca6ff01f3ea94d95e427b09de1d042aeb01bf4129cd47e07841706f16118"
 sources:
   - title: "Seed publications index"
     url: "https://seed.bytedance.com/en/public_papers/"
@@ -31,13 +31,23 @@ sources:
     url: "https://arxiv.org/abs/2509.16293"
   - title: "Seed study of KV phase in DeepSeek"
     url: "https://arxiv.org/abs/2609.36322"
+  - title: "Qwen3.8-Next architecture report §2.2"
+    url: "https://arxiv.org/html/2608.30320v1#S2.SS2"
+  - title: "Qwen4 release repository"
+    url: "https://github.com/QwenLM/Qwen4"
+  - title: "Qwen4-35B-A3B model configuration"
+    url: "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
+  - title: "Seed Virtual Width Networks v2"
+    url: "https://arxiv.org/html/2511.11238v2"
+  - title: "SeeDNorm ICLR paper"
+    url: "https://arxiv.org/pdf/2510.22777v3"
 ---
 
 ## The short answer
 
 The strongest public evidence of Seed's influence over these 18 months is not that another frontier lab trained on a Doubao base model. Three different stories stand up to scrutiny:
 
-1. **There is real architectural lineage, but its most famous ancestor predates the window.** DeepSeek V4 discloses mHC. DeepSeek's mHC starts from Seed's Hyper-Connections and adds a doubly stochastic constraint; it is not the original design unchanged. DeepSeek Engram explicitly cites the in-window UltraMemV2 as related work on parametric memory. That is a citation, not adoption.
+1. **DeepSeek and Qwen both build on Seed’s widened residual streams, but take different paths.** DeepSeek V4 uses mHC to constrain cross-branch mixing. From Qwen3.8-Flash-Next to Qwen4-35B-A3B, Gated Residual preserves a wider state but uses different read and write gates. Both trace back to the 2024 Hyper-Connections paper, outside this window. In-window UltraMemV2 and Virtual Width Networks are explicit citations from DeepSeek and Qwen respectively, not evidence of training adoption.
 2. **The strongest in-window example of external adoption is an RL stability technique, not a base checkpoint.** Cognition says it masked trajectories with extreme importance ratios while training the SWE-grep models powering Windsurf Fast Context and links to Seed's mismatch study. DeepSeek-V3.2 discloses a similar but not identical sequence mask. Comparing equations is warranted; claiming a transfer without attribution is not.
 3. **Engineering work often leaves a clearer trail.** ByteRobust has an internal production case and an independently implemented benchmark baseline. OpGuard, the data pipeline, and fault diagnosis have production evidence. The verl ecosystem has public implementations, and an external lab documents using VeOmni in a 1,024-device training run. A framework supporting DeepSeek or Qwen weights is not the same as those labs using it to train the original models.
 
@@ -49,7 +59,7 @@ The strongest public evidence of Seed's influence over these 18 months is not th
 - **Window: June 5, 2025 through December 5, 2026.** Use arXiv v1 or the first identifiable official technical artifact. A conference, model card, and product announcement are independently useful, but do not count successive publications of the same work as new research. The index date does not supersede v1.
 - **Attribution:** Seed's publication index, model cards, bylines, repositories, and project pages establish scope. Generic ByteDance or AML affiliation, and the Doubao product name, do not suffice. Joint work remains joint.
 - **Topic:** Language, reasoning, code and general multimodal foundation models; attention, routing, memory, optimization, diffusion and data; RL and agents; training, serving and reliability. The adjacent section covers method-relevant media, speech and world models. Routine vision, robotics hardware, biology and narrow applications remain in the discovery ledger rather than being counted as general foundation-model work.
-- **Discovery is broader than the curated list.** Two downloadable tables separate official discovery records, including exclusions and republished items, from a thematic index with off-index additions. Merging the 15 pages exposed 271 unique official records across all dates, out of 299 reported by the API. 157 index dates fell within the window. The thematic ledger holds 150 artifacts, including different publications in a series and 16 historical records, not 150 new papers. We checked the official pages, the Hugging Face organization, official repositories/model cards and paper indexes. Language filtering, self-submission and publication delays leave a residual risk of missing a collaboration or unindexed preprint.
+- **Discovery is broader than the curated list.** Two downloadable tables separate official discovery records, including exclusions and republished items, from a thematic index with off-index additions. Merging the 15 pages exposed 271 unique official records across all dates, out of 299 reported by the API. 157 index dates fell within the window. The thematic ledger holds 152 artifacts, including different publications in a series and 16 historical records, not 152 new papers. We checked the official pages, the Hugging Face organization, official repositories/model cards and paper indexes. Language filtering, self-submission and publication delays leave a residual risk of missing a collaboration or unindexed preprint.
 
 ![Seed research lineage and evidence map]({{ '/assets/en/seed-research-evidence.svg' | relative_url }})
 
@@ -100,6 +110,8 @@ A closed production model might incorporate its own lab's new work. Sharing a we
 | [MoDA](https://arxiv.org/abs/2603.15619) | Sequence KV in the current layer plus depth KV from earlier layers. Authors report 97.3% of FA2 kernel efficiency at 64K, a 62.28 to 64.39 downstream mean (+2.11 points) with 3.7% extra FLOPs for a 1.5B model | Kernel result is not end-to-end; depth KV is not free |
 | [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | Pyramid search avoids scoring every block pair, targeting log-linear selection | Selection and execution costs still matter. Not evidence of lineage to DeepSeek DSA/CSA/HCA |
 | [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616), [Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | Budget allocation across compression dimensions, and tests of position phase under chunked compression | Average scores can miss phase-specific failure; sweep positions, tasks and cache layouts |
+| [Virtual Width Networks](https://arxiv.org/html/2511.11238v2#S5.SS2.SSS2) (v1 Nov 14, 2025) | A wider residual and embedding state than the backbone; each layer reads down to a narrow input, runs attention or the FFN, and writes back to the wider state | On the authors' 3.3B-active MoE at 8× virtual width, reaching the same next-token and next-two-token training losses required 1/2.5 and 1/3.5 of the baseline tokens, respectively; not a wall-clock or inference gain |
+| [SeeDNorm](https://arxiv.org/abs/2510.22777) (v1 Oct 26, 2025; ICLR 2026) | Seed and Beihang make the normalization rescaling depend on the current input to retain input-norm information | At 1T tokens, the authors' adapted OLMoE-7B (1B active) moves C4 English validation loss from 2.644 to 2.631 and ARC-Challenge from 40.8 to 44.5 in [Table 1](https://arxiv.org/pdf/2510.22777v3#page=7); not evidence of Ai2 adoption |
 | [SMELT](https://arxiv.org/abs/2609.01343), [MoLT](https://arxiv.org/abs/2611.34923) | Match per-token FLOPs, non-embedding parameters and KV before testing loops; MoLT learns cross-loop KV selection and reports 1.7× validation-CE token efficiency at 700M in one comparison | Count physical weights once but all executed passes. Token efficiency is not decode speed; continuing Qwen3.5-0.8B is Seed adapting Qwen |
 | [Ouro / Scaling Latent Reasoning](https://arxiv.org/abs/2510.25741) | Open 1.4B/2.6B physical-parameter language models that repeat shared blocks and can spend extra compute on depth | Additional loops change arithmetic and latency but do not add independent weights. Separate teams have retrained this architecture and studied speculative decoding on its checkpoints |
 | [FlashMorph2](https://arxiv.org/abs/2611.24809) | Selects full versus linear attention by executing discrete sampled architectures and recovering weights jointly | Qwen conversion at 0.6B–8B, not adoption by the Qwen team |
@@ -141,6 +153,7 @@ Two additional direct examples come from training systems: Shanghai AI Laborator
 | Downstream or subject | Direct evidence | Assessment |
 | --- | --- | --- |
 | **DeepSeek mHC → V4** | [mHC](https://arxiv.org/html/2512.24880v2) names HC as its predecessor; [V4 §2.2](https://arxiv.org/html/2606.19348v1#S2.SS2) discloses its constrained residual design | **A/C, modified adoption.** Seed [Hyper-Connections](https://arxiv.org/abs/2409.19606) v1 is from September 2024. V4 uses DeepSeek's variant, not in-window HiRes |
+| **Qwen3.8-Flash-Next → Qwen4-35B-A3B** | [Qwen's own §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2) cites Seed HC; the [release repo](https://github.com/QwenLM/Qwen4) identifies Flash-Next as an architecture preview; the [released checkpoint config](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json) specifies four branches | **A/C, architectural derivative; C for the in-window VWN related-work citation.** Qwen retains the widened state, with channel-wise read gates and a scalar write gate per branch, without a separate cross-branch mixing matrix. Not direct adoption of DeepSeek mHC or Seed VWN |
 | **DeepSeek Engram** | [Engram §3.2 and §7](https://arxiv.org/html/2601.07372v1#S3.SS2) benchmark [Over-Tokenized Transformer](https://arxiv.org/abs/2501.16975)'s input hash n-gram approach and cite UltraMemV2 | **B/C, baseline and citation.** Locations and mechanisms differ; OTT's January 2025 v1 is outside, ICML publication inside; UltraMemV2 is inside |
 | **DeepSeek-V3.2 mask** | [§3.1 Eq. 9](https://arxiv.org/html/2512.02556v1#S3.SS1) screens on mean sequence log-ratio, with a negative-advantage condition. Seed studies related geometric ratios/masking | **Similarity established; direct attribution not established.** Different rules and no explicit reference to the Seed report in this section |
 | **Cognition/Windsurf SWE-grep** | [Cognition's training report](https://cognition.com/blog/swe-grep) links Seed's mismatch study while describing masking extreme-ratio trajectories; SWE-grep powers Fast Context | **A, explicit adoption of a training component.** Not reuse of the base weights or the whole RL stack |
@@ -157,6 +170,20 @@ Two additional direct examples come from training systems: Shanghai AI Laborator
 | **MiniMax M1 and Meituan LongCat-Flash-Thinking** | [MiniMax §2](https://arxiv.org/html/2506.13585v1) explicitly uses DAPO dynamic sampling and length penalty. [LongCat §3.2.2](https://arxiv.org/html/2509.18883v2#S3.SS2.SSS2) credits DAPO among clipping antecedents and changes the dynamic sampling to sampling with replacement | **A, component adoption with modifications.** Downstream reports are inside; original DAPO is outside. Neither CISPO nor LongCat is unmodified DAPO |
 | **Kimi K2.5 / MiniMax M2** | [Kimi 2.5](https://arxiv.org/html/2602.02276v1) uses Seed-led FinSearchComp T2/T3. [MiniMax M2](https://huggingface.co/MiniMaxAI/MiniMax-M2) reports 65.5 on the global slice and identifies its own evaluations versus third-party official scores | **B, external benchmark adoption.** The two slices are not interchangeable, and this is not training adoption |
 | **Adobe, Vercel and Runway** | [Adobe Firefly](https://www.adobe.com/uk/products/firefly/partner-models/seedance.html), [Vercel AI Gateway](https://vercel.com/changelog/seedance-2.0-video-now-available-on-ai-gateway) and [Runway API](https://dev.runwayml.com/learn/seedance-2-0-api) offer Seedance 2.0 | **A, product distribution.** Not third-party use of its training algorithm |
+
+### What Qwen took from Seed: four residual streams, different reads and writes
+{: #qwen-gated-residual}
+
+Think of the four residual branches as four streams of information per token. Qwen's read gate weights channels within each branch and combines them into one input for attention or the FFN. A scalar per branch controls how much of the result is added back to that branch's previous residual. Removing the **separate matrix that mixes the prior residual across branches** does not make the streams independent: the shared read and write still connects them. DeepSeek mHC instead retains and constrains that mixing matrix. [Qwen §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2) · [DeepSeek mHC](https://arxiv.org/html/2512.24880v2)
+
+| Qwen ablation, 25B-A3B / 560B tokens | Training loss | Mean across nine downstream tests |
+|---|---:|---:|
+| Pre-norm | 1.617 | 50.91 |
+| Static mHC | 1.596 | 52.49 |
+| Dynamic mHC | 1.594 | 54.47 |
+| Gated Residual | 1.590 | 54.66 |
+
+The last three use four branches each. Static-to-dynamic mHC reduces loss by only 0.002 but adds 1.98 points to the downstream average; pre-norm to static mHC reduces loss by 0.021 and adds 1.58 points. Both measurements matter. This is **Qwen's controlled architecture ablation**, not a component-level attribution for the released Qwen4 checkpoint. The same section separately cites VWN as a related architecture. Qwen attributes its GatedNorm to [Qiu et al.](https://arxiv.org/abs/2601.22966), not SeeDNorm.
 
 Two valuable studies point in the opposite direction:
 

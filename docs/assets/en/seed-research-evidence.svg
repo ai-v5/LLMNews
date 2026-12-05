@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dt" viewBox="0 0 820 580">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dt" viewBox="0 0 820 669">
 <title id="dt">Adoption, citation and evaluation</title>
-<rect width="820" height="580" rx="22" fill="#101a2d"/>
+<rect width="820" height="669" rx="22" fill="#101a2d"/>
 <style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .title{font-size:29px;font-weight:750;fill:#eff6ff}.sub{font-size:17px;fill:#9caecb}.t{font-size:19px;font-weight:700;fill:#eef5ff}.s{font-size:15px;fill:#adbfdd}.pill{font-size:15px;font-weight:700}</style>
 <text class="title" x="30" y="48">Adoption, citation and evaluation</text>
-<text class="sub" x="30" y="76">Three downstream links and two examples of Seed studying others</text>
+<text class="sub" x="30" y="76">Four downstream links and two examples of Seed studying others</text>
 <rect x="22" y="101" width="776" height="77" rx="13" fill="#192740"/>
 <rect x="44" y="114" width="7" height="50" rx="3.5" fill="#66e3be"/>
 <text class="t" x="66" y="133">Hyper-Connections</text>
@@ -13,35 +13,43 @@
 <text class="s" x="402" y="158">Constrained variant in the model</text>
 <text class="pill" text-anchor="end" x="770" y="136" fill="#66e3be">Derivative</text>
 <rect x="22" y="190" width="776" height="77" rx="13" fill="#192740"/>
-<rect x="44" y="203" width="7" height="50" rx="3.5" fill="#ffc993"/>
-<text class="t" x="66" y="222">UltraMemV2</text>
-<text class="s" x="66" y="247">Seed · Aug 2025</text>
-<path d="M 316,229 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#ffc993" stroke-width="2.5" stroke-linecap="round"/>
-<text class="t" x="402" y="222">DeepSeek Engram</text>
-<text class="s" x="402" y="247">Related work on parametric memory</text>
-<text class="pill" text-anchor="end" x="770" y="225" fill="#ffc993">Citation</text>
+<rect x="44" y="203" width="7" height="50" rx="3.5" fill="#66e3be"/>
+<text class="t" x="66" y="222">Hyper-Connections</text>
+<text class="s" x="66" y="247">Seed · 2024, before the window</text>
+<path d="M 316,229 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#66e3be" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="222">Qwen Gated Residual</text>
+<text class="s" x="402" y="247">Modified gates in Qwen4</text>
+<text class="pill" text-anchor="end" x="770" y="225" fill="#66e3be">Derivative</text>
 <rect x="22" y="279" width="776" height="77" rx="13" fill="#192740"/>
-<rect x="44" y="292" width="7" height="50" rx="3.5" fill="#66e3be"/>
-<text class="t" x="66" y="311">RL train/rollout mismatch</text>
-<text class="s" x="66" y="336">Seed · Sep 2025</text>
-<path d="M 316,318 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#66e3be" stroke-width="2.5" stroke-linecap="round"/>
-<text class="t" x="402" y="311">Cognition SWE-grep</text>
-<text class="s" x="402" y="336">Extreme-ratio trajectories masked</text>
-<text class="pill" text-anchor="end" x="770" y="314" fill="#66e3be">Adoption</text>
+<rect x="44" y="292" width="7" height="50" rx="3.5" fill="#ffc993"/>
+<text class="t" x="66" y="311">UltraMemV2</text>
+<text class="s" x="66" y="336">Seed · Aug 2025</text>
+<path d="M 316,318 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#ffc993" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="311">DeepSeek Engram</text>
+<text class="s" x="402" y="336">Related work on parametric memory</text>
+<text class="pill" text-anchor="end" x="770" y="314" fill="#ffc993">Citation</text>
 <rect x="22" y="368" width="776" height="77" rx="13" fill="#192740"/>
-<rect x="44" y="381" width="7" height="50" rx="3.5" fill="#9ec4ff"/>
-<text class="t" x="66" y="400">Periodic Weak Spots</text>
-<text class="s" x="66" y="425">Seed et al. · Sep 2026</text>
-<path d="M 316,407 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
-<text class="t" x="402" y="400">DeepSeek V4 family</text>
-<text class="s" x="402" y="425">Studies position-phase KV effects</text>
-<text class="pill" text-anchor="end" x="770" y="403" fill="#9ec4ff">Evaluation</text>
+<rect x="44" y="381" width="7" height="50" rx="3.5" fill="#66e3be"/>
+<text class="t" x="66" y="400">RL train/rollout mismatch</text>
+<text class="s" x="66" y="425">Seed · Sep 2025</text>
+<path d="M 316,407 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#66e3be" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="400">Cognition SWE-grep</text>
+<text class="s" x="402" y="425">Extreme-ratio trajectories masked</text>
+<text class="pill" text-anchor="end" x="770" y="403" fill="#66e3be">Adoption</text>
 <rect x="22" y="457" width="776" height="77" rx="13" fill="#192740"/>
 <rect x="44" y="470" width="7" height="50" rx="3.5" fill="#9ec4ff"/>
-<text class="t" x="66" y="489">HarnessDev / CoE</text>
-<text class="s" x="66" y="514">Seed et al. · Aug/Sep 2026</text>
+<text class="t" x="66" y="489">Periodic Weak Spots</text>
+<text class="s" x="66" y="514">Seed et al. · Sep 2026</text>
 <path d="M 316,496 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
-<text class="t" x="402" y="489">GPT / Claude / others</text>
-<text class="s" x="402" y="514">Studies agents and public APIs</text>
+<text class="t" x="402" y="489">DeepSeek V4 family</text>
+<text class="s" x="402" y="514">Studies position-phase KV effects</text>
 <text class="pill" text-anchor="end" x="770" y="492" fill="#9ec4ff">Evaluation</text>
+<rect x="22" y="546" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="559" width="7" height="50" rx="3.5" fill="#9ec4ff"/>
+<text class="t" x="66" y="578">HarnessDev / CoE</text>
+<text class="s" x="66" y="603">Seed et al. · Aug/Sep 2026</text>
+<path d="M 316,585 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="578">GPT / Claude / others</text>
+<text class="s" x="402" y="603">Studies agents and public APIs</text>
+<text class="pill" text-anchor="end" x="770" y="581" fill="#9ec4ff">Evaluation</text>
 </svg>
