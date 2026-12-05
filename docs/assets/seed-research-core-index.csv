@@ -105,6 +105,7 @@
 2025-12-03,RL and agents,DAComp,https://arxiv.org/abs/2512.04324,arXiv v1; joint
 2025-12-02,Adjacent models,GR-RL: Going Dexterous and Precise for Long-Horizon Robotic Manipulation,https://arxiv.org/abs/2512.01801,Official index date (not first-publication claim)
 2025-11-13,Adjacent models,Depth Anything 3,https://arxiv.org/abs/2511.10647,arXiv v1
+2025-10-29,Foundation algorithms,Ouro: Scaling Latent Reasoning via Looped Language Models,https://arxiv.org/abs/2510.25741,arXiv v1; latest revision includes open checkpoints
 2025-10-22,Adjacent models,Seed3D 1.0: From Images to High-Fidelity Simulation-Ready 3D Assets,https://arxiv.org/abs/2510.19944,Official index date (not first-publication claim)
 2025-10-09,Foundation algorithms,Memory Retrieval and Consolidation in Large Language Models through Function Tokens,https://arxiv.org/abs/2510.08203,Official index date (not first-publication claim)
 2025-10-08,RL and agents,Scaling LLM Multi-turn RL with End-to-end Summarization-based Context Management,https://arxiv.org/abs/2510.06727,arXiv v1; joint
@@ -118,6 +119,7 @@
 2025-08-26,Foundation algorithms,UltraMemV2: Memory Networks Scaling to 120B Parameters with Superior Long-Context Learning,https://arxiv.org/abs/2508.18756,arXiv v1
 2025-08-20,Model report,Seed-OSS,https://github.com/ByteDance-Seed/seed-oss,Official weights and model documentation
 2025-08-04,Model report,Seed Diffusion: A Large-Scale Diffusion Language Model with High-Speed Inference,https://arxiv.org/abs/2508.02193,Official index date (not first-publication claim)
+2025-08-04,Engineering,VeOmni: Scaling Any Modality Model Training with Model-Centric Distributed Recipe Zoo,https://arxiv.org/abs/2508.02317,arXiv v1; framework code first released separately
 2025-07-31,Model report,Seed-Prover: Deep and Broad Reasoning for Automated Theorem Proving,https://arxiv.org/abs/2507.23726,Official index date (not first-publication claim)
 2025-07-24,Adjacent models,Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice,https://arxiv.org/abs/2507.17527,Official index date (not first-publication claim)
 2025-07-21,Adjacent models,GR-3 Technical Report,https://arxiv.org/abs/2507.15493,Official index date (not first-publication claim)

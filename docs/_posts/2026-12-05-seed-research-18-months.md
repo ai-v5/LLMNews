@@ -36,7 +36,7 @@ sources:
 
 1. **模型结构有清楚的传承，但最有名的根节点早于这次窗口。** DeepSeek V4 明确披露用了 mHC；mHC 明确从 Seed 的 Hyper-Connections 出发，但它加入了双随机约束，不是照搬原版。窗口内的 UltraMemV2 又被 DeepSeek Engram 明确引用为参数记忆相关工作，这一次是**引用，不是采用**。
 2. **窗口内最硬的外部采用证据，出现在 RL 的稳定性，而不是基模权重上。** Cognition 公开说明，训练 Windsurf 的 SWE-grep 系列时，它在 RL 里遮掉重要性比率异常的轨迹，并链接了 Seed 的错配研究。DeepSeek-V3.2 也公开了相近却不相同的序列屏蔽规则：可以对照数学形式，不能凭相似性宣布技术来源。
-3. **工程论文的影响往往更容易复核。** ByteRobust 有 Seed 内部的真实规模，后来又被其他团队实现为对照；OpGuard、数据管线与故障诊断有生产记录；verl 生态的外部基础设施采用可查。但「一个框架能训练 Qwen/DeepSeek 权重」和「Qwen/DeepSeek 原团队用它训练」是方向相反的两句话。
+3. **工程论文的影响往往更容易复核。** ByteRobust 有 Seed 内部的真实规模，后来又被其他团队实现为对照；OpGuard、数据管线与故障诊断有生产记录；verl 生态的外部基础设施采用可查，VeOmni 更有外部实验室公开的千卡训练案例。但「一个框架能训练 Qwen/DeepSeek 权重」和「Qwen/DeepSeek 原团队用它训练」是方向相反的两句话。
 
 **OpenAI 的结论单列：**核查了 gpt-oss 等可获得的模型报告和公开材料，未找到足以确认 GPT/o 系列或 gpt-oss 的训练、架构或上线环节采用窗口内 Seed 成果的证据。Seed 在论文里测 OpenAI 模型、把它们放进对比表、或使用公开模型/API，都不等于 OpenAI 采用 Seed。这个结论只约束本次看得见的材料，不推断闭源内部。
 
@@ -46,7 +46,7 @@ sources:
 - **时间：2025-06-05 至 2026-12-05。** arXiv 看 v1；正式会议、官方技术报告、模型卡可以独立作原始证据，但已有同一文稿更早公开时，只算一次。产品日、论文日、会议日与归档日分别对待。官网出现时间不能拿来覆盖 v1。
 - **归属：**用 Seed 官方索引、官网/模型卡、署名中的 Seed、Seed 官方组织仓或项目页确认；泛 ByteDance、AML、豆包产品名与其他字节部门不自动归入。联合工作明确标注，不占为单方成果；能验证字节贡献但 Seed 归属不够的项目只作旁证。
 - **范围：**语言、推理、代码、通用多模态基模；注意力/路由/记忆/优化/扩散/数据；RL/Agent；训推系统、可靠性、推理内核；用独立小节收录影响方法的生成、语音、世界模型。常规视觉任务、机器人硬件、生化与普通应用评测留在检索底表，不与通用基模混算。
-- **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 148 条资料记录，含报告、多版本条目和 16 条前史，不等于 148 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
+- **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 150 条资料记录，含报告、多版本条目和 16 条前史，不等于 150 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
 
 ![Seed 结构谱系与外部证据图]({{ '/assets/seed-research-evidence.svg' | relative_url }})
 
@@ -98,6 +98,7 @@ sources:
 | [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | 用金字塔候选搜索找重要块，使选择不再不得不枚举所有块对；论文给对数线性目标 | 稀疏注意力还要算选择开销与算子利用率；不能归因给 DeepSeek 的 DSA/CSA/HCA，也不能凭都做 block sparse 就写成继承 |
 | [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616)、[Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | 前者在不同粒度之间分配缓存预算，后者检验分块压缩对位置相位的敏感性 | 平均准确率可能掩盖某些位置相位的弱点；长上下文要扫位置、任务、窗口和缓存布局 |
 | [SMELT](https://arxiv.org/abs/2609.01343)、[MoLT](https://arxiv.org/abs/2611.34923) | 前者把每 token FLOPs、非嵌入参数、KV 尽量做等口径再看 loop；后者用学习到的跨循环 KV 选择。MoLT 在 700M 对照报告 1.7× 验证 CE token 效率 | 物理参数只数一次，重复经过几轮要按几轮算计算；效率是达到相同 loss 用多少 token，不是 decode 提速。MoLT 在 Qwen3.5-0.8B 续训是 Seed 联合团队适配 Qwen |
+| [Ouro / Scaling Latent Reasoning](https://arxiv.org/abs/2510.25741) | 公开 1.4B/2.6B 物理参数的循环语言模型，重复使用共享块并可增加推理深度 | 循环次数会改变算术和延迟，不增加独立权重；这个家族已被外部拿去复训和做投机验证，见影响力表 |
 | [FlashMorph2](https://arxiv.org/abs/2611.24809) | 把全注意力/线性注意力选层从训练时的软混合，改为真的执行采样出的离散结构，再一起恢复权重 | 0.6B–8B Qwen 转换研究；不是 Qwen 团队采用这套转换 |
 | [Recycler](https://seed.bytedance.com/en/public_papers/1792932657675) | 在正常采样 token 的旁边，把上一步连续隐藏态经轻适配器送到下一步；报告用 MTP 头的实验解释离散 token 路径遗漏的信息；原稿的两遍训练近似约为普通训练成本的 2× | 这是改变主模型计算路径的连续反馈，不等于 MTP/DSpark 的草稿更容易被原主模型接受；要分别测可并行性、数值一致性和服务调度 |
 
@@ -127,8 +128,12 @@ sources:
 
 把上表画成一个作业链：**环境与 rollout → 样本/版本传输 → logprob 对齐 → 参数更新 → 状态恢复 → 下一批 rollout**。字节在每一处都有对应成果。如果要验值得移植哪些，应该测单位时间的**有效训练 token 和达标任务数**，连同对齐误差、P95 等权重时间、环境长尾、丢样/丢步和重启后的质量。只看某个内核最高 tok/s，很可能把瓶颈移到隔壁。
 
+[VeOmni](https://arxiv.org/abs/2508.02317)把训练配方、并行与切分整理成面向不同模态的框架。论文首版在 2025 年 8 月，和代码项目首次开放、后续正式发表是不同日期。与 Omni 多模态训练论文不同，VeOmni 有下游在自己的模型报告中明示使用。
+
 ## 五、影响力核对：谁用了谁？
 {: #impact}
+
+另一个最直接的例子来自训练框架：上海人工智能实验室和 Robbyant 分别公开了 VeOmni 的框架使用与分片方法移植。
 
 | 下游或被研究者 | 原始证据中的具体动作 | 判定与边界 |
 | --- | --- | --- |
@@ -136,6 +141,10 @@ sources:
 | **DeepSeek Engram** | [§3.2 的 OverEncoding 对照、§7 的相关工作](https://arxiv.org/html/2601.07372v1#S3.SS2)：对照 [Over-Tokenized Transformer](https://arxiv.org/abs/2501.16975) 的输入侧 hash n-gram；正文也列出 UltraMemV2 | **B/C，做了对照和引用。** 两者词表、内存位置、读写方式不同。OTT arXiv 2025-01，ICML 2025 正式发表在窗口内但不重算；UltraMemV2 在窗口内 |
 | **DeepSeek-V3.2 的 off-policy mask** | [§3.1 Eq. 9](https://arxiv.org/html/2512.02556v1#S3.SS1)按序列平均 log-ratio 作筛选，规则针对负优势条件；Seed 报告也讨论类似几何比率和屏蔽 | **相关机制已确认，直接归因未确认。** DeepSeek 文本没有明确给这一 Seed 来源；阈值和掩码作用不同，作者更新的说法不能替代下游的一手确认 |
 | **Cognition / Windsurf SWE-grep** | [Cognition 训练说明](https://cognition.com/blog/swe-grep)在 RL 不稳定段链接 Seed 的错配报告，说明其训练遮掉极端重要性比率的轨迹；SWE-grep 系列服务 Fast Context | **A，明确的模型训练组件采用。** 不是采用 Seed 的基础模型、权重或整个 RL 系统 |
+| **上海人工智能实验室 / Intern Lumina U2** | [报告 §5.2–5.3](https://arxiv.org/html/2610.20818v1#S5)明确列 VeOmni、CANN 与 HCCL；16.9B 总参、约 1.4B 激活，五阶段全程 1,024 张昇腾 910B。按表 3 合计约 1.05T token（含 SFT）；[公开代码](https://github.com/InternLM/InternLumina-U2/tree/ascend-npu-support)也保留 VeOmni 衍生版本 | **A，外部模型训练框架采用。** 192 GPU 的参考作业计 650B token，硬件、并行和预算不同，不能算作 VeOmni 的性能提升；不是采用 Seed 基模 |
+| **蚂蚁 / Robbyant LingBot-VLA** | [报告 §4.2](https://arxiv.org/html/2601.18692v1)把 VeOmni 的 HSDP 思路改成动作专家专用分片组 | **A/C，方法改造进入训练。** 不代表部署整套框架 |
+| **DAIMLD / Closing the Loop** | [报告](https://arxiv.org/html/2610.00673v2)明确保留 Ouro 循环结构，从零训练 1.4B、310B token；大部分评测仍落后于同尺寸 Ouro | **B，独立复训验证结构。** 未复用原权重；也不是等预算质量对照 |
+| **上交与同济 / LoopAhead** | [报告](https://arxiv.org/html/2610.21594v2)冻结三个 Ouro 检查点、每 token 固定四轮，在 A40 上验证配套草稿网络 | **B，公开权重成为独立推理研究的底座。** 单卡单请求实验，不代表生产吞吐，也不是 DSpark/MTP 的直接对比 |
 | **vLLM / NVIDIA 的 AFD** | [vLLM RFC #22799](https://github.com/vllm-project/vllm/issues/22799)与 [NCCL #2111](https://github.com/NVIDIA/nccl/issues/2111)讨论专家/注意力拆分时引用 ByteDance 等公开方案 | **C/设计参考。** [MegaScale-Infer](https://arxiv.org/abs/2504.02263) v1 早于窗口，SIGCOMM 发表在内；不能跟踪到原样部署 ByteDance M2N |
 | **RobustRL / ByteRobust** | [OSDI 2026 RobustRL](https://www.usenix.org/conference/osdi26/presentation/chen-zhenqian)实现其为故障恢复对照，在 256 GPU、Qwen3-8B-Math 的注入故障实验比较 | **B，独立实现可对照。** 角色级 RL 恢复的特定优势，不足以推翻 ByteRobust 原生产作业 97% ETTR；故障模型、负载、恢复边界不同 |
 | **Hugging Face TRL / verl 框架生态** | [TRL 的 DAPO 说明](https://huggingface.co/docs/trl/main/en/paper_index#dapo-an-open-source-llm-reinforcement-learning-system-at-scale)与 [verl](https://github.com/verl-project/verl)的公开配方与支持矩阵 | **A/B，框架级落地，不是原模型采用。** [DAPO](https://arxiv.org/abs/2503.14476) v1 在窗口外，生态延伸可追；支持 DeepSeek/Qwen 权重，只证明框架能用这些模型 |
