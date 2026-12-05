@@ -9,7 +9,7 @@ tags: [ByteDance Seed, Foundation models, Reinforcement learning, Training syste
 demo: false
 permalink: /en/2026/12/05/seed-research-18-months/
 translated_on: "2026-12-05"
-source_sha256: "d6db6ba73ad5df436ff4309bc4877994f383083e6c4283f8c412c3b2e14e9c40"
+source_sha256: "1dd7ab98cc4a0d5f25b703f9c26d0cef8a848c9c747236dee248ab599d2666dc"
 sources:
   - title: "Seed publications index"
     url: "https://seed.bytedance.com/en/public_papers/"
@@ -51,7 +51,7 @@ The strongest public evidence of Seed's influence over these 18 months is not th
 - **Topic:** Language, reasoning, code and general multimodal foundation models; attention, routing, memory, optimization, diffusion and data; RL and agents; training, serving and reliability. The adjacent section covers method-relevant media, speech and world models. Routine vision, robotics hardware, biology and narrow applications remain in the discovery ledger rather than being counted as general foundation-model work.
 - **Discovery is broader than the curated list.** Two downloadable tables separate official discovery records, including exclusions and republished items, from a thematic index with off-index additions. Merging the 15 pages exposed 271 unique official records across all dates, out of 299 reported by the API. 157 index dates fell within the window. The thematic ledger holds 148 artifacts, including different publications in a series and 16 historical records, not 148 new papers. We checked the official pages, the Hugging Face organization, official repositories/model cards and paper indexes. Language filtering, self-submission and publication delays leave a residual risk of missing a collaboration or unindexed preprint.
 
-![Seed research lineage and evidence map]({{ '/assets/en/seed-research-evidence-en.svg' | relative_url }})
+![Seed research lineage and evidence map]({{ '/assets/en/seed-research-evidence.svg' | relative_url }})
 
 Arrows distinguish **descent or deployment**, **benchmarking or citation**, and **being studied**. Internal usage and external uptake are independent. Prestige, stars and viral interest do not substitute for either.
 
@@ -97,7 +97,7 @@ A closed production model might incorporate its own lab's new work. Sharing a we
 
 | Work | Dataflow | Limitation |
 | --- | --- | --- |
-| [MoDA](https://arxiv.org/abs/2603.15619) | Sequence KV in the current layer plus depth KV from earlier layers. Authors report 97.3% of FA2 kernel efficiency at 64K, roughly 2.11% improvement on downstream evaluation with 3.7% extra FLOPs for a 1.5B model | Kernel result is not end-to-end; depth KV is not free |
+| [MoDA](https://arxiv.org/abs/2603.15619) | Sequence KV in the current layer plus depth KV from earlier layers. Authors report 97.3% of FA2 kernel efficiency at 64K, a 62.28 to 64.39 downstream mean (+2.11 points) with 3.7% extra FLOPs for a 1.5B model | Kernel result is not end-to-end; depth KV is not free |
 | [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | Pyramid search avoids scoring every block pair, targeting log-linear selection | Selection and execution costs still matter. Not evidence of lineage to DeepSeek DSA/CSA/HCA |
 | [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616), [Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | Budget allocation across compression dimensions, and tests of position phase under chunked compression | Average scores can miss phase-specific failure; sweep positions, tasks and cache layouts |
 | [SMELT](https://arxiv.org/abs/2609.01343), [MoLT](https://arxiv.org/abs/2611.34923) | Match per-token FLOPs, non-embedding parameters and KV before testing loops; MoLT learns cross-loop KV selection and reports 1.7× validation-CE token efficiency at 700M in one comparison | Count physical weights once but all executed passes. Token efficiency is not decode speed; continuing Qwen3.5-0.8B is Seed adapting Qwen |
@@ -126,7 +126,7 @@ A closed production model might incorporate its own lab's new work. Sharing a we
 
 An earlier example, [POLARIS](https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning), is a Seed/university recipe that filters data by target model and tunes rollout diversity. Its AIME result does not establish general 4B–235B parity.
 
-![Agentic RL modules and dataflow]({{ '/assets/en/seed-research-rl-flow-en.svg' | relative_url }})
+![Agentic RL modules and dataflow]({{ '/assets/en/seed-research-rl-flow.svg' | relative_url }})
 
 The end-to-end workload is **environment/rollout → trajectories and weight versions → aligned logprobs → optimizer → fault recovery → next rollouts**. Evaluate effective training tokens and successful tasks per time, plus alignment error, P95 weight wait, environment tail, dropped samples or steps, and quality after recovery. A faster kernel can simply move the bottleneck.
 

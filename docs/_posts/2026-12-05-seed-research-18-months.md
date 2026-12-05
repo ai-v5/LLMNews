@@ -48,7 +48,7 @@ sources:
 - **范围：**语言、推理、代码、通用多模态基模；注意力/路由/记忆/优化/扩散/数据；RL/Agent；训推系统、可靠性、推理内核；用独立小节收录影响方法的生成、语音、世界模型。常规视觉任务、机器人硬件、生化与普通应用评测留在检索底表，不与通用基模混算。
 - **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 148 条资料记录，含报告、多版本条目和 16 条前史，不等于 148 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
 
-![Seed 结构谱系与外部证据图]({{ '/assets/seed-research-evidence-zh.svg' | relative_url }})
+![Seed 结构谱系与外部证据图]({{ '/assets/seed-research-evidence.svg' | relative_url }})
 
 图中箭头分三种：**派生/部署、实际对照/明确引用、仅被研究**。自家生产和第三方采用是两条轴；出版 venue、代码星标、热搜不代替任何一条。
 
@@ -94,7 +94,7 @@ sources:
 
 | 工作 | 数据流怎么变 | 需要扣掉什么误读 |
 | --- | --- | --- |
-| [MoDA](https://arxiv.org/abs/2603.15619) | 当前层沿序列注意力，加上跨深度读取前层 KV；128K 之外不能从一个内核点外推。作者给 64K 对 FA2 **97.3%** 的内核效率，1.5B 实验下游改善约 2.11%、加 3.7% FLOPs | 跨深度不等于零内存；内核占比不是端到端速度 |
+| [MoDA](https://arxiv.org/abs/2603.15619) | 当前层沿序列注意力，加上跨深度读取前层 KV；128K 之外不能从一个内核点外推。作者给 64K 对 FA2 **97.3%** 的内核效率，1.5B 实验下游平均分从 62.28 到 64.39（+2.11 点）、加 3.7% FLOPs | 跨深度不等于零内存；内核占比不是端到端速度 |
 | [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | 用金字塔候选搜索找重要块，使选择不再不得不枚举所有块对；论文给对数线性目标 | 稀疏注意力还要算选择开销与算子利用率；不能归因给 DeepSeek 的 DSA/CSA/HCA，也不能凭都做 block sparse 就写成继承 |
 | [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616)、[Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | 前者在不同粒度之间分配缓存预算，后者检验分块压缩对位置相位的敏感性 | 平均准确率可能掩盖某些位置相位的弱点；长上下文要扫位置、任务、窗口和缓存布局 |
 | [SMELT](https://arxiv.org/abs/2609.01343)、[MoLT](https://arxiv.org/abs/2611.34923) | 前者把每 token FLOPs、非嵌入参数、KV 尽量做等口径再看 loop；后者用学习到的跨循环 KV 选择。MoLT 在 700M 对照报告 1.7× 验证 CE token 效率 | 物理参数只数一次，重复经过几轮要按几轮算计算；效率是达到相同 loss 用多少 token，不是 decode 提速。MoLT 在 Qwen3.5-0.8B 续训是 Seed 联合团队适配 Qwen |
@@ -123,7 +123,7 @@ sources:
 
 还有一个早期对照：[POLARIS](https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning)由 Seed 与高校合作，按模型筛数据并调 rollout 多样性，在指定 AIME 数学评测上让小模型得分接近大模型；不意味着 4B 在通用任务上等于 235B。
 
-![Agentic RL 各模块与数据流]({{ '/assets/seed-research-rl-flow-zh.svg' | relative_url }})
+![Agentic RL 各模块与数据流]({{ '/assets/seed-research-rl-flow.svg' | relative_url }})
 
 把上表画成一个作业链：**环境与 rollout → 样本/版本传输 → logprob 对齐 → 参数更新 → 状态恢复 → 下一批 rollout**。字节在每一处都有对应成果。如果要验值得移植哪些，应该测单位时间的**有效训练 token 和达标任务数**，连同对齐误差、P95 等权重时间、环境长尾、丢样/丢步和重启后的质量。只看某个内核最高 tok/s，很可能把瓶颈移到隔壁。
 

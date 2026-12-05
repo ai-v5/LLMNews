@@ -41,7 +41,7 @@
 <text class="t" x="66" y="489">HarnessDev / CoE</text>
 <text class="s" x="66" y="514">Seed 等 · 2026-08/09</text>
 <path d="M 316,496 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
-<text class="t" x="402" y="489">GPT / Claude / 等</text>
+<text class="t" x="402" y="489">GPT / Claude 等</text>
 <text class="s" x="402" y="514">被测：Agent 与 API 行为</text>
 <text class="pill" text-anchor="end" x="770" y="492" fill="#9ec4ff">反向研究</text>
 </svg>
