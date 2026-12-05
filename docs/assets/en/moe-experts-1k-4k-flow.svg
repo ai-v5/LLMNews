@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="636" viewBox="0 0 780 636" role="img">
+<rect width="780" height="636" rx="24" fill="#f6f9ff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#456690"/></marker></defs>
+<title>From a token to expert outputs</title>
+<text x="390" y="41" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="27" font-weight="700">From a token to expert outputs</text>
+<rect x="26" y="62" width="350" height="504" rx="18" fill="#fff" stroke="#cddcf0"/>
+<text x="201" y="95" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Flat: score all experts</text>
+<rect x="43" y="114" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="145" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">1  Input token</text>
+<path d="M 201 165 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="186" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="217" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">2  Score all N experts</text>
+<path d="M 201 237 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="258" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="289" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">3  Top-K, then pack</text>
+<path d="M 201 309 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="330" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="361" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">4  Dispatch to selected ranks</text>
+<path d="M 201 381 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="402" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="201" y="433" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">5  Expert FFN / grouped GEMM</text>
+<path d="M 201 453 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="43" y="474" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="201" y="505" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">6  Return and weight-sum</text>
+<rect x="404" y="62" width="350" height="504" rx="18" fill="#fff" stroke="#cddcf0"/>
+<text x="579" y="95" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Grouped: limit the domains</text>
+<rect x="421" y="114" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="145" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">1  Input token</text>
+<path d="M 579 165 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="186" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="217" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">2  Select destination groups</text>
+<path d="M 579 237 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="258" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="289" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">3  Score, select, pack in groups</text>
+<path d="M 579 309 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="330" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="361" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">4  Deduplicate, dispatch by group</text>
+<path d="M 579 381 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="402" width="316" height="49" rx="12" fill="#dbeafe"/>
+<text x="579" y="433" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">5  Local dispatch, expert FFN</text>
+<path d="M 579 453 v 17" fill="none" stroke="#456690" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="421" y="474" width="316" height="49" rx="12" fill="#ffebd5"/>
+<text x="579" y="505" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="19" font-weight="500">6  Local combine, remote return</text>
+<text x="390" y="599" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="18" font-weight="500">Orange: activation movement   •   Blue: scoring and expert compute</text>
+<text x="390" y="623" text-anchor="middle" fill="#132a4b" font-family="system-ui, sans-serif" font-size="15" font-weight="500">Conceptual flow; not a measured fabric design</text>
+</svg>
