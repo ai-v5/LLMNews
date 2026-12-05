@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dt" viewBox="0 0 820 580">
+<title id="dt">被采用、被引用、被研究，不是一回事</title>
+<rect width="820" height="580" rx="22" fill="#101a2d"/>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif} .title{font-size:29px;font-weight:750;fill:#eff6ff}.sub{font-size:17px;fill:#9caecb}.t{font-size:19px;font-weight:700;fill:#eef5ff}.s{font-size:15px;fill:#adbfdd}.pill{font-size:15px;font-weight:700}</style>
+<text class="title" x="30" y="48">被采用、被引用、被研究，不是一回事</text>
+<text class="sub" x="30" y="76">三条技术演进路线与两个反向研究例子</text>
+<rect x="22" y="101" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="114" width="7" height="50" rx="3.5" fill="#66e3be"/>
+<text class="t" x="66" y="133">Hyper-Connections</text>
+<text class="s" x="66" y="158">Seed · 2024，窗口外</text>
+<path d="M 316,140 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#66e3be" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="133">DeepSeek mHC → V4</text>
+<text class="s" x="402" y="158">约束变体进入模型</text>
+<text class="pill" text-anchor="end" x="770" y="136" fill="#66e3be">改造采用</text>
+<rect x="22" y="190" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="203" width="7" height="50" rx="3.5" fill="#ffc993"/>
+<text class="t" x="66" y="222">UltraMemV2</text>
+<text class="s" x="66" y="247">Seed · 2025-08</text>
+<path d="M 316,229 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#ffc993" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="222">DeepSeek Engram</text>
+<text class="s" x="402" y="247">列入参数记忆相关工作</text>
+<text class="pill" text-anchor="end" x="770" y="225" fill="#ffc993">明示引用</text>
+<rect x="22" y="279" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="292" width="7" height="50" rx="3.5" fill="#66e3be"/>
+<text class="t" x="66" y="311">RL 训练／生成错配研究</text>
+<text class="s" x="66" y="336">Seed · 2025-09</text>
+<path d="M 316,318 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#66e3be" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="311">Cognition SWE-grep</text>
+<text class="s" x="402" y="336">训练屏蔽极端比率轨迹</text>
+<text class="pill" text-anchor="end" x="770" y="314" fill="#66e3be">组件采用</text>
+<rect x="22" y="368" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="381" width="7" height="50" rx="3.5" fill="#9ec4ff"/>
+<text class="t" x="66" y="400">Periodic Weak Spots</text>
+<text class="s" x="66" y="425">Seed 等 · 2026-09</text>
+<path d="M 316,407 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="400">DeepSeek V4 系列</text>
+<text class="s" x="402" y="425">被测：KV 压缩相位敏感性</text>
+<text class="pill" text-anchor="end" x="770" y="403" fill="#9ec4ff">反向研究</text>
+<rect x="22" y="457" width="776" height="77" rx="13" fill="#192740"/>
+<rect x="44" y="470" width="7" height="50" rx="3.5" fill="#9ec4ff"/>
+<text class="t" x="66" y="489">HarnessDev / CoE</text>
+<text class="s" x="66" y="514">Seed 等 · 2026-08/09</text>
+<path d="M 316,496 h 57 m -9,-7 l 9,7 l -9,7" fill="none" stroke="#9ec4ff" stroke-width="2.5" stroke-linecap="round"/>
+<text class="t" x="402" y="489">GPT / Claude / 等</text>
+<text class="s" x="402" y="514">被测：Agent 与 API 行为</text>
+<text class="pill" text-anchor="end" x="770" y="492" fill="#9ec4ff">反向研究</text>
+</svg>
