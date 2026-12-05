@@ -104,8 +104,10 @@
 2025-12-15,Adjacent models,Seedance 1.5 pro: A Native Audio-Visual Joint Generation Foundation Model,https://arxiv.org/abs/2512.13507,Official index date (not first-publication claim)
 2025-12-03,RL and agents,DAComp,https://arxiv.org/abs/2512.04324,arXiv v1; joint
 2025-12-02,Adjacent models,GR-RL: Going Dexterous and Precise for Long-Horizon Robotic Manipulation,https://arxiv.org/abs/2512.01801,Official index date (not first-publication claim)
+2025-11-14,Foundation algorithms,Virtual Width Networks,https://arxiv.org/abs/2511.11238,arXiv v1; cited as related work by Qwen
 2025-11-13,Adjacent models,Depth Anything 3,https://arxiv.org/abs/2511.10647,arXiv v1
 2025-10-29,Foundation algorithms,Ouro: Scaling Latent Reasoning via Looped Language Models,https://arxiv.org/abs/2510.25741,arXiv v1; latest revision includes open checkpoints
+2025-10-26,Foundation algorithms,SeeDNorm: Self-Rescaled Dynamic Normalization,https://arxiv.org/abs/2510.22777,arXiv v1; Seed and Beihang; ICLR 2026
 2025-10-22,Adjacent models,Seed3D 1.0: From Images to High-Fidelity Simulation-Ready 3D Assets,https://arxiv.org/abs/2510.19944,Official index date (not first-publication claim)
 2025-10-09,Foundation algorithms,Memory Retrieval and Consolidation in Large Language Models through Function Tokens,https://arxiv.org/abs/2510.08203,Official index date (not first-publication claim)
 2025-10-08,RL and agents,Scaling LLM Multi-turn RL with End-to-end Summarization-based Context Management,https://arxiv.org/abs/2510.06727,arXiv v1; joint
@@ -148,4 +150,4 @@
 2025-01-28,Historical precursor,Over-Tokenized Transformer,https://arxiv.org/abs/2501.16975,Outside-window arXiv v1; ICML 2025
 2024-11,Historical precursor,UltraMem,https://arxiv.org/abs/2411.12364,Outside-window arXiv v1 month
 2024-10,Historical precursor,ShadowKV,https://arxiv.org/abs/2410.21465,Outside-window arXiv v1 month; 2025 conference
-2024-09-29,Historical precursor,Hyper-Connections,https://arxiv.org/abs/2409.19606,Outside-window arXiv v1; DeepSeek mHC lineage
+2024-09-29,Historical precursor,Hyper-Connections,https://arxiv.org/abs/2409.19606,Outside-window arXiv v1; DeepSeek mHC and Qwen Gated Residual lineage

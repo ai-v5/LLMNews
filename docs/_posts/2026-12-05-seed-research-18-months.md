@@ -1,7 +1,7 @@
 ---
 title: "字节 Seed 过去 18 个月：做了什么，谁真的用了？"
 date: 2026-12-05T17:10:00+08:00
-last_modified_at: "2026-12-05"
+last_modified_at: "2026-12-06"
 summary: "从 157 条官网记录和交叉检索出发，追踪基模、基础算法和训推工程；用下游原始证据拆开采用、引用、复现与反向分析。"
 section: explainer
 label: "研究地图"
@@ -28,13 +28,23 @@ sources:
     url: "https://arxiv.org/abs/2509.16293"
   - title: "Seed 的 DeepSeek KV 相位实验"
     url: "https://arxiv.org/abs/2609.36322"
+  - title: "Qwen3.8-Next 架构报告 §2.2"
+    url: "https://arxiv.org/html/2608.30320v1#S2.SS2"
+  - title: "Qwen4 发布记录"
+    url: "https://github.com/QwenLM/Qwen4"
+  - title: "Qwen4-35B-A3B 模型配置"
+    url: "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
+  - title: "Seed Virtual Width Networks v2"
+    url: "https://arxiv.org/html/2511.11238v2"
+  - title: "SeeDNorm ICLR 论文"
+    url: "https://arxiv.org/pdf/2510.22777v3"
 ---
 
 ## 先说结论
 
 字节 Seed 这 18 个月最能被外界验明的影响，不是「某一家用了豆包的基模」，而是**三条不同的技术链**：
 
-1. **模型结构有清楚的传承，但最有名的根节点早于这次窗口。** DeepSeek V4 明确披露用了 mHC；mHC 明确从 Seed 的 Hyper-Connections 出发，但它加入了双随机约束，不是照搬原版。窗口内的 UltraMemV2 又被 DeepSeek Engram 明确引用为参数记忆相关工作，这一次是**引用，不是采用**。
+1. **DeepSeek 和 Qwen 各自沿用了 Seed 的宽残差思路，但走出了不同路线。** DeepSeek V4 用 mHC 给跨分支混合加约束；Qwen3.8-Flash-Next 到 Qwen4-35B-A3B 的 Gated Residual 保留加宽状态，改用另外一套读写门。两条线共同追溯到 2024 年的 Hyper-Connections，早于窗口。窗口内的 UltraMemV2 和 Virtual Width Networks 则分别得到 DeepSeek 与 Qwen 的明确引用，不等于被用于训练。
 2. **窗口内最硬的外部采用证据，出现在 RL 的稳定性，而不是基模权重上。** Cognition 公开说明，训练 Windsurf 的 SWE-grep 系列时，它在 RL 里遮掉重要性比率异常的轨迹，并链接了 Seed 的错配研究。DeepSeek-V3.2 也公开了相近却不相同的序列屏蔽规则：可以对照数学形式，不能凭相似性宣布技术来源。
 3. **工程论文的影响往往更容易复核。** ByteRobust 有 Seed 内部的真实规模，后来又被其他团队实现为对照；OpGuard、数据管线与故障诊断有生产记录；verl 生态的外部基础设施采用可查，VeOmni 更有外部实验室公开的千卡训练案例。但「一个框架能训练 Qwen/DeepSeek 权重」和「Qwen/DeepSeek 原团队用它训练」是方向相反的两句话。
 
@@ -46,7 +56,7 @@ sources:
 - **时间：2025-06-05 至 2026-12-05。** arXiv 看 v1；正式会议、官方技术报告、模型卡可以独立作原始证据，但已有同一文稿更早公开时，只算一次。产品日、论文日、会议日与归档日分别对待。官网出现时间不能拿来覆盖 v1。
 - **归属：**用 Seed 官方索引、官网/模型卡、署名中的 Seed、Seed 官方组织仓或项目页确认；泛 ByteDance、AML、豆包产品名与其他字节部门不自动归入。联合工作明确标注，不占为单方成果；能验证字节贡献但 Seed 归属不够的项目只作旁证。
 - **范围：**语言、推理、代码、通用多模态基模；注意力/路由/记忆/优化/扩散/数据；RL/Agent；训推系统、可靠性、推理内核；用独立小节收录影响方法的生成、语音、世界模型。常规视觉任务、机器人硬件、生化与普通应用评测留在检索底表，不与通用基模混算。
-- **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 150 条资料记录，含报告、多版本条目和 16 条前史，不等于 150 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
+- **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 152 条资料记录，含报告、多版本条目和 16 条前史，不等于 152 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
 
 ![Seed 结构谱系与外部证据图]({{ '/assets/seed-research-evidence.svg' | relative_url }})
 
@@ -97,6 +107,8 @@ sources:
 | [MoDA](https://arxiv.org/abs/2603.15619) | 当前层沿序列注意力，加上跨深度读取前层 KV；128K 之外不能从一个内核点外推。作者给 64K 对 FA2 **97.3%** 的内核效率，1.5B 实验下游平均分从 62.28 到 64.39（+2.11 点）、加 3.7% FLOPs | 跨深度不等于零内存；内核占比不是端到端速度 |
 | [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | 用金字塔候选搜索找重要块，使选择不再不得不枚举所有块对；论文给对数线性目标 | 稀疏注意力还要算选择开销与算子利用率；不能归因给 DeepSeek 的 DSA/CSA/HCA，也不能凭都做 block sparse 就写成继承 |
 | [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616)、[Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | 前者在不同粒度之间分配缓存预算，后者检验分块压缩对位置相位的敏感性 | 平均准确率可能掩盖某些位置相位的弱点；长上下文要扫位置、任务、窗口和缓存布局 |
+| [Virtual Width Networks](https://arxiv.org/html/2511.11238v2#S5.SS2.SSS2)（2025-11-14 v1） | 残差和嵌入比骨干更宽；每层把宽状态读成较窄输入，Attention／FFN 算完再写回宽状态 | 作者在 3.3B 激活 MoE、8× 虚拟宽度的实验中，达到相同 next-token／next-two-token 训练损失所需 token 分别是基线的 1/2.5、1/3.5；不是训练墙钟或推理提速 |
+| [SeeDNorm](https://arxiv.org/abs/2510.22777)（2025-10-26 v1，ICLR 2026） | Seed 与北航让归一化缩放系数依赖当前输入，保留部分输入范数信息 | [作者表 1](https://arxiv.org/pdf/2510.22777v3#page=7)的 1T token、改造 OLMoE-7B（1B 激活）：C4 英文验证 loss 2.644→2.631，ARC-Challenge 40.8→44.5；不是 Ai2 已采用 |
 | [SMELT](https://arxiv.org/abs/2609.01343)、[MoLT](https://arxiv.org/abs/2611.34923) | 前者把每 token FLOPs、非嵌入参数、KV 尽量做等口径再看 loop；后者用学习到的跨循环 KV 选择。MoLT 在 700M 对照报告 1.7× 验证 CE token 效率 | 物理参数只数一次，重复经过几轮要按几轮算计算；效率是达到相同 loss 用多少 token，不是 decode 提速。MoLT 在 Qwen3.5-0.8B 续训是 Seed 联合团队适配 Qwen |
 | [Ouro / Scaling Latent Reasoning](https://arxiv.org/abs/2510.25741) | 公开 1.4B/2.6B 物理参数的循环语言模型，重复使用共享块并可增加推理深度 | 循环次数会改变算术和延迟，不增加独立权重；这个家族已被外部拿去复训和做投机验证，见影响力表 |
 | [FlashMorph2](https://arxiv.org/abs/2611.24809) | 把全注意力/线性注意力选层从训练时的软混合，改为真的执行采样出的离散结构，再一起恢复权重 | 0.6B–8B Qwen 转换研究；不是 Qwen 团队采用这套转换 |
@@ -138,6 +150,7 @@ sources:
 | 下游或被研究者 | 原始证据中的具体动作 | 判定与边界 |
 | --- | --- | --- |
 | **DeepSeek mHC → V4** | [mHC 论文](https://arxiv.org/html/2512.24880v2)明说建立在 HC 上；[V4 §2.2](https://arxiv.org/html/2606.19348v1#S2.SS2)披露自己的约束残差实现 | **A/C，改造采用。** [Seed Hyper-Connections](https://arxiv.org/abs/2409.19606) v1 2024-09，根工作不计入本窗口；V4 采用的是 DeepSeek 的约束变体，不是窗口内 HiRes |
+| **Qwen3.8-Flash-Next → Qwen4-35B-A3B** | [Qwen 官方 §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2)明引 Seed HC；[发布仓](https://github.com/QwenLM/Qwen4)把 Flash-Next 定义为架构预览；[正式权重配置](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json)明确为 4 分支 | **A/C，改造传承；窗口内 VWN 是 C，相关工作引用。** Qwen 保留宽残差，改成逐通道读门和逐分支标量写门，不保留独立跨分支混合矩阵。不等于直接用了 DeepSeek mHC 或 Seed VWN |
 | **DeepSeek Engram** | [§3.2 的 OverEncoding 对照、§7 的相关工作](https://arxiv.org/html/2601.07372v1#S3.SS2)：对照 [Over-Tokenized Transformer](https://arxiv.org/abs/2501.16975) 的输入侧 hash n-gram；正文也列出 UltraMemV2 | **B/C，做了对照和引用。** 两者词表、内存位置、读写方式不同。OTT arXiv 2025-01，ICML 2025 正式发表在窗口内但不重算；UltraMemV2 在窗口内 |
 | **DeepSeek-V3.2 的 off-policy mask** | [§3.1 Eq. 9](https://arxiv.org/html/2512.02556v1#S3.SS1)按序列平均 log-ratio 作筛选，规则针对负优势条件；Seed 报告也讨论类似几何比率和屏蔽 | **相关机制已确认，直接归因未确认。** DeepSeek 文本没有明确给这一 Seed 来源；阈值和掩码作用不同，作者更新的说法不能替代下游的一手确认 |
 | **Cognition / Windsurf SWE-grep** | [Cognition 训练说明](https://cognition.com/blog/swe-grep)在 RL 不稳定段链接 Seed 的错配报告，说明其训练遮掉极端重要性比率的轨迹；SWE-grep 系列服务 Fast Context | **A，明确的模型训练组件采用。** 不是采用 Seed 的基础模型、权重或整个 RL 系统 |
@@ -154,6 +167,20 @@ sources:
 | **MiniMax M1 / 美团 LongCat-Flash-Thinking** | [MiniMax M1 §2](https://arxiv.org/html/2506.13585v1)明说使用 DAPO dynamic sampling 和 length penalty；[LongCat §3.2.2](https://arxiv.org/html/2509.18883v2#S3.SS2.SSS2)注明 DAPO 等是三阈值裁剪的来源，并将动态抽样改成有放回形式 | **A，明确采用并修改组件。** 两份模型报告都在窗口内；DAPO 原文在窗口外。CISPO 不等于 DAPO，LongCat 也没有照搬 |
 | **Kimi K2.5 / MiniMax M2** | [Kimi 2.5 报告](https://arxiv.org/html/2602.02276v1)明确用 Seed 领衔的 FinSearchComp T2/T3；[MiniMax M2 模型卡](https://huggingface.co/MiniMaxAI/MiniMax-M2)报告 global 切片得 65.5，并区分自行同场测与取官方值的对手 | **B，外部评测采用。** T2/T3 和 global 不是同一个切片，不推导分数差，更不是训练采用 |
 | **Adobe / Vercel / Runway** | [Adobe Firefly](https://www.adobe.com/uk/products/firefly/partner-models/seedance.html)、[Vercel AI Gateway](https://vercel.com/changelog/seedance-2.0-video-now-available-on-ai-gateway)、[Runway API](https://dev.runwayml.com/learn/seedance-2-0-api)提供 Seedance 2.0 | **A，外部产品接入。** 用户能调用 Seed 模型，是可核验商业传播，不是外部团队使用 Seed 的训练算法 |
+
+### Qwen 对 Seed 的借鉴：保留四条流，重写读写方式
+{: #qwen-gated-residual}
+
+把这四条残差流看成每个 token 的四条信息通道。Qwen 的读门给各分支的各通道分别加权，再合成一条输入给 Attention 或 FFN；模块输出用每分支一个标量写回，叠加到该分支原来的残差。它去掉的是一张**单独负责老残差跨分支混合的矩阵**，并不是说四条流彼此完全隔离：它们仍共同参与同一次读和写。DeepSeek mHC 则保留这项混合并约束混合矩阵。[Qwen §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2) · [DeepSeek mHC](https://arxiv.org/html/2512.24880v2)
+
+| Qwen 对照，25B-A3B／560B tokens | 训练 loss | 9 项下游平均分 |
+|---|---:|---:|
+| Pre-norm | 1.617 | 50.91 |
+| 静态 mHC | 1.596 | 52.49 |
+| 动态 mHC | 1.594 | 54.47 |
+| Gated Residual | 1.590 | 54.66 |
+
+后三种都用 4 个分支。静态到动态的 loss 只降 0.002，下游均分却多 1.98 点；普通残差到静态 mHC 的 loss 降了 0.021，均分只多 1.58 点。两种指标都值得看，但这是**Qwen 在 25B-A3B 上做的受控结构消融**，不是正式 Qwen4 权重能归因于某一组件的增益。Qwen 在同节独立引用 VWN 为相关架构；其 GatedNorm 则归给 [Qiu 等人](https://arxiv.org/abs/2601.22966)，不能写成采用 SeeDNorm。
 
 两个特别值得读的反向分析：
 
