@@ -1,0 +1,149 @@
+﻿date_or_month,editorial_topic,title,primary_url,date_basis_or_artifact_type
+2026-11-30,Adjacent models,VaRL: Value-assisted Reinforcement Learning for Diffusion Post-Training,https://arxiv.org/abs/2611.40610,arXiv v1; organization affiliation cross-check
+2026-11-25,Foundation algorithms,MoLT,https://arxiv.org/abs/2611.34923,arXiv v1; joint
+2026-11-18,Foundation algorithms,FlashMorph2: On-Policy Morphing into Hybrid Attention Models,https://arxiv.org/abs/2611.24809,arXiv v1
+2026-11-14,Engineering,OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training,https://www.usenix.org/system/files/osdi26-zhou-ziming.pdf,Official index date (not first-publication claim)
+2026-11-08,Adjacent models,Trajectory-Regularized Distribution Distillation for One-Step Generation,https://arxiv.org/abs/2611.12978,Official index date (not first-publication claim)
+2026-11-05,Model analysis,SAE Interprets MoE,https://arxiv.org/abs/2611.08089,arXiv v1
+2026-11-05,Adjacent models,Training-Free Predictive Spatio-Temporal Token Pruning for Few-Step Autoregressive Video Diffusion,https://arxiv.org/abs/2611.07551,Official index date (not first-publication claim)
+2026-11-04,Engineering,Split-KV: Efficient Context Parallelism for Training Diffusion Drafters,https://arxiv.org/abs/2611.05926,Official index date (not first-publication claim)
+2026-11-02,RL and agents,Do Visual RL Gains Scale at Test Time? A Quantile View of Post-Training,https://arxiv.org/abs/2611.02366,Official index date (not first-publication claim)
+2026-11-01,Adjacent models,Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation,https://arxiv.org/abs/2611.01858,Official index date (not first-publication claim)
+2026-11,Model analysis,Cross-Layer TopK,https://arxiv.org/abs/2611.09233,arXiv v1 month
+2026-10-30,Foundation algorithms,Hierarchical Residuals: A Minimalist Decoupling of Residual Width from Compute Width,https://arxiv.org/abs/2610.41711,Official index date (not first-publication claim)
+2026-10-26,RL and agents,Reinforcement Learning Done Right for Explicit Confidence Targets,https://arxiv.org/abs/2610.35059,Official index date (not first-publication claim)
+2026-10-25,Foundation algorithms,Recycler: Cost-Free Latent Reasoning via Hidden State Recycling,https://lf3-static.bytednsdoc.com/obj/eden-cn/hyvsmeh7uhobf/recycler_arxiv%20(2).pdf,Official index date (not first-publication claim)
+2026-10-22,Foundation algorithms,Cola2,https://arxiv.org/abs/2610.31305,arXiv v1
+2026-10-19,Adjacent models,TriTD: Tri-Partite Trajectory-Distribution Distillation for Real-Time Autoregressive Video Generation,https://arxiv.org/abs/2610.26165,Official index date (not first-publication claim)
+2026-10-15,Adjacent models,"Full-Duplex Interaction with Speech, Expressions and Gestures",https://arxiv.org/abs/2610.21452,Official index date (not first-publication claim)
+2026-10-14,Foundation algorithms,Cortex: Consolidating Context into Parametric Memory,https://arxiv.org/abs/2610.20399,Official index date (not first-publication claim)
+2026-10-11,RL and agents,ObsSpec: Accelerating Agentic Reinforcement Learning with Observation Speculation,https://arxiv.org/abs/2610.15246,Official index date (not first-publication claim)
+2026-10-08,Foundation algorithms,"One Model, Multiple Compute Budgets: Multi-Ratio ConceptMoE for Flexible Compute Across Turns",https://arxiv.org/abs/2610.14074,Official index date (not first-publication claim)
+2026-10-01,Engineering,FastCI: Efficient GPU-Intensive CI for LLM Training Frameworks,https://arxiv.org/abs/2610.01967,Official index date (not first-publication claim)
+2026-09-28,Model analysis,Periodic Weak Spots: Phase Sensitivity from Chunked KV-Cache Compression,https://arxiv.org/abs/2609.36322,Official index date (not first-publication claim)
+2026-09-25,Foundation algorithms,Block Sparse Attention with Log-Linear Complexity,https://arxiv.org/abs/2609.31093,Official index date (not first-publication claim)
+2026-09-19,RL and agents,Towards Full Pipeline FP8 Reinforcement Learning for LLMs,https://arxiv.org/abs/2609.22870,Official index date (not first-publication claim)
+2026-09-19,Engineering,NSP: Accelerating Variable-Length LLM Training via Nested Sequence Parallelism,https://arxiv.org/abs/2609.22755,Official index date (not first-publication claim)
+2026-09-01,RL and agents,HarnessDev: Can LLMs Create and Evolve Their Own Agent Harness?,https://arxiv.org/abs/2609.01437,Official index date (not first-publication claim)
+2026-09-01,Foundation algorithms,SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers,https://arxiv.org/abs/2609.01343,Official index date (not first-publication claim)
+2026-08-31,RL and agents,S³Gym: Can LLMs Turn Self-Testing and Self-Judging into Self-Improvement?,https://arxiv.org/abs/2608.31100,Official index date (not first-publication claim)
+2026-08-31,RL and agents,Aspire: Can Models Self-Evolve from Vague Goals?,https://arxiv.org/abs/2608.31111,Official index date (not first-publication claim)
+2026-08-26,Foundation algorithms,Unfolding Scientific Papers into Multi-Turn Generation Trajectories for Continued Pre-Training,https://arxiv.org/abs/2608.25826,Official index date (not first-publication claim)
+2026-08-18,RL and agents,Chain-of-Experience for Continual LLM Improvement,https://arxiv.org/abs/2608.18027,Official index date (not first-publication claim)
+2026-08-12,RL and agents,Harness-IF: Evaluating Instruction Following Across Instruction Surfaces in Coding Agents,https://arxiv.org/abs/2608.11727,Official index date (not first-publication claim)
+2026-08-07,Foundation algorithms,Modular Test-Time Training,https://arxiv.org/abs/2608.07110,arXiv v1; joint
+2026-08-05,Adjacent models,SeedRealtime,https://seed.bytedance.com/en/seedrealtime,Official technical release
+2026-08,Foundation algorithms,Scaling domain repetition in pretraining,https://arxiv.org/abs/2608.14071,arXiv v1 month; joint
+2026-08,Foundation algorithms,GenFirst,https://arxiv.org/abs/2608.29335,arXiv v1 month
+2026-07-31,Adjacent models,Seedance 2.5 official release,https://seed.bytedance.com/en/research/,Product release; not full technical report
+2026-07-31,Adjacent models,Scaling Properties of Text Conditioning in Visual Generation,https://arxiv.org/abs/2607.29679,Official index date (not first-publication claim)
+2026-07-23,RL and agents,Sample-Efficient Learning from Agent Experience,https://arxiv.org/abs/2607.21051,Official index date (not first-publication claim)
+2026-07-22,Foundation algorithms,Multi-Mask Diffusion Language Models for Few-Step Generation,https://arxiv.org/abs/2607.19686,Official index date (not first-publication claim)
+2026-07-17,Engineering,Reflex: Event-Driven Automated Fault Localization for Large-Scale LLM Training,https://dl.acm.org/doi/epdf/10.1145/3803437.3805245,Official index date (not first-publication claim)
+2026-07-14,Engineering,Teaching the Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-Training,https://www.usenix.org/system/files/osdi26-chen-luofan.pdf,Official index date (not first-publication claim)
+2026-07-14,Engineering,SDCs in the Wild: Characterizing and Diagnosing SDC-Defective GPUs in Production LLM Training,https://www.usenix.org/system/files/osdi26-zheng.pdf,Official index date (not first-publication claim)
+2026-07-08,RL and agents,UP: Unlocking Policy Gradient via Unclipped Positive Updates,https://arxiv.org/abs/2607.06987,arXiv v1; joint
+2026-07-06,RL and agents,EdgeBench: Unveiling Scaling Laws of Learning from Real-World Environments,https://arxiv.org/abs/2607.05155,Official index date (not first-publication claim)
+2026-07-01,Model analysis,MSQA: A Natively Sourced Multilingual and Multicultural SimpleQA Benchmark,https://arxiv.org/abs/2607.00724,Official index date (not first-publication claim)
+2026-06-30,Model report,Seed2.0 Model Card: Towards Intelligence Frontier for Real-World Complexity,https://arxiv.org/abs/2607.00248,Official index date (not first-publication claim)
+2026-06-30,Adjacent models,FlexiSLM: A Spoken Language Model with Dynamic and Controllable Frame Rates,https://arxiv.org/abs/2606.31247,Official index date (not first-publication claim)
+2026-06-25,RL and agents,DanceOPD: On-Policy Generative Field Distillation,https://arxiv.org/abs/2606.27377,Official index date (not first-publication claim)
+2026-06-24,Foundation algorithms,Improved Large Language Diffusion Models,https://arxiv.org/abs/2606.25331,Official index date (not first-publication claim)
+2026-06-23,Model report,Seed2.1 launch and model card,https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity,Portfolio launch date; model card
+2026-06-15,Foundation algorithms,UniDDT: Unifying Multimodal Understanding and Generation with Decoupled Diffusion Transformer,https://arxiv.org/abs/2606.16255,Official index date (not first-publication claim)
+2026-06-03,Adjacent models,Temporal Equilibrium MeanFlow: Bridging the Scale Gap for One-Step Generation,https://openaccess.thecvf.com/content/CVPR2026/papers/Tu_Temporal_Equilibrium_MeanFlow_Bridging_the_Scale_Gap_for_One-Step_Generation_CVPR_2026_paper.pdf,Official index date (not first-publication claim)
+2026-06-03,Adjacent models,MetaPoint: Unlocking Precise Spatial Control in Agentic Visual Generation,https://arxiv.org/abs/2606.05031,Official index date (not first-publication claim)
+2026-05-29,RL and agents,Task-Focused Memorization for Multimodal Agents,https://arxiv.org/abs/2605.31075,Official index date (not first-publication claim)
+2026-05-29,Foundation algorithms,Representation Forcing for Bottleneck-Free Unified Multimodal Models,https://arxiv.org/abs/2605.31604,Official index date (not first-publication claim)
+2026-05-26,Foundation algorithms,More Expressive Feedforward Layers: Part I. Token-Adaptive Mixing of Activations,https://arxiv.org/abs/2605.26647,Official index date (not first-publication claim)
+2026-05-22,Foundation algorithms,LLMs as Noisy Channels: A Shannon Perspective on Model Capacity and Scaling Laws,https://arxiv.org/abs/2605.23901,Official index date (not first-publication claim)
+2026-05-16,Engineering,Charon: A Unified and Fine-Grained Simulator for Large-Scale LLM Training and Inference,https://arxiv.org/abs/2605.17164,Official index date (not first-publication claim)
+2026-05-13,Foundation algorithms,Training Long-Context Vision-Language Models Effectively with Generalization Beyond 128K Context,https://arxiv.org/abs/2605.13831,Official index date (not first-publication claim)
+2026-05-07,Foundation algorithms,Continuous Latent Diffusion Language Model,https://arxiv.org/abs/2605.06548,Official index date (not first-publication claim)
+2026-05-04,Adjacent models,Video Generation with Predictive Latents,https://arxiv.org/abs/2605.02134,Official index date (not first-publication claim)
+2026-05-01,RL and agents,"D-FUSEr: Diverse Failure, Unified Success via Error-Distribution Shaping in LLM Reasoning",https://openreview.net/pdf?id=To2O1ed5cV,Official index date (not first-publication claim)
+2026-05-01,Engineering,CoCoQuant: Breaking the Bandwidth Wall via Co-Optimized Communication and Computation Quantization,https://openreview.net/pdf?id=Bxyc3JZtAB,Official index date (not first-publication claim)
+2026-05,Engineering,DistRS,https://www.usenix.org/conference/nsdi26/presentation/zhu-ruidong,NSDI publication month; joint
+2026-04-26,Engineering,"MegaScale-Omni: A Hyper-Scale, Workload-Resilient System for MultiModal LLM Training in Production",https://arxiv.org/abs/2605.08962,Official index date (not first-publication claim)
+2026-04-23,Foundation algorithms,Context Unrolling in Omni Models,https://arxiv.org/abs/2604.21921,Official index date (not first-publication claim)
+2026-04-22,Adjacent models,Seed3D 2.0: Advancing High-Fidelity Simulation-Ready 3D Content Generation,https://lf3-static.bytednsdoc.com/obj/eden-cn/lapzild-tss/ljhwZthlaukjlkulzlp/pdf/Seed3D_v2.pdf,Official index date (not first-publication claim)
+2026-04-20,RL and agents,Agent-World: Scaling Real-World Environment Synthesis for Evolving General Agent Intelligence,https://arxiv.org/abs/2604.18292,Official index date (not first-publication claim)
+2026-04-16,Adjacent models,LeapAlign: Post-Training Flow Matching Models at Any Generation Step by Building Two-Step Trajectories,https://arxiv.org/abs/2604.15311,Official index date (not first-publication claim)
+2026-04-15,Adjacent models,Seedance 2.0: Advancing Video Generation for World Complexity,https://arxiv.org/abs/2604.14148,Official index date (not first-publication claim)
+2026-04-13,Adjacent models,Continuous Adversarial Flow Models,https://arxiv.org/abs/2604.11521,Official index date (not first-publication claim)
+2026-04-10,Foundation algorithms,"Nexus: Same Pretraining Loss, Better Downstream Generalization via Common Minima",https://arxiv.org/abs/2604.09258,Official index date (not first-publication claim)
+2026-04-10,Engineering,TensorHub,https://arxiv.org/abs/2604.09107,arXiv v1; joint
+2026-04-08,Foundation algorithms,Not all tokens contribute equally to diffusion learning,https://arxiv.org/abs/2604.07026,Official index date (not first-publication claim)
+2026-04-07,Foundation algorithms,In-Place Test-Time Training,https://arxiv.org/abs/2604.06169,arXiv v1; joint
+2026-04,Engineering,Laminar: Accelerating Asynchronous LLM-RL Post-Training by Decoupling,https://i.cs.hku.hk/~cwu/papers/gmsheng-eurosys26.pdf,EuroSys publication month; joint
+2026-03-24,Adjacent models,UniGRPO: Unified Policy Optimization for Reasoning-Driven Visual Generation,https://arxiv.org/abs/2603.23500,Official index date (not first-publication claim)
+2026-03-21,Engineering,Beyond Token Eviction: Mixed-Dimension Budget Allocation for Efficient KV Cache Compression,https://arxiv.org/abs/2603.20616,Official index date (not first-publication claim)
+2026-03-20,Engineering,FlexTrain: Scalable Hybrid-Parallel Training with Elastic Resource Utilization and Consistent Accuracy,https://openreview.net/pdf?id=h2yhNcbwSL,Official index date (not first-publication claim)
+2026-03-16,Foundation algorithms,Mixture-of-Depths Attention,https://arxiv.org/abs/2603.15619,Official index date (not first-publication claim)
+2026-03-02,Model analysis,Anatomy of the Modality Gap: Dissecting the Internal States of End-to-End Speech LLMs,https://arxiv.org/abs/2603.01502,Official index date (not first-publication claim)
+2026-03-01,RL and agents,Learn Hard Problems During RL with Reference Guided Fine-tuning,https://arxiv.org/abs/2603.01223,Official index date (not first-publication claim)
+2026-03-01,Model analysis,How RL Unlocks the Aha Moment in Geometric Interleaved Reasoning,https://arxiv.org/abs/2603.01070,Official index date (not first-publication claim)
+2026-02-28,Foundation algorithms,Spectral Condition for $μ$P under Width-Depth Scaling,https://arxiv.org/abs/2603.00541,Official index date (not first-publication claim)
+2026-02-27,RL and agents,Steerable Instruction Following Coding Data Synthesis with Actor-Parametric Schema Co-Evolution,https://arxiv.org/abs/2604.16322,Official index date (not first-publication claim)
+2026-02-27,RL and agents,CUDA Agent: Large-Scale Agentic RL for High-Performance CUDA Kernel Generation,https://arxiv.org/abs/2602.24286,Official index date (not first-publication claim)
+2026-02-25,Engineering,veScale-FSDP: Flexible and High-Performance FSDP at Scale,https://arxiv.org/abs/2602.22437,Official index date (not first-publication claim)
+2026-02-14,Model report,Seed2.0 launch,https://seed.bytedance.com/en/blog/seed-2-0-official-launch,Product launch; grouped with later 2.0 model card
+2026-02-12,Model analysis,Thinking with Drafting: Optical Decompression via Logical Reconstruction,https://arxiv.org/abs/2602.11731,Official index date (not first-publication claim)
+2026-02-11,RL and agents,Reinforcing Chain-of-Thought Reasoning with Self-Evolving Rubrics,https://arxiv.org/abs/2602.10885,Official index date (not first-publication claim)
+2026-02-11,Foundation algorithms,When to Memorize and When to Stop: Gated Recurrent Memory for Long-Context Reasoning,https://arxiv.org/abs/2602.10560,Official index date (not first-publication claim)
+2026-02-09,Model analysis,Does Your Reasoning Model Implicitly Know When to Stop Thinking?,https://arxiv.org/abs/2602.08354,Official index date (not first-publication claim)
+2026-02-04,Adjacent models,VTok: A Unified Video Tokenizer with Decoupled Spatial-Temporal Latents,https://arxiv.org/abs/2602.04202,Official index date (not first-publication claim)
+2026-02-02,Foundation algorithms,SPARKLING: Balancing Signal Preservation and Symmetry Breaking for Width-Progressive Learning,https://arxiv.org/abs/2602.02472,Official index date (not first-publication claim)
+2026-01-29,RL and agents,Retrieval-Infused Reasoning Sandbox: A Benchmark for Decoupling Retrieval and Reasoning Capabilities,https://arxiv.org/abs/2601.21937,Official index date (not first-publication claim)
+2026-01-29,Foundation algorithms,ConceptMoE: Adaptive Token-to-Concept Compression for Implicit Compute Allocation,https://arxiv.org/abs/2601.21420,Official index date (not first-publication claim)
+2026-01-27,Foundation algorithms,"Post-LayerNorm Is Back: Stable, ExpressivE, and Deep",https://arxiv.org/abs/2601.19895,Official index date (not first-publication claim)
+2026-01-27,Adjacent models,Visual Generation Unlocks Human-Like Reasoning through Multimodal World Models,https://arxiv.org/abs/2601.19834,Official index date (not first-publication claim)
+2026-01-22,Model report,Stable-DiffCoder: Pushing the Frontier of Code Diffusion Large Language Model,https://arxiv.org/abs/2601.15892,Official index date (not first-publication claim)
+2025-12-19,Model report,Seed-Prover1.5,https://arxiv.org/abs/2512.17260,arXiv v1
+2025-12-17,Model report,Seed1.8 model card,https://github.com/ByteDance-Seed/Seed-1.8/blob/main/Seed-1.8-Modelcard.pdf,Portfolio launch date; model card
+2025-12-15,Adjacent models,Seedance 1.5 pro: A Native Audio-Visual Joint Generation Foundation Model,https://arxiv.org/abs/2512.13507,Official index date (not first-publication claim)
+2025-12-03,RL and agents,DAComp,https://arxiv.org/abs/2512.04324,arXiv v1; joint
+2025-12-02,Adjacent models,GR-RL: Going Dexterous and Precise for Long-Horizon Robotic Manipulation,https://arxiv.org/abs/2512.01801,Official index date (not first-publication claim)
+2025-11-13,Adjacent models,Depth Anything 3,https://arxiv.org/abs/2511.10647,arXiv v1
+2025-10-22,Adjacent models,Seed3D 1.0: From Images to High-Fidelity Simulation-Ready 3D Assets,https://arxiv.org/abs/2510.19944,Official index date (not first-publication claim)
+2025-10-09,Foundation algorithms,Memory Retrieval and Consolidation in Large Language Models through Function Tokens,https://arxiv.org/abs/2510.08203,Official index date (not first-publication claim)
+2025-10-08,RL and agents,Scaling LLM Multi-turn RL with End-to-end Summarization-based Context Management,https://arxiv.org/abs/2510.06727,arXiv v1; joint
+2025-09-24,Adjacent models,Seedream 4.0,https://arxiv.org/abs/2509.20427,arXiv v1
+2025-09-19,Engineering,ByteRobust: Robust LLM Training Infrastructure at ByteDance,https://arxiv.org/abs/2509.16293,arXiv v1; joint
+2025-09-17,RL and agents,When Speed Kills Stability,https://yingru.notion.site/When-Speed-Kills-Stability-Demystifying-RL-Collapse-from-the-Training-Inference-Mismatch-271211a558b7808d8b12d403fd15edda,Technical report
+2025-09-16,RL and agents,FinSearchComp,https://arxiv.org/abs/2509.13160,arXiv v1; joint
+2025-09-10,RL and agents,AgentGym-RL,https://arxiv.org/abs/2509.08755,arXiv v1; joint
+2025-09-08,RL and agents,Reverse-Engineered Reasoning for Open-Ended Generation,https://arxiv.org/abs/2509.06160,arXiv v1; joint
+2025-09-08,Model report,BFS-Prover-V2,https://arxiv.org/abs/2509.06493,arXiv v1
+2025-08-26,Foundation algorithms,UltraMemV2: Memory Networks Scaling to 120B Parameters with Superior Long-Context Learning,https://arxiv.org/abs/2508.18756,arXiv v1
+2025-08-20,Model report,Seed-OSS,https://github.com/ByteDance-Seed/seed-oss,Official weights and model documentation
+2025-08-04,Model report,Seed Diffusion: A Large-Scale Diffusion Language Model with High-Speed Inference,https://arxiv.org/abs/2508.02193,Official index date (not first-publication claim)
+2025-07-31,Model report,Seed-Prover: Deep and Broad Reasoning for Automated Theorem Proving,https://arxiv.org/abs/2507.23726,Official index date (not first-publication claim)
+2025-07-24,Adjacent models,Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice,https://arxiv.org/abs/2507.17527,Official index date (not first-publication claim)
+2025-07-21,Adjacent models,GR-3 Technical Report,https://arxiv.org/abs/2507.15493,Official index date (not first-publication claim)
+2025-07-15,RL and agents,POLARIS: model-targeted open RL recipe,https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning,Official technical release; joint
+2025-07-10,Historical precursor,Understanding Chain-of-Thought in LLMs through Information Theory,https://arxiv.org/abs/2411.11984,Official index date inside; arXiv v1 outside
+2025-06-28,Model report,Seed1.6-Embedding,https://seed.bytedance.com/en/blog/built-on-seed1-6-flash-seed-1-6-embedding-launched,Official technical release
+2025-06-27,Foundation algorithms,Investigating the Overlooked Hessian Structure: From CNNs to LLMs,https://openreview.net/pdf?id=o62ZzfCEwZ,Official index date (not first-publication claim)
+2025-06-26,RL and agents,Active Reward Modeling: Adaptive Preference Labeling for Large Language Model Alignment,https://openreview.net/pdf?id=GSyX4amBFR,Official index date (not first-publication claim)
+2025-06-25,Model report,Seed1.6: Introduction to Techniques Used in Seed1.6,https://seed.bytedance.com/en/blog/introduction-to-techniques-used-in-seed1-6,Official technical release
+2025-06-20,Engineering,Polybasic Speculative Decoding Through a Theoretical Perspective,https://openreview.net/pdf?id=JrxJUMqqz4,Official index date (not first-publication claim)
+2025-06-16,Historical precursor,Robust Multi-bit Text Watermark with LLM-based Paraphrasers,https://arxiv.org/abs/2412.03123,Official index date inside; arXiv v1 outside
+2025-06-12,RL and agents,PAG: Multi-Turn Reinforced LLM Self-Correction with Policy as Generative Verifier,https://arxiv.org/abs/2506.10406,Official index date (not first-publication claim)
+2025-06-12,Historical precursor,Expert Race: A Flexible Routing Strategy for Scaling Diffusion Transformer with Mixture of Experts,https://arxiv.org/abs/2503.16057,Official index date inside; arXiv v1 outside
+2025-06-12,Historical precursor,Elucidating the Design Space of Multimodal Protein Language Models,https://arxiv.org/abs/2504.11454,Official index date inside; arXiv v1 outside
+2025-06-12,Engineering,SwiftSpec: Ultra-Low Latency LLM Decoding by Scaling Asynchronous Speculative Decoding,https://arxiv.org/abs/2506.11309,Official index date (not first-publication claim)
+2025-06-11,Adjacent models,Seedance 1.0: Exploring the Boundaries of Video Generation Models,https://arxiv.org/abs/2506.09113,Official index date (not first-publication claim)
+2025-06-06,Historical precursor,BRiTE: Bootstrapping Reinforced Thinking Process to Enhance Language Model Reasoning,https://arxiv.org/abs/2501.18858,Official index date inside; arXiv v1 outside
+2025-06-05,Adjacent models,SeedEdit 3.0: Fast and High-Quality Generative Image Editing,https://arxiv.org/abs/2506.05083,Official index date (not first-publication claim)
+2025-05,Historical precursor,Seed1.5-VL Technical Report,https://arxiv.org/abs/2505.07062,Outside-window arXiv v1 month
+2025-05,Historical precursor,Seed-Coder,https://arxiv.org/abs/2506.03524,Official release May 8; arXiv v1 June 4 UTC and v2 June 5
+2025-05,Historical precursor,MegaScale-MoE,https://arxiv.org/abs/2505.11432,Outside-window arXiv v1 month
+2025-04,Historical precursor,Triton-distributed,https://arxiv.org/abs/2504.19442,Outside-window arXiv v1 month; in-window engineering releases
+2025-04,Historical precursor,MegaScale-Infer,https://arxiv.org/abs/2504.02263,Outside-window arXiv v1 month; SIGCOMM 2025
+2025-04,Historical precursor,MegaScale-Data,https://arxiv.org/abs/2504.09844,Outside-window arXiv v1 month; EuroSys 2026
+2025-03-18,Historical precursor,DAPO,https://arxiv.org/abs/2503.14476,Outside-window arXiv v1; NeurIPS 2025
+2025-01-28,Historical precursor,Over-Tokenized Transformer,https://arxiv.org/abs/2501.16975,Outside-window arXiv v1; ICML 2025
+2024-11,Historical precursor,UltraMem,https://arxiv.org/abs/2411.12364,Outside-window arXiv v1 month
+2024-10,Historical precursor,ShadowKV,https://arxiv.org/abs/2410.21465,Outside-window arXiv v1 month; 2025 conference
+2024-09-29,Historical precursor,Hyper-Connections,https://arxiv.org/abs/2409.19606,Outside-window arXiv v1; DeepSeek mHC lineage

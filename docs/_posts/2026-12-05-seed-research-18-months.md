@@ -1,0 +1,178 @@
+---
+title: "字节 Seed 过去 18 个月：做了什么，谁真的用了？"
+date: 2026-12-05T17:10:00+08:00
+last_modified_at: "2026-12-05"
+summary: "从 157 条官网记录和交叉检索出发，追踪基模、基础算法和训推工程；用下游原始证据拆开采用、引用、复现与反向分析。"
+section: explainer
+label: "研究地图"
+tags: [字节 Seed, 基模, 强化学习, 训练系统]
+demo: false
+sources:
+  - title: "Seed 官方出版物目录"
+    url: "https://seed.bytedance.com/en/public_papers/"
+  - title: "Seed 模型谱系和模型卡"
+    url: "https://seed.bytedance.com/en/seed_model_portfolio"
+  - title: "Seed 机构论文索引"
+    url: "https://huggingface.co/ByteDance-Seed/papers"
+  - title: "DeepSeek V4 技术报告"
+    url: "https://arxiv.org/html/2606.19348v1"
+  - title: "DeepSeek Engram 技术报告"
+    url: "https://arxiv.org/html/2601.07372v1"
+  - title: "Cognition SWE-grep 训练说明"
+    url: "https://cognition.com/blog/swe-grep"
+  - title: "OpenAI gpt-oss 模型卡"
+    url: "https://arxiv.org/html/2508.10925v1"
+  - title: "DeepSeek V4.1 技术报告"
+    url: "https://arxiv.org/html/2609.19969"
+  - title: "ByteRobust 生产训练"
+    url: "https://arxiv.org/abs/2509.16293"
+  - title: "Seed 的 DeepSeek KV 相位实验"
+    url: "https://arxiv.org/abs/2609.36322"
+---
+
+## 先说结论
+
+字节 Seed 这 18 个月最能被外界验明的影响，不是「某一家用了豆包的基模」，而是**三条不同的技术链**：
+
+1. **模型结构有清楚的传承，但最有名的根节点早于这次窗口。** DeepSeek V4 明确披露用了 mHC；mHC 明确从 Seed 的 Hyper-Connections 出发，但它加入了双随机约束，不是照搬原版。窗口内的 UltraMemV2 又被 DeepSeek Engram 明确引用为参数记忆相关工作，这一次是**引用，不是采用**。
+2. **窗口内最硬的外部采用证据，出现在 RL 的稳定性，而不是基模权重上。** Cognition 公开说明，训练 Windsurf 的 SWE-grep 系列时，它在 RL 里遮掉重要性比率异常的轨迹，并链接了 Seed 的错配研究。DeepSeek-V3.2 也公开了相近却不相同的序列屏蔽规则：可以对照数学形式，不能凭相似性宣布技术来源。
+3. **工程论文的影响往往更容易复核。** ByteRobust 有 Seed 内部的真实规模，后来又被其他团队实现为对照；OpGuard、数据管线与故障诊断有生产记录；verl 生态的外部基础设施采用可查。但「一个框架能训练 Qwen/DeepSeek 权重」和「Qwen/DeepSeek 原团队用它训练」是方向相反的两句话。
+
+**OpenAI 的结论单列：**核查了 gpt-oss 等可获得的模型报告和公开材料，未找到足以确认 GPT/o 系列或 gpt-oss 的训练、架构或上线环节采用窗口内 Seed 成果的证据。Seed 在论文里测 OpenAI 模型、把它们放进对比表、或使用公开模型/API，都不等于 OpenAI 采用 Seed。这个结论只约束本次看得见的材料，不推断闭源内部。
+
+## 一、先把范围和证据分清
+{: #method}
+
+- **时间：2025-06-05 至 2026-12-05。** arXiv 看 v1；正式会议、官方技术报告、模型卡可以独立作原始证据，但已有同一文稿更早公开时，只算一次。产品日、论文日、会议日与归档日分别对待。官网出现时间不能拿来覆盖 v1。
+- **归属：**用 Seed 官方索引、官网/模型卡、署名中的 Seed、Seed 官方组织仓或项目页确认；泛 ByteDance、AML、豆包产品名与其他字节部门不自动归入。联合工作明确标注，不占为单方成果；能验证字节贡献但 Seed 归属不够的项目只作旁证。
+- **范围：**语言、推理、代码、通用多模态基模；注意力/路由/记忆/优化/扩散/数据；RL/Agent；训推系统、可靠性、推理内核；用独立小节收录影响方法的生成、语音、世界模型。常规视觉任务、机器人硬件、生化与普通应用评测留在检索底表，不与通用基模混算。
+- **全集与精选不同。** 附录提供两张下载表：官网原始发现目录（含非本题、早期工作重刊和同步误差）与专题索引（补入目录外的已核验项目）。实际从 15 页合并得到 271 条可访问的全期官网记录，官网接口展示总数 299；其中 157 条索引日期进入窗口。专题表有 148 条资料记录，含报告、多版本条目和 16 条前史，不等于 148 篇新论文。官网公开分页、Hugging Face 机构页、官方模型卡/仓与论文库交叉查；不把官网展示总数当作范围内论文数。由于官网分语言过滤、外部作者上传及出版滞后，不能保证每一篇联名或未被索引的预印本都找到。
+
+![Seed 结构谱系与外部证据图]({{ '/assets/seed-research-evidence.svg' | relative_url }})
+
+图中箭头分三种：**派生/部署、实际对照/明确引用、仅被研究**。自家生产和第三方采用是两条轴；出版 venue、代码星标、热搜不代替任何一条。
+
+| 等级 | 什么才算 | 不能据此推出 |
+| --- | --- | --- |
+| **A：外部实际使用** | 下游团队明确说，某方法参与其模型训练、推理或产品；或其开源工程确实实现该方法 | 不自动等于完整复用、量产默认或基模权重来自 Seed |
+| **B：独立实现、对照或部署框架** | 有外部代码/消融/复现，或者框架、评测适配器实现了公开接口 | 不等于外部模型的原厂采用 |
+| **C：引用或技术传承** | 论文正文或参考文献明确可追踪；若派生且已上线，另外记为 A | 有引用不等于执行；没引用也无法推断未用 |
+| **D：Seed 分析或比较别人** | Seed 用 DeepSeek、Qwen、GPT、Claude、Gemini 等作研究对象、模型起点或外部基准 | 不能把影响方向倒过来 |
+| **I：内部生产/作者实验** | Seed 生产统计、作者实验、或产品系统卡 | 实际工程价值可很高，但不是第三方使用证据 |
+
+## 二、基模谱系：哪些是架构披露，哪些只是能力报告？
+{: #models}
+
+| 首次公开 | 基模或报告 | 公开到哪一步 | 应该怎么读 |
+| --- | --- | --- | --- |
+| 2025-06-25 | [Seed1.6 技术说明](https://seed.bytedance.com/en/blog/introduction-to-techniques-used-in-seed1-6) | 披露 **230B 总参/23B 激活**的预训练底座，经多模态续训和 AdaCoT RL，可以按题难度切换是否显式思考 | 论文里思考触发率在 MMLU 约 37%、MMLU-Pro 约 70%、AIME/BeyondAIME 约 90–100%，是样本上的策略行为，不是各 API 变体的参数证明 |
+| 2025-06-28 | [Seed1.6-Embedding](https://seed.bytedance.com/en/blog/built-on-seed1-6-flash-seed-1-6-embedding-launched) | 用 Flash 底座构建嵌入模型；文本/视觉这一支独立于生成 API | [MTEB 已实现接口](https://github.com/embeddings-benchmark/mteb/blob/main/mteb/models/model_implementations/seed_1_6_embedding_models.py)，是第三方评测接入，不是第三方基模拿它做训练 |
+| 2025-07 至 12 | [Seed-Prover](https://arxiv.org/abs/2507.23726)、[BFS-Prover-V2](https://arxiv.org/abs/2509.06493)、[Seed-Prover1.5](https://arxiv.org/abs/2512.17260) | Lean 证明器、验证反馈、多轮搜索；1.5 报告 Putnam **9 小时内 11/12** | 搜索预算、形式化题面、Lean/几何求解器都算系统的一部分；和 OpenAI 题目或榜单相交，并不证明模型血缘 |
+| 2025-07/08 | [Seed Diffusion](https://arxiv.org/abs/2508.02193) | 代码扩散模型预览；原文报告特定 H20 方案 **2,146 tok/s** | 多位置并行写，不能拿这个数跟任意自回归 API 总壁钟或单流 decode 直接相除；Mercury/Gemini Diffusion 在这里是比较对象 |
+| 2025-08-20 | [Seed-OSS](https://github.com/ByteDance-Seed/seed-oss) | Apache-2.0，36B 级 Base（含两种训练数据配置）和 Instruct，[官方报告](https://seed.bytedance.com/en/blog/seed-oss-open-source-models-release)称训练 12T token，原生 512K | [Transformers 已提供实现](https://huggingface.co/docs/transformers/model_doc/seed_oss)。这是可检查、可再训练的开放权重；不是闭源 Seed1.6/1.8 权重公开，也不能把最大配置长度当高并发 SLO |
+| 2025-12 | [Seed1.8 模型卡](https://github.com/ByteDance-Seed/Seed-1.8/blob/main/Seed-1.8-Modelcard.pdf) | 公开搜索、代码、GUI 等 Agent 能力与评测，官方产品目录记 12-17 | 报告主要说明能力怎么组织，不足以重建其完整底座、训练算力和配方 |
+| 2026-02 ／ 2026-06 | [Seed2.0 发布](https://seed.bytedance.com/en/blog/seed-2-0-official-launch)、[正式模型卡](https://arxiv.org/abs/2607.00248) | 从 Pro、Lite、Mini 到 Code；多模态、工具、记忆和 Agent 长链能力评测。发布与后来模型卡不是两篇新底座论文 | 行业对标能看能力分布，不能从卡推断骨干用了 HiRes、ConceptMoE 或没公布的总参 |
+| 2026-06-23 | [Seed2.1 官方说明](https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity)、[模型卡目录](https://seed.bytedance.com/en/seed_model_portfolio) | Pro/Turbo，聚焦科研、系统编程和通用 Agent；可用于对标 | 在已查材料里仍不是可复现预训练说明。模型卡上的横向分数也不证明采用对手技术 |
+
+这条时间线有一个值得反复提醒的点：**下一代内部生产模型确实可能采用团队新论文，但官网上把它们放在同一个菜单，不构成证据。** 只有技术报告把某个方法钉到某个模型版本，才把两者连线。
+
+## 三、基础算法：Seed 在改哪一段计算？
+{: #algorithms}
+
+### 1. 让参数和残差占的钱，跟每 token 算的钱分开
+
+| 工作 | 改动与关键结果 | 能不能放进生产推演 |
+| --- | --- | --- |
+| [UltraMemV2](https://arxiv.org/abs/2508.18756) | 用稀疏键值记忆而非只堆专家；每块都加记忆、调整值投影与记忆/FFN 配比。最大实验 **120B 总参/2.5B 激活**，文中同算力同参数比较达到 8 专家 MoE 水平；三项记忆/ICL 指标分别 +1.6/+6.2/+7.9 点 | 权重访问少不等于线上延迟一定低：要测键检索、访存局部性、batch 后候选数。DeepSeek 引它作为记忆相关工作 |
+| [Cortex](https://arxiv.org/abs/2610.20399) | 把上下文中的知识/技能写到参数记忆；14B 上 50 次编辑恢复 88.9% 的编辑收益并保留 99.8% 原有性能（作者口径） | 是记忆编辑，不是把生产 KV cache 无损压掉；要测顺序依赖、错误覆盖和跨域回退 |
+| [ConceptMoE](https://proceedings.mlr.press/v306/huang26cl.html) → [Multi-Ratio](https://arxiv.org/abs/2610.14074) | 先合并 token 成概念再送给重计算块；后续在同一模型允许不同压缩率。特定 CodeChat/CoSQL 设置，相对作者 Large MoE 对照分别节省 41.1%/12.3% FLOPs，并高 5.87/2.68 个百分点 | 省的是该设置下的算术。概念边界会改变负载形状，要验路由倾斜、dispatch 成本、长短请求同时调度，不按压缩率直接折算卡数 |
+| [Post-LayerNorm / SEED](https://arxiv.org/abs/2601.19895)、[HiRes](https://arxiv.org/abs/2610.41711) | 前者重审深层网络归一化与深度稳定性；后者把跨层残差存储宽度 D 和层内计算宽度 d 解耦，分层边界才读写较宽状态。HiRes 的 OLMoE-1B-7B/500B token 对照报告 loss −0.0208、下游 +1.14 点 | HiRes 把 mHC/AttnRes 当作对照，不等于 DeepSeek 用了 HiRes；算术预算之外要算激活、残差重排、并行和 checkpoint |
+| [Spectral Condition for μP](https://arxiv.org/abs/2603.00541)、[SPARKLING](https://arxiv.org/abs/2602.02472)、[Nexus](https://arxiv.org/abs/2604.09258) | 三个不同的训练问题：宽深变化时如何迁移尺度，逐步加宽时如何保存旧信号又打破对称，为什么相同预训练 loss 的解仍可能泛化不同 | 有效比较必须把 data order、学习率、FLOPs 和下游评测固定。相同损失不是模型设计同样好的充分条件 |
+| [Token-adaptive FFN](https://arxiv.org/abs/2605.26647)／[LLMs as Noisy Channels](https://arxiv.org/abs/2605.23901) | 前者让不同 token 选择激活组合；后者用信息论视角讨论容量和缩放 | 提供机制或分析视角，不是豆包闭源参数或前沿规模的外推依据 |
+
+### 2. 少搬 KV、重复用深度，但要把分母算对
+
+| 工作 | 数据流怎么变 | 需要扣掉什么误读 |
+| --- | --- | --- |
+| [MoDA](https://arxiv.org/abs/2603.15619) | 当前层沿序列注意力，加上跨深度读取前层 KV；128K 之外不能从一个内核点外推。作者给 64K 对 FA2 **97.3%** 的内核效率，1.5B 实验下游平均分从 62.28 到 64.39（+2.11 点）、加 3.7% FLOPs | 跨深度不等于零内存；内核占比不是端到端速度 |
+| [PISA / Block Sparse Attention](https://arxiv.org/abs/2609.31093) | 用金字塔候选搜索找重要块，使选择不再不得不枚举所有块对；论文给对数线性目标 | 稀疏注意力还要算选择开销与算子利用率；不能归因给 DeepSeek 的 DSA/CSA/HCA，也不能凭都做 block sparse 就写成继承 |
+| [Mixed-Dimension KV](https://arxiv.org/abs/2603.20616)、[Periodic Weak Spots](https://arxiv.org/abs/2609.36322) | 前者在不同粒度之间分配缓存预算，后者检验分块压缩对位置相位的敏感性 | 平均准确率可能掩盖某些位置相位的弱点；长上下文要扫位置、任务、窗口和缓存布局 |
+| [SMELT](https://arxiv.org/abs/2609.01343)、[MoLT](https://arxiv.org/abs/2611.34923) | 前者把每 token FLOPs、非嵌入参数、KV 尽量做等口径再看 loop；后者用学习到的跨循环 KV 选择。MoLT 在 700M 对照报告 1.7× 验证 CE token 效率 | 物理参数只数一次，重复经过几轮要按几轮算计算；效率是达到相同 loss 用多少 token，不是 decode 提速。MoLT 在 Qwen3.5-0.8B 续训是 Seed 联合团队适配 Qwen |
+| [FlashMorph2](https://arxiv.org/abs/2611.24809) | 把全注意力/线性注意力选层从训练时的软混合，改为真的执行采样出的离散结构，再一起恢复权重 | 0.6B–8B Qwen 转换研究；不是 Qwen 团队采用这套转换 |
+| [Recycler](https://seed.bytedance.com/en/public_papers/1792932657675) | 在正常采样 token 的旁边，把上一步连续隐藏态经轻适配器送到下一步；报告用 MTP 头的实验解释离散 token 路径遗漏的信息；原稿的两遍训练近似约为普通训练成本的 2× | 这是改变主模型计算路径的连续反馈，不等于 MTP/DSpark 的草稿更容易被原主模型接受；要分别测可并行性、数值一致性和服务调度 |
+
+[In-Place TTT](https://arxiv.org/abs/2604.06169)和[Modular TTT](https://arxiv.org/abs/2608.07110)是另一条路：不是传连续态，而是把可适配功能放到特定层。前者在请求内更新 FFN 的部分权重，不是全站权重被某个用户改了。需要单独测请求隔离、恢复和长序列账单。
+
+### 3. 扩散语言与统一多模态：有一条可追的工程路线
+
+- **Seed Diffusion、[Stable-DiffCoder](https://arxiv.org/abs/2601.15892)、[Improved Large Language Diffusion Models](https://arxiv.org/abs/2606.25331)、[Multi-Mask DLM](https://arxiv.org/abs/2607.19686)** 回答的是「一次预测多少位置、用几步填好、怎样做等预算基线」。Stable-DiffCoder 用 Seed-Coder 的架构/数据/训练作受控起点，属于内部或联合复用，不是外部采用。
+- **[Cola-DLM](https://arxiv.org/abs/2605.06548) → [Cola2](https://arxiv.org/abs/2610.31305)**：在连续语义表示里扩散，再解码回词；Cola2 联合调整 span 编码、流式潜变量先验、block-causal 扩散解码。346.03B 是报告的源 token，模型从已有组件初始化且报告的 checkpoint 未收敛，不能跟另一模型从零预训的 token 数直接比。
+- **[Context Unrolling](https://arxiv.org/abs/2604.21921)、[Representation Forcing](https://arxiv.org/abs/2605.31604)、[UniDDT](https://arxiv.org/abs/2606.16255)、[长上下文 VLM](https://arxiv.org/abs/2605.13831)**分别动上下文组织、跨模态表示瓶颈、统一理解/生成架构和长上下文训练策略。它们给工程团队的是可消融的设计点，不是一个已经全量拼合进 Seed2.1 的公开配方。
+
+## 四、RL 与工程：把模型实验变成能持续跑的系统
+{: #systems}
+
+| 层次 | 工作与原始证据 | 实际解决的问题 |
+| --- | --- | --- |
+| 训练/推理数值一致 | [When Speed Kills Stability](https://yingru.notion.site/When-Speed-Kills-Stability-Demystifying-RL-Collapse-from-the-Training-Inference-Mismatch-271211a558b7808d8b12d403fd15edda)、[全流程 FP8 RL](https://arxiv.org/abs/2609.22870) | rollout 生成端与更新端即使标的是同一权重，算子精度和内核也可能给出不一样的 token 概率。前者分析错配与极端比率；后者用 Calibrated Clipping 处理低精度带来的系统偏差，在作者 8–32B GRPO/DAPO 实验有效，不能当成生产端到端提速 |
+| 更新目标与可控性 | [UP](https://arxiv.org/abs/2607.06987)、[RLEC](https://arxiv.org/abs/2610.35059)、[Reference Guided RL](https://arxiv.org/abs/2603.01223)、[PAG](https://arxiv.org/abs/2506.10406) | 分别研究按正负优势施加不同更新约束、显式置信目标和拒答、困难题参考引导、多轮自纠验证。共同点是把「怎么给学习信号」拆开，不是四种换名的 GRPO |
+| Agent 吞吐与轨迹 | [Laminar](https://github.com/verl-project/laminar)、[DistRS](https://www.usenix.org/conference/nsdi26/presentation/zhu-ruidong)、[TensorHub](https://arxiv.org/abs/2604.09107)、[ObsSpec](https://arxiv.org/abs/2610.15246)、[多轮摘要上下文管理](https://arxiv.org/abs/2510.06727)、[AgentGym-RL](https://arxiv.org/abs/2509.08755) | Laminar 分离生成/训练、版本与缓冲；DistRS 把可验证奖励从训练者拆到独立弹性资源池；TensorHub 使用不可变对象式权重分发，作者不同场景最高约 6.7× 降低空等、4.8× 更快传权重、19× 少跨机房 rollout 等待，不是一个端到端乘数；ObsSpec 在工具运行时先预测观测并投机推进，作者在 8B/32B 报告 Agent 延迟少 9.3%/14.2%，不是整个 RL iteration |
+| 训练的有效时间 | [ByteRobust](https://arxiv.org/abs/2509.16293)、[Reflex](https://doi.org/10.1145/3803437.3805245)、[OpGuard](https://www.usenix.org/conference/osdi26/presentation/zhou-ziming)、[SDCHunter](https://www.usenix.org/conference/osdi26/presentation/zheng) | ByteRobust 在约 20 万 GPU 的平台案例中，**单个 9,600 GPU、三个月作业**报告 97% ETTR；Reflex 做事件驱动定位；OpGuard 用可逐位比对的算子边界和指纹定位问题，作者报告生产查到超过 20 个 bug；SDCHunter 区分静默错误复现与设备故障定位。平台规模不是一个作业，ETTR 也不是 MFU |
+| 数据、并行和规划 | [OSDI 数据管线](https://www.usenix.org/conference/osdi26/presentation/chen-luofan)、[MegaScale-Omni](https://arxiv.org/abs/2605.08962)、[Charon](https://arxiv.org/abs/2605.17164)、[NSP](https://arxiv.org/abs/2609.22755)、[veScale-FSDP](https://arxiv.org/abs/2602.22437)、[FlexTrain](https://openreview.net/forum?id=h2yhNcbwSL)、[FastCI](https://arxiv.org/abs/2610.01967) | 数据管线做热点、副本与预处理，报告每次评估浪费 16,800→4,000 GPU·h（作者口径）；Omni 把视觉编码和语言模型分配到各自合适的并行策略；Charon 是模拟，论文在其 NVIDIA 验证集报告误差 <5.35%，近万卡训练案例 <3.74%，不是把这两个误差界推广到其他平台；NSP 处理变长序列；FSDP 与 FlexTrain 关注训练切分与弹性；FastCI 测的是研发 CI，而非 GPU 训练吞吐 |
+| 推理快路与通信 | [SwiftSpec](https://arxiv.org/abs/2506.11309)、[Split-KV](https://arxiv.org/abs/2611.05926)、[CoCoQuant](https://openreview.net/forum?id=Bxyc3JZtAB) | SwiftSpec 横跨设备异步草拟和验证，公开 artifact 的 Llama3.3-70B int4-AWQ 案例是 **8×H800、369 tok/s 平均**；Split-KV 把训练扩散 drafter 的 K/V 留本地，CP64 报告 85–91% 弱扩展、相对最快 CP 基线最高 3.67×，不是在线推理；CoCoQuant 把通信量化和计算量化一起选 |
+
+还有一个早期对照：[POLARIS](https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning)由 Seed 与高校合作，按模型筛数据并调 rollout 多样性，在指定 AIME 数学评测上让小模型得分接近大模型；不意味着 4B 在通用任务上等于 235B。
+
+![Agentic RL 各模块与数据流]({{ '/assets/seed-research-rl-flow.svg' | relative_url }})
+
+把上表画成一个作业链：**环境与 rollout → 样本/版本传输 → logprob 对齐 → 参数更新 → 状态恢复 → 下一批 rollout**。字节在每一处都有对应成果。如果要验值得移植哪些，应该测单位时间的**有效训练 token 和达标任务数**，连同对齐误差、P95 等权重时间、环境长尾、丢样/丢步和重启后的质量。只看某个内核最高 tok/s，很可能把瓶颈移到隔壁。
+
+## 五、影响力核对：谁用了谁？
+{: #impact}
+
+| 下游或被研究者 | 原始证据中的具体动作 | 判定与边界 |
+| --- | --- | --- |
+| **DeepSeek mHC → V4** | [mHC 论文](https://arxiv.org/html/2512.24880v2)明说建立在 HC 上；[V4 §2.2](https://arxiv.org/html/2606.19348v1#S2.SS2)披露自己的约束残差实现 | **A/C，改造采用。** [Seed Hyper-Connections](https://arxiv.org/abs/2409.19606) v1 2024-09，根工作不计入本窗口；V4 采用的是 DeepSeek 的约束变体，不是窗口内 HiRes |
+| **DeepSeek Engram** | [§3.2 的 OverEncoding 对照、§7 的相关工作](https://arxiv.org/html/2601.07372v1#S3.SS2)：对照 [Over-Tokenized Transformer](https://arxiv.org/abs/2501.16975) 的输入侧 hash n-gram；正文也列出 UltraMemV2 | **B/C，做了对照和引用。** 两者词表、内存位置、读写方式不同。OTT arXiv 2025-01，ICML 2025 正式发表在窗口内但不重算；UltraMemV2 在窗口内 |
+| **DeepSeek-V3.2 的 off-policy mask** | [§3.1 Eq. 9](https://arxiv.org/html/2512.02556v1#S3.SS1)按序列平均 log-ratio 作筛选，规则针对负优势条件；Seed 报告也讨论类似几何比率和屏蔽 | **相关机制已确认，直接归因未确认。** DeepSeek 文本没有明确给这一 Seed 来源；阈值和掩码作用不同，作者更新的说法不能替代下游的一手确认 |
+| **Cognition / Windsurf SWE-grep** | [Cognition 训练说明](https://cognition.com/blog/swe-grep)在 RL 不稳定段链接 Seed 的错配报告，说明其训练遮掉极端重要性比率的轨迹；SWE-grep 系列服务 Fast Context | **A，明确的模型训练组件采用。** 不是采用 Seed 的基础模型、权重或整个 RL 系统 |
+| **vLLM / NVIDIA 的 AFD** | [vLLM RFC #22799](https://github.com/vllm-project/vllm/issues/22799)与 [NCCL #2111](https://github.com/NVIDIA/nccl/issues/2111)讨论专家/注意力拆分时引用 ByteDance 等公开方案 | **C/设计参考。** [MegaScale-Infer](https://arxiv.org/abs/2504.02263) v1 早于窗口，SIGCOMM 发表在内；不能跟踪到原样部署 ByteDance M2N |
+| **RobustRL / ByteRobust** | [OSDI 2026 RobustRL](https://www.usenix.org/conference/osdi26/presentation/chen-zhenqian)实现其为故障恢复对照，在 256 GPU、Qwen3-8B-Math 的注入故障实验比较 | **B，独立实现可对照。** 角色级 RL 恢复的特定优势，不足以推翻 ByteRobust 原生产作业 97% ETTR；故障模型、负载、恢复边界不同 |
+| **Hugging Face TRL / verl 框架生态** | [TRL 的 DAPO 说明](https://huggingface.co/docs/trl/main/en/paper_index#dapo-an-open-source-llm-reinforcement-learning-system-at-scale)与 [verl](https://github.com/verl-project/verl)的公开配方与支持矩阵 | **A/B，框架级落地，不是原模型采用。** [DAPO](https://arxiv.org/abs/2503.14476) v1 在窗口外，生态延伸可追；支持 DeepSeek/Qwen 权重，只证明框架能用这些模型 |
+| **OpenAI / Google / Anthropic 被 Seed 分析** | [HarnessDev](https://arxiv.org/html/2609.01437v1)评估 GPT、Claude、Gemini、DeepSeek 与 Qwen 的 Agent harness；[Chain-of-Experience](https://arxiv.org/html/2608.18027v1)用 GPT-5、o3 等 API 测无需更新模型权重的经验复用；[OpenAI gpt-oss 报告](https://arxiv.org/html/2508.10925v1)未提供 Seed 采用证据 | **D，Seed 分析其他厂商。** 自带执行器/统一执行器会改变排序，横向对比不是同权重同环境；gpt-oss 在 Seed-OSS 之前发布，不可能由后者反向影响这次发布 |
+| **Qwen 深度剖析** | [SAE Interprets MoE](https://arxiv.org/abs/2611.08089)在 Qwen3-30B-A3B 上分解专家激活；[Cross-Layer TopK](https://arxiv.org/abs/2611.09233)研究跨层的稀疏解释；MoLT/FlashMorph2 在 Qwen 权重上适配 | **D，使用 Qwen 作为研究对象或起点。** 不伪装成阿里采用 Seed 架构 |
+| **MTEB / Seed1.6-Embedding** | 评测项目的代码明示接入 Seed 嵌入接口 | **B，第三方集成。** 能独立评测，不代表被别家训练吸收 |
+| **MiniMax M1 / 美团 LongCat-Flash-Thinking** | [MiniMax M1 §2](https://arxiv.org/html/2506.13585v1)明说使用 DAPO dynamic sampling 和 length penalty；[LongCat §3.2.2](https://arxiv.org/html/2509.18883v2#S3.SS2.SSS2)注明 DAPO 等是三阈值裁剪的来源，并将动态抽样改成有放回形式 | **A，明确采用并修改组件。** 两份模型报告都在窗口内；DAPO 原文在窗口外。CISPO 不等于 DAPO，LongCat 也没有照搬 |
+| **Kimi K2.5 / MiniMax M2** | [Kimi 2.5 报告](https://arxiv.org/html/2602.02276v1)明确用 Seed 领衔的 FinSearchComp T2/T3；[MiniMax M2 模型卡](https://huggingface.co/MiniMaxAI/MiniMax-M2)报告 global 切片得 65.5，并区分自行同场测与取官方值的对手 | **B，外部评测采用。** T2/T3 和 global 不是同一个切片，不推导分数差，更不是训练采用 |
+| **Adobe / Vercel / Runway** | [Adobe Firefly](https://www.adobe.com/uk/products/firefly/partner-models/seedance.html)、[Vercel AI Gateway](https://vercel.com/changelog/seedance-2.0-video-now-available-on-ai-gateway)、[Runway API](https://dev.runwayml.com/learn/seedance-2-0-api)提供 Seedance 2.0 | **A，外部产品接入。** 用户能调用 Seed 模型，是可核验商业传播，不是外部团队使用 Seed 的训练算法 |
+
+两个特别值得读的反向分析：
+
+- **DeepSeek V4 的长上下文并不只有一个分数。** [Periodic Weak Spots Fig. 2](https://arxiv.org/pdf/2609.36322)在 128K 检索中，对齐内容位置统计后扫描相位，作者报告 V4-Flash 最好–最差相位差基模约 40.2 点，后训约 19.1 点；V4-Pro 34.8→14.8 点；V4.1-Flash-0910 约 6.1 点。它说明分块压缩的步幅会造成结构性弱点，**不是模型平均掉 40 点**。这比泛用榜单更适合验证新 KV 算法。
+- **OpenAI 等 Agent 的表现，取决于给它什么环境。** [EdgeBench](https://arxiv.org/html/2607.05155)在 134 项真实环境任务跑长时交互，拟合 Agent 从经验中改进的曲线；Codex、Claude Code 等执行器和上下文配额不同。它研究的是环境中学习，不是底座预训练的 scaling law；也不能凭分数把「模型」和「执行器」的效果拆开。另有 [WideSeek](https://wideseek-ai.github.io/) 与 [FinSearchComp](https://arxiv.org/abs/2509.13160) 对 GPT/DeepSeek 等作研究，分别看广度搜索与金融检索，不是训练采用。
+
+[DeepSeek V4.1 §2.4](https://arxiv.org/html/2609.19969)另外确认了下游自己的 Single-Pass mHC 与 Engram。把因果链写清楚后，最可靠的结论是「有可追的结构祖先和经过改造的子代」，不是「DeepSeek 整体用了 Seed 架构」。类似地，原始 DAPO、[MegaScale-MoE](https://arxiv.org/abs/2505.11432)、[MegaScale-Data](https://arxiv.org/abs/2504.09844)、[Triton-distributed](https://arxiv.org/abs/2504.19442) 与 ShadowKV 都是重要前史，但不能为了让本窗口更热闹，把会议收录、修订和仓库更新当成全新论文。
+
+## 六、模态边界：生成模型的影响往往比闭源语言架构更直观
+
+[Seedance 1.0](https://arxiv.org/abs/2506.09113)、[1.5 pro](https://arxiv.org/abs/2512.13507)、[2.0](https://arxiv.org/abs/2604.14148)是重要报告线，从视频生成到原生音视频再到更复杂的多模态控制；[2.5 的官方发布](https://seed.bytedance.com/en/research/)与完整技术报告不是一回事。[SeedVR2](https://arxiv.org/abs/2506.05301)有 [ComfyUI 的可用流程](https://github.com/Comfy-Org/docs/blob/main/tutorials/utility/seedvr2.mdx)。[Seedream 4.0](https://arxiv.org/abs/2509.20427)把图像生成、编辑与多图组合放在同一套系统。其后 [Seedream 5.5 的官方页面](https://seed.bytedance.com/en/seedream5_5)是另一个产品节点，不当作架构论文。
+
+这组证据比闭源语言栈的「猜结构」实在：可以明确看见外部产品部署或工作流接入，但不能由此推出第三方训练方法的传承。
+
+[Seed LiveInterpret 2.0](https://arxiv.org/abs/2507.17527)、[SeedRealtime](https://seed.bytedance.com/en/seedrealtime)、[全双工语音/表情/姿态研究](https://arxiv.org/abs/2610.21452)、[Seed3D 1.0](https://arxiv.org/abs/2510.19944)／[2.0](https://arxiv.org/abs/2605.13862)、[GR-3](https://arxiv.org/abs/2507.15493)保留在边界专题。它们为低延迟时序交互、统一条件建模、世界模型与动作提供材料；不要把它们的原生模态评测混到语言基模榜。类似地，2026 年 11 月的 [VaRL](https://arxiv.org/abs/2611.40610)是扩散后训练机制研究，不能说已经进入 Seedream 或 Seedance 产品。
+
+## 七、给架构与系统团队的三条建议
+{: #takeaways}
+
+1. **把每次验证拆成质量、理论成本、服务成本。** HiRes/ConceptMoE/MoLT 选同 token、同算力、同激活和相同目标 loss 的成组对照；单独记参数读写和 KV。节省模型 FLOPs 不代表减少 HBM、节点通信或 P99。
+2. **把 Agent 端到端吞吐当成跨资源问题。** 测 GPU rollout、CPU/外部工具、奖励、训练、权重同步是否各自饱和；同时记录偏策略年龄、有效样本率、达标输出及失败恢复。观察 Laminar/TensorHub/Split-KV 这种解决特定段的技术，不把其峰值相乘。
+3. **跟影响力时，从下游代码和报告倒着找。** 模型层看明示继承/消融；工具层看实际配方和默认开关；产品层看真实接入；作者自测单列。按这套口径，Seed 的公开产出最扎实的三类是**结构试验、RL 系统工程、生成模型落地**，却不能据此猜出没披露的闭源 Seed 或 OpenAI 架构。
+
+## 附录：可下载的论文底表
+{: #catalog}
+
+- [官网发现目录 CSV]({{ '/assets/seed-publications-window.csv' | relative_url }})：官网分页中落在报道日期窗口的记录。它用的是索引日期，不保证是首次公开，保留 AI for Science、机器人等排除项，以便复核筛选。
+- [专题论文索引 CSV]({{ '/assets/seed-research-core-index.csv' | relative_url }})：正文及扩展阅读，按技术桶、时间口径、出版物类型和原始链接整理。明确区分窗口内首发、窗口外前史和产品/模型卡。
+- [Hugging Face Seed 机构论文](https://huggingface.co/ByteDance-Seed/papers)、[GitHub Seed 组织](https://github.com/ByteDance-Seed)、[Seed 官方面向研究的目录](https://seed.bytedance.com/en/public_papers/)。这三处都不是互相等价的全集。
+
+复核办法：官网 Publications 按新到旧遍历 15 页，用 ArticleID 合并两语言结果；日期统一按中国标准时间转换，逐条检查核心论文 v1 或原始报告。没有给出交叉机构引用总数排名：arXiv → 会议稿会重复，读者自报、代码移植和真正训练采用无法通过同一个引用数比较。本文只对明确核验到的证据负责。

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dt" viewBox="0 0 790 505">
+<title id="dt">Where an Agentic RL iteration can stall</title>
+<rect width="790" height="505" rx="22" fill="#101a2d"/>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif}.title{font-size:28px;fill:#eff6ff;font-weight:750}.sub{font-size:16px;fill:#b1c4e4}.a{font-size:19px;fill:#eff6ff;font-weight:700}.b{font-size:15px;fill:#adbfdd}.f{font-size:17px;fill:#77dfbd}</style>
+<text class="title" x="30" y="47">Where an Agentic RL iteration can stall</text>
+<text class="sub" x="30" y="75">Conceptual dataflow; these are separate systems, not one measured stack.</text>
+<rect x="110" y="96" width="590" height="70" rx="12" fill="#192941"/>
+<text class="a" x="130" y="120">01  Environment / tools</text>
+<text class="b" x="130" y="142">ObsSpec: predict tool responses</text>
+<text class="b" x="686" y="144" text-anchor="end">Check acceptance, rollback, long tail</text>
+<path d="M 398,167 v 13 m -5,-5 l 5,5 l 5,-5" fill="none" stroke="#77dfbd" stroke-width="2"/>
+<rect x="110" y="182" width="590" height="70" rx="12" fill="#192941"/>
+<text class="a" x="130" y="206">02  Rollout / reward</text>
+<text class="b" x="130" y="228">DistRS: elastic reward service</text>
+<text class="b" x="686" y="230" text-anchor="end">Check queueing, reward, useful tokens</text>
+<path d="M 398,253 v 13 m -5,-5 l 5,5 l 5,-5" fill="none" stroke="#77dfbd" stroke-width="2"/>
+<rect x="110" y="268" width="590" height="70" rx="12" fill="#192941"/>
+<text class="a" x="130" y="292">03  Trajectory buffer / trainer</text>
+<text class="b" x="130" y="314">Laminar: decouple workflow and versions</text>
+<text class="b" x="686" y="316" text-anchor="end">Check sample age, updates and queues</text>
+<path d="M 398,339 v 13 m -5,-5 l 5,5 l 5,-5" fill="none" stroke="#77dfbd" stroke-width="2"/>
+<rect x="110" y="354" width="590" height="70" rx="12" fill="#192941"/>
+<text class="a" x="130" y="378">04  Weights back to serving</text>
+<text class="b" x="130" y="400">TensorHub: publish immutable weights</text>
+<text class="b" x="686" y="402" text-anchor="end">Check P95 sync wait and version lag</text>
+<path d="M 109,387 H 72 V 131 H 106 m -6,-5 l 6,5 l -6,5" fill="none" stroke="#77dfbd" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="f" x="110" y="471">Next rollouts use a new weight version; align logprobs again</text>
+</svg>
