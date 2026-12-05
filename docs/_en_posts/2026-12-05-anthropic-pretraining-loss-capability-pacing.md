@@ -28,7 +28,7 @@ sources:
   url: https://x.com/Sam_McCandlish/status/2128885908955160845
 permalink: /en/2026/12/05/anthropic-pretraining-loss-capability-pacing/
 translated_on: '2026-12-05'
-source_sha256: cd4fd2897dd1e1698eb92ec20efdc078f45ca87afd6d11b260f58088605ce7b5
+source_sha256: 719186076a568530381354662bda53cb51bd1b40ed608d6387384ac1cf3d94cb
 ---
 
 **Anthropic has published its pretraining-loss trend. Its most telling result is that loss and task performance rank GPT‑4.5 and o3 in opposite order.** Jared Kaplan is not discarding loss. It may be one of the best early warnings before reinforcement learning begins. It is not enough to decide when a model can help build its successor.
@@ -86,7 +86,8 @@ At the last gate in particular, **writing code faster is not the same as buildin
 
 [Amodei’s 14-day experiment](https://darioamodei.com/post/we-must-pace-the-frontier-part-2) limits the third handoff. After training a frontier-advancing internal model, Anthropic waits before using it to improve capabilities of future models. Safety and alignment uses can proceed once assessed as safe. This is not a blanket halt, nor is it the separate decision to delay the next pretraining run by at least six weeks. **Loss asks when to sound an early alarm. Finished-model tests ask what can be done today. Approval and waiting periods ask what the model gets to work on tomorrow.**
 
-## Appendix | Guide to the source {: #original-guide }
+## Appendix | Guide to the source
+{: #original-guide}
 
 Kaplan’s essay is dated **December 4, 2026**. The announcement was posted at **19:21 UTC / 14:21 US Eastern / 03:21 Beijing on December 5**. This is a paragraph-level reading guide, not a translation. The essay has no separate footnote section; figure notes and values are checked separately.
 
@@ -177,7 +178,8 @@ Kaplan’s essay is dated **December 4, 2026**. The announcement was posted at *
 5. A waiting period buys time for assessment rather than replacing it.
 6. Kaplan closes by thanking OpenAI for starting the discussion.
 
-### Published chart values, point by point {: #figure-data }
+### Published chart values, point by point
+{: #figure-data}
 
 The tables transcribe **109 plotted markers across six panels** (repeated markers in different panels are retained). Values and decimal-year coordinates come from the public webpage’s chart data, not screenshot digitization or hidden internal logs. The month is the original tooltip label; the coordinate is preserved without converting it to a specific day. Text can round differently from the chart: 3.6/3.7 Sonnet **132.9/140.5**, GPT‑4o **127.3**, o3 **148.8**, GPT‑4.5 **136.8** in the chart. The site also rounds some tooltip values.
 
