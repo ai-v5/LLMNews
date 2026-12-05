@@ -97,6 +97,34 @@ sources:
 
 **遥测怎么接？** 板级 Average Power Draw 在支持设备上是过去 **1 秒**均值；Instant 是最新一次测量，不代表设成 1 ms 轮询就得到 1 ms 的独立样本。管理采集用 NVML/DCGM、BMC 和 PDU 比对秒级趋势；需要定位短瞬态的，另在柜进线用足够带宽且隔离的电能质量仪，板级 VR 轨的更快分析只能在厂商支持的测点进行。记录仪器带宽、采样和聚合窗口、时钟偏差，避免对 1 秒仪表做毫秒峰值结论。详见本站[监控颗粒度解读]({{ '/2026/12/02/nvidia-gpu-nvlink-roce-telemetry/' | relative_url }})。
 
+## 实操补充：NVIDIA 开放了哪些可写接口？
+{: #nvidia-power-control-interfaces}
+
+**先区分四种动作：** 读功率是遥测；设上限是给固件设约束；选档位或斜率是调控制行为；通断电和保护属于另一条运维链路。NVIDIA 公开了前三类的多个入口，但**没有一个通用于所有 NVIDIA/OEM 设备、可以任意改整柜进线 kW、供电电压或断路保护值的接口**。下面是公开文档能核实的写入口，不是对实机做过写入测试。
+
+| 层级 / 入口 | 能实际改什么 | 权限、范围与复核 |
+| --- | --- | --- |
+| **单卡，带内 CLI 和 NVML** | `nvidia-smi -i <GPU-UUID> -pl <W> --scope=0` 写 GPU ceiling；程序可用 `nvmlDeviceSetPowerManagementLimit_v2`，也有旧版 API。CLI 单位 **W**，NVML limit 参数的功率单位 **mW**。 | 仅支持的设备、root/admin、设备返回的允许范围内。先查询 `nvidia-smi -q -d POWER` 或 `nvmlDeviceGetPowerManagementLimitConstraints`，再读 requested、enforced/current 和实测 draw；不要把三者混用。NVML 文档说明写入不跨重启或驱动卸载持久化，persistence mode 只是避免空闲时驱动卸载，不等于跨重启。 |
+| **Grace Blackwell / Grace Hopper 模块** | 在支持的平台上，`-pl … --scope=1` 对模块（含参与 power steering 的 CPU、GPU 等）设 ceiling；`--scope=2` 是 GPU base 的预留值，**不是上限**，设备可以借到预算超过 base、但仍受 ceiling 等约束。 | NVIDIA 推荐 Grace Hopper/Blackwell 优先看模块口径；查询本机驱动以及模块范围，不能把 GPU-only cap 或逐卡累加当整盘上限。手工锁核心/内存频率是另一套有型号限制的控制，Hopper 的内存锁频需看 deferred 路径；不可当成锁功耗。 |
+| **整机，DGX B200 BMC 带外** | Redfish 可查询 GPU 的 `EnvironmentMetrics.PowerLimitWatts`；写整机分配策略走 OEM `/redfish/v1/Managers/BMC/NodeManager/Domains` 的自定义 policy，文档给出 **POST** 路径和 `Limit`、`PercentageOfDomainBudget`。B200 手册还给出厂商特定 IPMI 系统功率上限读/写示例。 | `Reading` 是测值、`SetPoint` 是设定，**能 GET 不代表该字段能 PATCH**。BMC 管理权限独立于 OS root；要查询域当前启用/生效状态、Min/Max；各分配百分比相加超过 100% 会报错，`PSUPolicies` **只读**，随有效 PSU 数匹配策略。不要把 B200 OEM 资源、域 ID 或 IPMI 命令复制到其他厂商或代际。 |
+| **GPU/模块的平滑与负载档位** | `nvidia-smi power-smoothing` 可选 preset、启停特性，写 TMP floor 百分比、上下行斜率（**mW/s**）和下降迟滞（**ms**）。`nvidia-smi power-profiles` 可列出支持的 WPPS、写 requested profiles、读 enforced profiles；APPM/作业调度可代管档位。 | 支持与管理员权限需实机确认；平滑还有 0/1/2 带内权限级别，DCGM 相关字段要求 1/2（可由受支持的 Redfish 策略配置）。DCGM 字段是遥测，不因此成为平滑写 API。WPPS 写入需 root/admin 或专用 capability；有冲突时 requested 不等于 enforced。TMP floor 是相对模块 ceiling 的下限配置，不能当省电开关，也不能当柜进线波形的 SLA。 |
+| **跨节点/柜组，DSX MaxLPS / DPS** | 在已经导入、激活的配电拓扑中，用 `dpsctl resource-group` 建组/启用/切换 policy bundle，`dpsctl gpu-policy` 可下发活动组内节点的每 GPU 上限。支持组共享 GPU 预算，或切换为 per-node cap；也有面向 Slurm 的集成。 | 需要认证的 DPS 与有效拓扑/权限。切换可异步；用 `--sync` 或查 operation ID，逐节点核对 `node_statuses`。扩组默认可能借用其他组的分配；验证时可选 `--strict-policy` 和 `--allow-reprovision=false`。控的是逻辑分组预算，不是写 UPS 或物理柜 AC 断路器。 |
+| **物理机柜和供电设备，NVL72 / OEM** | Rubin 调优指南给出了柜级平滑与机柜电源控制器协同的原则。NVIDIA Infra Controller 公开了 RMS 到电源架控制器的 Redfish/HTTPS 链路，以及上层电源状态操作。 | **电源状态、棚架监控、柜进线限载是三件事。**公开 RMS 接口不能被当作通用的“任意写 90 kW AC”接口；其文档甚至明确电源架后端拒绝 `AcPowercycle`。柜控制器可配项、储能斜率范围、BMS/EPMS 联动和硬件保护，必须向所购 SKU 的 OEM 取受支持的接口、权限和失效说明。 |
+
+依据：[nvidia-smi 选项与字段](https://docs.nvidia.com/deploy/nvidia-smi/index.html) · [NVML 设限与持久化](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html) · [DGX B200 功耗封顶](https://docs.nvidia.com/dgx/dgxb200-user-guide/power-capping.html) · [DGX B200 Redfish](https://docs.nvidia.com/dgx/dgxb200-user-guide/redfish-api-supp.html#power-capping) · [DCGM 字段手册](https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html) · [DPS 资源组](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/tasks/managing-resource-groups.html) · [Rubin 电源调优](https://docs.nvidia.com/dccpu/vera-mn-perf-tuning-guide/power-thermals.html) · [RMS 支持边界](https://docs.nvidia.com/infra-controller/documentation/architecture/backends/rms)。
+
+面向程序的写入口还包括 [NVML 平滑 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerSmoothing.html) 的 `nvmlDevicePowerSmoothingSetState`、`nvmlDevicePowerSmoothingActivatePresetProfile`、`nvmlDevicePowerSmoothingUpdatePresetProfileParam`，以及独立的 [NVML 负载档位 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerProfiles.html) 中读当前档位的 `nvmlDeviceWorkloadPowerProfileGetCurrentProfiles` 和较新的写入口 `nvmlDeviceWorkloadPowerProfileUpdateProfiles_v1`。头文件有符号不等于部署的 SKU 支持或允许写。
+
+### 一个典型误判：宿主机写成功，为什么还是更低？
+
+以 DGX B200 为例，手册列出 **VBIOS 最大 TGP、带内 `nvidia-smi` 和带外 SMBPBI** 几个来源，GPU PMU 采用最保守的有效策略。举个例子：作业请求 800 W，机箱在当前供电条件下只分给该卡 562 W，那**写入成功不等于拿到 800 W**；也不是在 562 与 800 之间每秒取平均。562 W 是 B200 手册为整机封顶展示的读回示例，不是 800 W 对照试验。GPU 的软件窗口限制也不等于 AC 进线硬保护。另一个易误读的点：手册示例的 **200–1,000 W** 是该 B200 Redfish 资源示例范围，并提醒最低设定不等于墙上功率上界；不能拿它解释 GB200 NVL72 图中的 1,200 W。采购时用同一 BOM 的 firmware、拓扑、对象和测量窗口比。
+
+### 推荐实施顺序：先读、再试、只让一个控制面写
+
+1. **设备发现与基线**：按 GPU UUID/PCI ID、机箱资产和柜位建立映射；保存型号、VBIOS、驱动/BMC 版本以及 default、requested、enforced、实际 draw。确认 BMC 对象的可写 schema、RBAC，以及哪个 PSU 策略随 A/B 故障改变。启用证书校验，读写账号分离。
+2. **实验柜小范围改**：先在非生产、获批窗口中，从厂商档位做可回退的单变量功率扫描；再单独验证模块 steering、主机档位或柜组动态分配。群集侧先验证配置和 [DPS Shadow Mode](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/tasks/shadow-mode.html) 所算的上限（全局影子模式启动后不实际写硬件，不能拿它评估真实节电），再开启写控制。不要在同一设备上让 Slurm 作业、自动优化器和人工命令争抢写入口。
+3. **同时验证上限、保护与恢复**：每次写后回读实际 enforced 值，并对齐 BMC/PDU 独立计量、SLO、告警和时钟；验证重启、驱动重新加载、控制器断连、失一路和冷却降额。把旧策略与授权回退路径写进 SOP。**只给作业选择获准档位；配电和保护由设施团队按厂商范围负责。** 不把 BMC 轮询或 API 应答当亚毫秒保护回路。
+
 ## 五、从公告数字到客户定容：三张要数表
 {: #customer-checklist}
 
