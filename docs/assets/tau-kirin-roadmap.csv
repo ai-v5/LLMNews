@@ -1,0 +1,10 @@
+﻿year,table_2_soc,table_2_architecture,paper_status,p_core_ghz,figure_4_density_MTr_per_mm2
+2023,Kirin 9000s,Planar,Mass product,2.6,126
+2024,Kirin 9020,Planar,Mass product,2.65,126
+2025,Kirin 9030 Pro,Planar,Mass product,2.75,155
+2026,Kirin 2026,LogicFolding,Silicon,3.1,238
+2027,Kirin 2027,LogicFolding,Silicon,3.39,252
+2028,Kirin 2028,LogicFolding,Pre-silicon,3.71,266
+2029,Kirin 2029,LogicFolding,Pre-silicon,4.0,277
+2030,,,Figure 4 projection only,4.3,292
+2031,,,Figure 4 projection only,5.0,400+

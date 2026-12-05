@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" aria-labelledby="title">
+<title id="title">LogicFolding: trade lateral length for a vertical hop</title>
+<rect width="900" height="450" rx="20" fill="#101a2d"/>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif}.title{font-size:30px;font-weight:750;fill:#f2f6ff}.sub{font-size:17px;fill:#b4c6e4}.txt{font-size:18px;fill:#e7eefb}.name{font-size:20px;font-weight:700;fill:#f2f6ff}.cyan{font-size:18px;font-weight:700;fill:#79d7fb}.green{font-size:18px;font-weight:700;fill:#8af0bd}.small{font-size:15px;fill:#c0d1e9}.tick{font-size:14px;fill:#c0d1e9}.cf{font-size:17px;font-weight:700;fill:#79d7fb}.dg{font-size:17px;font-weight:700;fill:#8af0bd}</style>
+<text x="30" y="48" class="title" text-anchor="start">LogicFolding: trade lateral length for a vertical hop</text>
+<text x="30" y="77" class="sub" text-anchor="start">Conceptual, not a product layout, scale drawing, or measurement.</text>
+<rect x="30" y="103" width="405" height="306" rx="13" fill="#1b2b47"/>
+<rect x="463" y="103" width="405" height="306" rx="13" fill="#1b2b47"/>
+<text x="48" y="140" class="name" text-anchor="start">Planar: long lateral wire</text>
+<text x="480" y="140" class="name" text-anchor="start">Folded: short wires and a crossing</text>
+<rect x="48" y="185" width="368" height="153" rx="10" fill="#263e62"/>
+<rect x="66" y="242" width="65" height="41" rx="7" fill="#516d91"/>
+<rect x="332" y="242" width="65" height="41" rx="7" fill="#516d91"/>
+<path d="M131 263 h73 v-32 h83 v32 h45 m-8 -7 l8 7 l-8 7" stroke="#79d7fb" stroke-width="3" fill="none"/>
+<text x="98" y="268" class="small" text-anchor="middle">FF</text>
+<text x="364" y="268" class="small" text-anchor="middle">FF</text>
+<text x="231" y="312" class="small" text-anchor="middle">Lateral wire RC</text>
+<rect x="481" y="170" width="368" height="73" rx="10" fill="#263e62"/>
+<rect x="481" y="288" width="368" height="73" rx="10" fill="#263e62"/>
+<rect x="481" y="255" width="368" height="20" fill="#5a5264"/>
+<rect x="537" y="193" width="65" height="39" rx="7" fill="#516d91"/>
+<rect x="695" y="308" width="65" height="41" rx="7" fill="#516d91"/>
+<path d="M602 213 h43 v115 h50 m-8 -7 l8 7 l-8 7" stroke="#8af0bd" stroke-width="3" fill="none"/>
+<text x="569" y="218" class="small" text-anchor="middle">FF</text>
+<text x="727" y="333" class="small" text-anchor="middle">FF</text>
+<text x="836" y="195" class="small" text-anchor="end">Upper active tier</text>
+<text x="836" y="270" class="small" text-anchor="end">Hybrid bond interface</text>
+<text x="493" y="346" class="small" text-anchor="start">Lower active tier</text>
+<text x="671" y="228" class="small" text-anchor="start">Short wire</text>
+<text x="481" y="388" class="small" text-anchor="start">Verify crossing parasitics and timing margins</text>
+</svg>
