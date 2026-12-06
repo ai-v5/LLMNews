@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="t d">
+<title id="t">IAS：两条通信路径</title><desc id="d">蓝色横向拼权重，红色纵向搬 token 和结果。</desc>
+<defs><marker id="b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path fill="#235eaa" d="M0,0 L7,3.5 L0,7Z"/></marker><marker id="r" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path fill="#ad392c" d="M0,0 L7,3.5 L0,7Z"/></marker></defs>
+<rect x="0" y="0" width="880" height="420" rx="24" fill="#f3f6fa"/>
+<g font-family="system-ui,sans-serif" fill="#18283a" text-anchor="middle">
+<text x="440" y="49" font-size="28" font-weight="bold">IAS：横向拼权重，纵向搬 token</text>
+<text x="440" y="91" font-size="21" fill="#235eaa">沿行 AllGather · 拼齐专家权重</text>
+<text x="740" y="153" font-size="22">专家组 A</text>
+<text x="740" y="300" font-size="22">专家组 B</text>
+<text x="440" y="380" font-size="21" fill="#ad392c">沿列 All-to-All · 发送 token 和返回结果</text>
+<rect x="100" y="116" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="155" y="153" font-size="23">[0,0]</text><rect x="300" y="116" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="355" y="153" font-size="23">[0,1]</text><rect x="500" y="116" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="555" y="153" font-size="23">[0,2]</text><rect x="100" y="263" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="155" y="300" font-size="23">[1,0]</text><rect x="300" y="263" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="355" y="300" font-size="23">[1,1]</text><rect x="500" y="263" width="110" height="58" rx="12" fill="#fff" stroke="#9aabc0"/><text x="555" y="300" font-size="23">[1,2]</text>
+</g>
+<g stroke="#235eaa" stroke-width="3" marker-start="url(#b)" marker-end="url(#b)"><path d="M222 145h64"/><path d="M422 145h64"/><path d="M222 292h64"/><path d="M422 292h64"/></g>
+<g stroke="#ad392c" stroke-width="3" marker-start="url(#r)" marker-end="url(#r)"><path d="M155 190v57"/><path d="M355 190v57"/><path d="M555 190v57"/></g>
+</svg>
