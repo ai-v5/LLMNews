@@ -1,6 +1,6 @@
 ---
 title: "ScaleWeave: When MoE Tokens and Expert Weights Take Different Paths"
-date: 2026-12-07T07:40:00+08:00
+date: 2026-12-07T04:40:00+08:00
 summary: "A 48-device control cut step time 20.9% by changing a logical mesh. We unpack the two communication paths and what they mean for large scale-up domains."
 section: weekly
 label: "Training systems"
@@ -13,7 +13,7 @@ sources:
     url: "https://arxiv.org/html/2612.02689v1"
 permalink: /en/2026/12/07/scaleweave-2d-moe-training/
 translated_on: "2026-12-07"
-source_sha256: "9ea8fb15635226d682dcb9654c0e630c7b55492256c6dddcd2d978b10fcfe537"
+source_sha256: "65492ac6575f9f0e9b8944786e7adce517f3aa595f312cba631b9cb5ee2fab5f"
 ---
 
 ## The result that matters
