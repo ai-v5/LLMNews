@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" role="img" aria-labelledby="t d">
+<title id="t">One target round: count rows, not requests</title><desc id="d">MTP-3 uniform verification: 1 base + 3 draft positions per sequence. Partitioned path: ≤16 rows · 12 persistent launches. Full path, when supported: ≤20 rows · 11 backbone launches. Over the row limit or mixed prefill/decode: Use the general compiled path.</desc>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#596773" d="M0,0 L7,3.5 L0,7Z"/></marker></defs>
+<rect width="880" height="470" rx="24" fill="#f3f6fa"/><g font-family="system-ui,sans-serif" text-anchor="middle" fill="#182d42">
+<text x="440" y="53" font-size="28" font-weight="bold">One target round: count rows, not requests</text>
+<rect x="75" y="77" width="730" height="59" rx="12" fill="#dce9ff"/>
+<text x="440" y="114" font-size="20">MTP-3 uniform verification: 1 base + 3 draft positions per sequence</text>
+<g fill="none" stroke="#596773" stroke-width="2.5" marker-end="url(#a)"><path d="M420 136V159H228V181"/><path d="M460 136V159H652V181"/><path d="M440 136V315"/></g>
+<rect x="35" y="184" width="386" height="112" rx="15" fill="#e0f2ef"/>
+<rect x="459" y="184" width="386" height="112" rx="15" fill="#dce9ff"/>
+<text x="228" y="216" font-size="22" font-weight="bold">Partitioned path</text><text x="228" y="247" font-size="20">≤16 rows · 12 persistent launches</text><text x="228" y="275" font-size="18">QSA attention and PLE stay separate</text>
+<text x="652" y="216" font-size="22" font-weight="bold">Full path, when supported</text><text x="652" y="247" font-size="20">≤20 rows · 11 backbone launches</text><text x="652" y="275" font-size="18">Includes QSA attention and PLE</text>
+<rect x="146" y="324" width="588" height="93" rx="15" fill="#f8e8dd"/><text x="440" y="361" font-size="21" font-weight="bold">Over the row limit or mixed prefill/decode</text><text x="440" y="391" font-size="20">Use the general compiled path</text>
+</g></svg>

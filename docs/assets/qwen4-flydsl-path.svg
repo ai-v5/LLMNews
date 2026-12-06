@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" role="img" aria-labelledby="t d">
+<title id="t">一轮目标模型验证：先数行，再看并发</title><desc id="d">MTP-3 整齐批：每条序列 1 个基础位置 + 3 个草稿位置. 分段路径: ≤16 行 · 12 次常驻启动. 全量路径（满足条件时）: ≤20 行 · 主干 11 次常驻启动. 超过行数上限，或混合 Prefill / Decode: 走常规编译路径.</desc>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#596773" d="M0,0 L7,3.5 L0,7Z"/></marker></defs>
+<rect width="880" height="470" rx="24" fill="#f3f6fa"/><g font-family="system-ui,sans-serif" text-anchor="middle" fill="#182d42">
+<text x="440" y="53" font-size="28" font-weight="bold">一轮目标模型验证：先数行，再看并发</text>
+<rect x="75" y="77" width="730" height="59" rx="12" fill="#dce9ff"/>
+<text x="440" y="114" font-size="20">MTP-3 整齐批：每条序列 1 个基础位置 + 3 个草稿位置</text>
+<g fill="none" stroke="#596773" stroke-width="2.5" marker-end="url(#a)"><path d="M420 136V159H228V181"/><path d="M460 136V159H652V181"/><path d="M440 136V315"/></g>
+<rect x="35" y="184" width="386" height="112" rx="15" fill="#e0f2ef"/>
+<rect x="459" y="184" width="386" height="112" rx="15" fill="#dce9ff"/>
+<text x="228" y="216" font-size="22" font-weight="bold">分段路径</text><text x="228" y="247" font-size="20">≤16 行 · 12 次常驻启动</text><text x="228" y="275" font-size="18">QSA attention 与 PLE 仍单独执行</text>
+<text x="652" y="216" font-size="22" font-weight="bold">全量路径（满足条件时）</text><text x="652" y="247" font-size="20">≤20 行 · 主干 11 次常驻启动</text><text x="652" y="275" font-size="18">包含 QSA attention 和 PLE</text>
+<rect x="146" y="324" width="588" height="93" rx="15" fill="#f8e8dd"/><text x="440" y="361" font-size="21" font-weight="bold">超过行数上限，或混合 Prefill / Decode</text><text x="440" y="391" font-size="20">走常规编译路径</text>
+</g></svg>
