@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 575" role="img" aria-labelledby="t d">
+<title id="t">Where do 2-bit weights take effect?</title><desc id="d">Separate storage, matrix operands, and mutable training state.</desc>
+<rect width="960" height="575" rx="24" fill="#0c1a2a"/>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#a5bbd0"/></marker></defs>
+<g font-family="system-ui, Noto Sans CJK SC, sans-serif">
+<text x="32" y="51" font-size="32" fill="#fff" font-weight="700">Where do 2-bit weights take effect?</text>
+<text x="32" y="83" font-size="20" fill="#dbe9f6" font-weight="400">Separate storage, matrix operands, and mutable training state.</text>
+<text x="32" y="123" font-size="22" fill="#85daf4" font-weight="700">01 Inference data flow</text>
+<rect x="30" y="145" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="43" y="176" font-size="16" fill="#fff" font-weight="700">HBM / host / SSD</text>
+<text x="43" y="203" font-size="15" fill="#dbe9f6" font-weight="400">W2 indices and codebook</text>
+<text x="43" y="226" font-size="15" fill="#dbe9f6" font-weight="400">+ block scales</text>
+<path d="M238 197 L257 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="261" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="274" y="176" font-size="16" fill="#fff" font-weight="700">On-chip tile decode</text>
+<text x="274" y="203" font-size="15" fill="#dbe9f6" font-weight="400">Look up weight values</text>
+<text x="274" y="226" font-size="15" fill="#dbe9f6" font-weight="400">Attach block scales</text>
+<path d="M469 197 L488 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="492" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="505" y="176" font-size="16" fill="#fff" font-weight="700">Matrix engine</text>
+<text x="505" y="203" font-size="15" fill="#dbe9f6" font-weight="400">FP4×FP4 or FP8×FP8</text>
+<text x="505" y="226" font-size="15" fill="#dbe9f6" font-weight="400">Quantize A for each path</text>
+<path d="M700 197 L719 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="723" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="736" y="176" font-size="16" fill="#fff" font-weight="700">Reduce and output</text>
+<text x="736" y="203" font-size="15" fill="#dbe9f6" font-weight="400">Check accumulator width</text>
+<text x="736" y="226" font-size="15" fill="#dbe9f6" font-weight="400">Cast to output type</text>
+<text x="32" y="319" font-size="22" fill="#85daf4" font-weight="700">02 Training: low-bit export does not mean low-bit updates</text>
+<rect x="30" y="341" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="43" y="372" font-size="16" fill="#fff" font-weight="700">Master and optimizer</text>
+<text x="43" y="399" font-size="15" fill="#dbe9f6" font-weight="400">Higher-precision updates</text>
+<text x="43" y="422" font-size="15" fill="#dbe9f6" font-weight="400">State may be sharded</text>
+<path d="M238 393 L257 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="261" y="341" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="274" y="372" font-size="16" fill="#fff" font-weight="700">Forward quantization</text>
+<text x="274" y="399" font-size="15" fill="#dbe9f6" font-weight="400">Real or simulated W2</text>
+<text x="274" y="422" font-size="15" fill="#dbe9f6" font-weight="400">Choose A and GEMM</text>
+<path d="M469 393 L488 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="492" y="341" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="505" y="372" font-size="16" fill="#fff" font-weight="700">Two backward paths</text>
+<text x="505" y="399" font-size="15" fill="#dbe9f6" font-weight="400">dX uses Wᵀ</text>
+<text x="505" y="422" font-size="15" fill="#dbe9f6" font-weight="400">dW uses Xᵀ and dY</text>
+<path d="M700 393 L719 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="723" y="341" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="736" y="372" font-size="16" fill="#fff" font-weight="700">Update and requantize</text>
+<text x="736" y="399" font-size="15" fill="#dbe9f6" font-weight="400">Update master weights</text>
+<text x="736" y="422" font-size="15" fill="#dbe9f6" font-weight="400">Export W2 separately</text>
+<text x="32" y="500" font-size="17" fill="#dbe9f6" font-weight="400">Decode: fuse small tiles. Prefill: consider staging hot experts when reused.</text>
+<text x="32" y="530" font-size="17" fill="#85daf4" font-weight="400">Native FP4 has measured evidence; the FP8 output path needs its own controlled test.</text>
+</g></svg>

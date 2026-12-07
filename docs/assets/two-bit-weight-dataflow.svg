@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 575" role="img" aria-labelledby="t d">
+<title id="t">2 bit 权重在哪一段生效？</title><desc id="d">压缩存储、计算操作数、可更新状态分开设计。</desc>
+<rect width="960" height="575" rx="24" fill="#0c1a2a"/>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#a5bbd0"/></marker></defs>
+<g font-family="system-ui, Noto Sans CJK SC, sans-serif">
+<text x="32" y="51" font-size="32" fill="#fff" font-weight="700">2 bit 权重在哪一段生效？</text>
+<text x="32" y="83" font-size="20" fill="#dbe9f6" font-weight="400">压缩存储、计算操作数、可更新状态分开设计。</text>
+<text x="32" y="123" font-size="22" fill="#85daf4" font-weight="700">01 并排看推理数据流</text>
+<rect x="30" y="145" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="43" y="176" font-size="16" fill="#fff" font-weight="700">HBM / 主机 / SSD</text>
+<text x="43" y="203" font-size="15" fill="#dbe9f6" font-weight="400">W2 索引 + 码本</text>
+<text x="43" y="226" font-size="15" fill="#dbe9f6" font-weight="400">+ block scale</text>
+<path d="M238 197 L257 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="261" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="274" y="176" font-size="16" fill="#fff" font-weight="700">片上重建 tile</text>
+<text x="274" y="203" font-size="15" fill="#dbe9f6" font-weight="400">查表取权重值</text>
+<text x="274" y="226" font-size="15" fill="#dbe9f6" font-weight="400">附上 scale</text>
+<path d="M469 197 L488 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="492" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="505" y="176" font-size="16" fill="#fff" font-weight="700">矩阵引擎</text>
+<text x="505" y="203" font-size="15" fill="#dbe9f6" font-weight="400">FP4×FP4 或 FP8×FP8</text>
+<text x="505" y="226" font-size="15" fill="#dbe9f6" font-weight="400">激活按路径量化</text>
+<path d="M700 197 L719 197" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="723" y="145" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="736" y="176" font-size="16" fill="#fff" font-weight="700">归并 / 输出</text>
+<text x="736" y="203" font-size="15" fill="#dbe9f6" font-weight="400">累加精度另查</text>
+<text x="736" y="226" font-size="15" fill="#dbe9f6" font-weight="400">再转成输出格式</text>
+<text x="32" y="319" font-size="22" fill="#85daf4" font-weight="700">02 训练：导出低位权重，不等于低位更新</text>
+<rect x="30" y="341" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="43" y="372" font-size="16" fill="#fff" font-weight="700">主权重 / 优化器</text>
+<text x="43" y="399" font-size="15" fill="#dbe9f6" font-weight="400">保留高精更新</text>
+<text x="43" y="422" font-size="15" fill="#dbe9f6" font-weight="400">可切分状态</text>
+<path d="M238 393 L257 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="261" y="341" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="274" y="372" font-size="16" fill="#fff" font-weight="700">前向模拟或真量化</text>
+<text x="274" y="399" font-size="15" fill="#dbe9f6" font-weight="400"> W2 值用于前向</text>
+<text x="274" y="422" font-size="15" fill="#dbe9f6" font-weight="400">A 与 GEMM 另选</text>
+<path d="M469 393 L488 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="492" y="341" width="205" height="104" rx="13" fill="#153550" stroke="#68c7ec"/>
+<text x="505" y="372" font-size="16" fill="#fff" font-weight="700">反向：分两路</text>
+<text x="505" y="399" font-size="15" fill="#dbe9f6" font-weight="400">dX 用 Wᵀ</text>
+<text x="505" y="422" font-size="15" fill="#dbe9f6" font-weight="400">dW 用 Xᵀ 与 dY</text>
+<path d="M700 393 L719 393" stroke="#a5bbd0" stroke-width="2" marker-end="url(#a)"/>
+<rect x="723" y="341" width="205" height="104" rx="13" fill="#412d23" stroke="#f5a55f"/>
+<text x="736" y="372" font-size="16" fill="#fff" font-weight="700">更新 / 再量化</text>
+<text x="736" y="399" font-size="15" fill="#dbe9f6" font-weight="400">主权重更新</text>
+<text x="736" y="422" font-size="15" fill="#dbe9f6" font-weight="400">W2 可另行导出</text>
+<text x="32" y="500" font-size="17" fill="#dbe9f6" font-weight="400">Decode：优先融合小 tile；Prefill：权重复用高时，可按专家临时展开。</text>
+<text x="32" y="530" font-size="17" fill="#85daf4" font-weight="400">原生 FP4 路线已有实测；FP8 出口要做独立的同条件验证。</text>
+</g></svg>
