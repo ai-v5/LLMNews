@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 475" role="img" aria-labelledby="title">
+<title id="title">DeepSeek-V4.1-Flash：token 和优化器状态怎么走</title>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0,0 8,4 0,8Z" fill="#246caa"/></marker><marker id="warm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0,0 8,4 0,8Z" fill="#a65a21"/></marker></defs>
+<rect width="1080" height="475" rx="24" fill="#f4f8fd"/>
+<g font-family="Inter, Noto Sans SC, Microsoft YaHei, sans-serif" fill="#172943">
+<text x="38" y="61" font-size="32" font-weight="700">DeepSeek-V4.1-Flash：token 和优化器状态怎么走</text>
+<text x="38" y="97" font-size="17" fill="#405072">4 × 16 颗共置芯片；图为训练方向，生成端权重另行刷新。</text>
+<rect x="34" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="48" y="178" font-size="19" fill="#174e83" font-weight="700">01 · 文档打包</text><text x="48" y="209" font-size="16">每篇文档分别对齐</text><text x="48" y="235" font-size="16">保留原始边界</text><path d="M267 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="295" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="309" y="178" font-size="19" fill="#174e83" font-weight="700">02 · 训练侧 CP4</text><text x="309" y="209" font-size="16">切分 packed stream</text><text x="309" y="235" font-size="16">注意力：汇聚 KV</text><path d="M528 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="556" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="570" y="178" font-size="19" fill="#174e83" font-weight="700">03 · 分块打分</text><text x="570" y="209" font-size="16">沿 token 轴分块打分</text><text x="570" y="235" font-size="16">对齐 log-prob，剪掉补齐</text><path d="M789 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="817" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="831" y="178" font-size="19" fill="#174e83" font-weight="700">04 · Actor 更新</text><text x="831" y="209" font-size="16">loss 与梯度</text><text x="831" y="235" font-size="16">参数留在设备上</text>
+<rect x="33" y="315" width="1014" height="94" rx="15" fill="#fff5e8" stroke="#dfac7e" stroke-width="2"/>
+<path d="M931 269v38" stroke="#a65a21" stroke-width="3" marker-start="url(#warm)" marker-end="url(#warm)"/>
+<text x="52" y="351" font-size="21" font-weight="700" fill="#8e470f">主机内存 · Adam 历史状态</text>
+<text x="52" y="380" font-size="17">更新时分批调入设备；更新后写回主机。</text>
+<text x="42" y="444" font-size="16" fill="#744728">这条优化器路径不保存状态，启动脚本已关闭检查点。</text>
+</g></svg>

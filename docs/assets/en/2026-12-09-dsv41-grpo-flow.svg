@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 475" role="img" aria-labelledby="title">
+<title id="title">DeepSeek-V4.1-Flash: token flow and host state</title>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0,0 8,4 0,8Z" fill="#246caa"/></marker><marker id="warm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0,0 8,4 0,8Z" fill="#a65a21"/></marker></defs>
+<rect width="1080" height="475" rx="24" fill="#f4f8fd"/>
+<g font-family="Inter, Noto Sans SC, Microsoft YaHei, sans-serif" fill="#172943">
+<text x="38" y="61" font-size="32" font-weight="700">DeepSeek-V4.1-Flash: token flow and host state</text>
+<text x="38" y="97" font-size="17" fill="#405072">One colocated pool, 4 × 16 chips. Trainer path shown; rollout weights are refreshed separately.</text>
+<rect x="34" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="48" y="178" font-size="19" fill="#174e83" font-weight="700">01 • Pack text</text><text x="48" y="209" font-size="16">Round each document</text><text x="48" y="235" font-size="16">Keep original offsets</text><path d="M267 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="295" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="309" y="178" font-size="19" fill="#174e83" font-weight="700">02 • Trainer CP4</text><text x="309" y="209" font-size="16">Slice the packed stream</text><text x="309" y="235" font-size="16">Attention: gather KV</text><path d="M528 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="556" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="570" y="178" font-size="19" fill="#174e83" font-weight="700">03 • Chunked head</text><text x="570" y="209" font-size="16">Score token-position blocks</text><text x="570" y="235" font-size="16">Align log-probs; trim tail</text><path d="M789 202h24" stroke="#246caa" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="817" y="142" width="230" height="117" rx="15" fill="white" stroke="#8ab1d9" stroke-width="2"/><text x="831" y="178" font-size="19" fill="#174e83" font-weight="700">04 • Actor update</text><text x="831" y="209" font-size="16">Loss and gradients</text><text x="831" y="235" font-size="16">Parameters stay on device</text>
+<rect x="33" y="315" width="1014" height="94" rx="15" fill="#fff5e8" stroke="#dfac7e" stroke-width="2"/>
+<path d="M931 269v38" stroke="#a65a21" stroke-width="3" marker-start="url(#warm)" marker-end="url(#warm)"/>
+<text x="52" y="351" font-size="21" font-weight="700" fill="#8e470f">Host RAM • Adam moments</text>
+<text x="52" y="380" font-size="17">Bring a state batch to device for step(); write it back after the update.</text>
+<text x="42" y="444" font-size="16" fill="#744728">This optimizer path does not serialize state; the launcher disables checkpoints.</text>
+</g></svg>
