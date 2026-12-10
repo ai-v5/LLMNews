@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ttl" viewBox="0 0 820 482">
+<title id="ttl">同一策略版本、同一 token 前缀</title>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#82a8cf"/></marker></defs>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif;fill:#edf6ff}.h{font-size:25px;font-weight:700}.m{font-size:21px;font-weight:650}.s{font-size:17px;fill:#c7d9ec}.foot{font-size:16px;fill:#aed1e6}</style>
+<rect width="820" height="482" rx="22" fill="#111c2d"/>
+<rect x="116" y="23" width="588" height="70" rx="13" fill="#273752"/>
+<text x="410" y="66" class="h" text-anchor="middle">同一策略版本、同一 token 前缀</text>
+<g fill="none" stroke="#82a8cf" stroke-width="2.2" marker-end="url(#a)"><path d="M410 94V112H218V136"/><path d="M410 94V112H602V136"/><path d="M218 273V301H384V321"/><path d="M602 273V301H436V321"/></g>
+<rect x="35" y="138" width="366" height="133" rx="13" fill="#163e58"/>
+<rect x="419" y="138" width="366" height="133" rx="13" fill="#23475a"/>
+<text x="218" y="175" class="m" text-anchor="middle">训练前向 · VeOmni</text><text x="602" y="175" class="m" text-anchor="middle">rollout 前向 · vLLM</text>
+<text x="218" y="210" class="s" text-anchor="middle">浮点权重 → 训练量化</text><text x="602" y="210" class="s" text-anchor="middle">浮点权重 → 在线量化</text>
+<text x="218" y="244" class="s" text-anchor="middle">记录权重编码、scale 与训练概率</text><text x="602" y="244" class="s" text-anchor="middle">记录权重编码、scale 与生成概率</text>
+<rect x="72" y="324" width="676" height="104" rx="13" fill="#273752"/>
+<text x="410" y="366" class="m" text-anchor="middle">在相同 token 位置比较概率</text><text x="410" y="402" class="s" text-anchor="middle">保留 BF16 参考；同时看采样 token 与全词表 KL</text>
+<text x="410" y="459" class="foot" text-anchor="middle">固定版本先验数值，再改变策略版本测陈旧度</text>
+</svg>
