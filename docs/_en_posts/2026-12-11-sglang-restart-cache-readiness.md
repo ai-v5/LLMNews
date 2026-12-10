@@ -1,6 +1,6 @@
 ---
 title: "Why Can the First Inference Batch Still Stall for Five Seconds?"
-date: 2026-12-11T07:30:00+08:00
+date: 2026-12-11T05:30:00+08:00
 summary: "SGLang repeated 11.94% fewer measurements after interrupted two-node tuning, but a warm cache did not cover one KDA compile variant."
 section: explainer
 label: "Inference Systems"
@@ -8,7 +8,7 @@ tags: [SGLang, FlashInfer, Inference, Cold Start]
 demo: false
 permalink: /en/2026/12/11/sglang-restart-cache-readiness/
 translated_on: "2026-12-11"
-source_sha256: "607f590672ff3360fb6b7de118d77328f720850b173a27f992f55d95260f0aa7"
+source_sha256: "a42889b66754856f92fc5f7e7836f19cc6d3c24256efa6eef5f85a814fe86dd5"
 sources:
   - title: "SGLang #56376: Managed multi-node autotune cache and validation"
     url: "https://github.com/sgl-project/sglang/pull/56376"
