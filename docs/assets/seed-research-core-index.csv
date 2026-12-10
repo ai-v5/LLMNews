@@ -1,5 +1,20 @@
 ﻿date_or_month,editorial_topic,title,primary_url,date_basis_or_artifact_type
+2026-12-09,Engineering,VeOmni v0.1.15,https://github.com/ByteDance-Seed/VeOmni/releases/tag/v0.1.15,Tagged framework release; not a new paper
+2026-12-09,Engineering,VeOmni: ROCm DeepSeek-V4 Lightning Indexer training,https://github.com/ByteDance-Seed/VeOmni/pull/1442,Post-tag merge; bounded training proxy and kernel measurements
+2026-12-09,Engineering,VeOmni: float8 training and rollout scale compatibility,https://github.com/ByteDance-Seed/VeOmni/pull/1543,Post-tag merge; fixed-checkpoint forward test
+2026-12-08,Engineering,VeOmni: Muon all-to-all temporary buffer lifetime,https://github.com/ByteDance-Seed/VeOmni/pull/1567,Merged implementation; synthetic memory benchmark
+2026-12-07,Engineering,VeOmni: DSpark detach_backbone option,https://github.com/ByteDance-Seed/VeOmni/pull/1554,Merged implementation; MTP-loss gradient isolation
+2026-12-07,Engineering,VeOmni: deterministic EP token permutation and reduction,https://github.com/ByteDance-Seed/VeOmni/pull/1548,Merged implementation; operator benchmark
+2026-12-07,Engineering,VeOmni: batched CPU Muon momentum offload,https://github.com/ByteDance-Seed/VeOmni/pull/1532,Merged implementation; offload and checkpoint tests
+2026-12-07,Adjacent ByteDance engineering,Pacta: Contract-Guided Agent for Big Data at ByteDance,https://arxiv.org/html/2612.10222v1,"arXiv v1 UTC submission; ByteDance, no Seed-team byline"
+2026-12-04,Adjacent ByteDance engineering,"Ouroboros: When to Write, Revise, and Retire",https://arxiv.org/html/2612.08291v1,arXiv v1 UTC submission; Rutgers and ByteDance collaboration
+2026-12-03,Engineering,KACoBench: Kernel-Algorithm Co-Optimization for Neural Network Inference,https://arxiv.org/abs/2612.05286v1,arXiv v1 UTC submission; ByteDance Seed joint work
+2026-12-03,Adjacent models,UniFlux: Flux Learns to Write,https://arxiv.org/html/2612.06439v1,arXiv v1 UTC submission; multi-institution ByteDance collaboration
+2026-12-02,Adjacent models,"NativeFOA: Representation, Editing, and Benchmarking for Spatial Audio",https://arxiv.org/abs/2612.03408,arXiv v1 UTC submission; ByteDance collaboration
+2026-12-02,Model analysis,SAE Interprets MoE v2,https://arxiv.org/abs/2611.08089v2,arXiv v2 UTC; revision of already indexed v1
+2026-12-02,Artifact update,GenFirst-EAR code and model artifact release,https://github.com/ByteDance-Seed/GenFirst/commit/138509545c,Official repository commit; not a new GenFirst paper
 2026-11-30,Adjacent models,VaRL: Value-assisted Reinforcement Learning for Diffusion Post-Training,https://arxiv.org/abs/2611.40610,arXiv v1; organization affiliation cross-check
+2026-11-26,Engineering,VeOmni: Ascend CANN DSA context parallelism,https://github.com/ByteDance-Seed/VeOmni/pull/1477,Merged implementation; later included in v0.1.15
 2026-11-25,Foundation algorithms,MoLT,https://arxiv.org/abs/2611.34923,arXiv v1; joint
 2026-11-18,Foundation algorithms,FlashMorph2: On-Policy Morphing into Hybrid Attention Models,https://arxiv.org/abs/2611.24809,arXiv v1
 2026-11-14,Engineering,OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training,https://www.usenix.org/system/files/osdi26-zhou-ziming.pdf,Official index date (not first-publication claim)
@@ -104,6 +119,7 @@
 2025-12-15,Adjacent models,Seedance 1.5 pro: A Native Audio-Visual Joint Generation Foundation Model,https://arxiv.org/abs/2512.13507,Official index date (not first-publication claim)
 2025-12-03,RL and agents,DAComp,https://arxiv.org/abs/2512.04324,arXiv v1; joint
 2025-12-02,Adjacent models,GR-RL: Going Dexterous and Precise for Long-Horizon Robotic Manipulation,https://arxiv.org/abs/2512.01801,Official index date (not first-publication claim)
+2025-12-02,Foundation algorithms,Understanding and Harnessing Sparsity in Unified Multimodal Models,https://arxiv.org/abs/2512.02351,arXiv v1 UTC submission; ByteDance Seed and University of Maryland
 2025-11-14,Foundation algorithms,Virtual Width Networks,https://arxiv.org/abs/2511.11238,arXiv v1; cited as related work by Qwen
 2025-11-13,Adjacent models,Depth Anything 3,https://arxiv.org/abs/2511.10647,arXiv v1
 2025-10-29,Foundation algorithms,Ouro: Scaling Latent Reasoning via Looped Language Models,https://arxiv.org/abs/2510.25741,arXiv v1; latest revision includes open checkpoints
