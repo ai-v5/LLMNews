@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="464" viewBox="0 0 760 464" role="img" aria-labelledby="t d">
+<title id="t">重启后的三道检查</title><desc id="d">调优方案与编译产物，分开验收</desc>
+<rect width="760" height="464" rx="22" fill="#f1f5f9"/>
+<g font-family="system-ui, 'Noto Sans CJK SC', sans-serif">
+<text x="32" y="43" font-size="28" font-weight="700" fill="#10223a">重启后的三道检查</text>
+<text x="32" y="70" font-size="18" fill="#40556b">调优方案与编译产物，分开验收</text>
+<rect x="32" y="91" width="696" height="81" rx="13" fill="#ffffff" stroke="#c2d2df"/>
+<circle cx="60" cy="117" r="15" fill="#126b6a"/>
+<text x="60" y="123" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">1</text>
+<text x="89" y="121" font-size="22" font-weight="700" fill="#10223a">各 rank 查询本地调优缓存</text>
+<text x="89" y="149" font-size="19" fill="#40556b">进程组比对同一 key：缺失或不一致 → 全组重测</text>
+<path d="M380 174v16m-5-6 5 6 5-6" stroke="#52677c" stroke-width="2" fill="none"/>
+<rect x="32" y="196" width="696" height="81" rx="13" fill="#ffffff" stroke="#c2d2df"/>
+<circle cx="60" cy="222" r="15" fill="#215486"/>
+<text x="60" y="228" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">2</text>
+<text x="89" y="226" font-size="22" font-weight="700" fill="#10223a">调优方案已选定</text>
+<text x="89" y="254" font-size="19" fill="#40556b">命中仅说明选了哪条路径，不保证内核已编译</text>
+<path d="M380 279v16m-5-6 5 6 5-6" stroke="#52677c" stroke-width="2" fill="none"/>
+<rect x="32" y="301" width="696" height="81" rx="13" fill="#ffffff" stroke="#c2d2df"/>
+<circle cx="60" cy="327" r="15" fill="#a85422"/>
+<text x="60" y="333" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">3</text>
+<text x="89" y="331" font-size="22" font-weight="700" fill="#10223a">eager 请求触发 KDA 变体</text>
+<text x="89" y="359" font-size="19" fill="#40556b">落在状态分块边界 → 无中间快照 → 缺失则编译</text>
+
+<rect x="32" y="402" width="696" height="42" rx="12" fill="#18314b"/>
+<text x="380" y="429" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="600">验收：关键路径首次合格输出，随后测延迟达标吞吐</text>
+</g></svg>
