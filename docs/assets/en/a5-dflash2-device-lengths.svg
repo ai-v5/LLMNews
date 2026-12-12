@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 375" role="img" font-family="system-ui, Noto Sans CJK SC, sans-serif">
+<rect width="920" height="375" rx="19" fill="#111f32"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#829eb9"/></marker></defs>
+<text x="26" y="42" fill="white" font-size="27" font-weight="730">After rejection, where do the lengths go?</text>
+<text x="26" y="69" fill="#aec1d8" font-size="15" font-weight="600">Same exact lengths; different points for attention-plan updates</text>
+<rect x="26" y="102" width="239" height="65" rx="10" fill="#1c3047" stroke="#77e5d4"/>
+<text x="38" y="127" fill="#77e5d4" font-size="17" font-weight="600">Verify draft tokens</text>
+<text x="38" y="150" fill="#dbe7f5" font-size="14" font-weight="450">Commit prefix; correct lengths</text>
+<rect x="304" y="102" width="264" height="65" rx="10" fill="#1c3047" stroke="#77e5d4"/>
+<text x="316" y="127" fill="#77e5d4" font-size="17" font-weight="600">Exact lengths on the NPU</text>
+<text x="316" y="150" fill="#dbe7f5" font-size="14" font-weight="450">Committed progress, not draft width</text>
+<path d="M265 134H300" fill="none" stroke="#829eb9" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="644" y="102" width="245" height="65" rx="10" fill="#1c3047" stroke="#77e5d4"/>
+<text x="656" y="127" fill="#77e5d4" font-size="17" font-weight="600">A5: update inside graph</text>
+<text x="656" y="150" fill="#dbe7f5" font-size="14" font-weight="450">CANN FlashAttention</text>
+<rect x="644" y="191" width="245" height="65" rx="10" fill="#1c3047" stroke="#b9adf8"/>
+<text x="656" y="216" fill="#b9adf8" font-size="17" font-weight="600">A3: rebuild before replay</text>
+<text x="656" y="239" fill="#dbe7f5" font-size="14" font-weight="450">FA3 / FlashAttention v3</text>
+<rect x="644" y="280" width="245" height="65" rx="10" fill="#1c3047" stroke="#ffc785"/>
+<text x="656" y="305" fill="#ffc785" font-size="17" font-weight="600">Fallback: wait for CPU copy</text>
+<text x="656" y="328" fill="#dbe7f5" font-size="14" font-weight="450">CP, KV transfer, other cases</text>
+<path d="M568 134H640" fill="none" stroke="#829eb9" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M568 143H606V223H640" fill="none" stroke="#829eb9" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M568 151H589V312H640" fill="none" stroke="#829eb9" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="26" y="217" fill="white" font-size="17" font-weight="650">Initialization checks both target and draft:</text>
+<text x="26" y="251" fill="#b8cde1" font-size="15" font-weight="500">QSA target; matching draft backend and supported builders.</text>
+<text x="26" y="296" fill="#77e5d4" font-size="15" font-weight="550">The hot path loses a wait, not an acceptance check.</text>
+</svg>
