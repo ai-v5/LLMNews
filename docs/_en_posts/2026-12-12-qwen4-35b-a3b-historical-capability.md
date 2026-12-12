@@ -1,7 +1,8 @@
 ---
 title: Which Older Flagship Is Qwen4-35B-A3B Closest To? Claude, GPT and DeepSeek Compared
 date: '2026-12-12T18:03:56+08:00'
-summary: 'Three lenses for historical comparisons: MMLU-Pro samples, Epoch science and math evaluations, and the Artificial Analysis Progress Index.'
+summary: Historical Qwen4-35B-A3B comparisons across MMLU-Pro, Epoch and AA, plus a scenario-based 2027 outlook for 100B–200B models.
+last_modified_at: "2026-12-12"
 section: explainer
 label: Model evaluations
 tags:
@@ -36,12 +37,27 @@ sources:
   url: https://github.com/deepseek-ai/DeepSeek-R1#deepseek-r1-evaluation
 - title: 'NIST/CAISI: historical DeepSeek evaluation'
   url: https://www.nist.gov/system/files/documents/2025/09/30/CAISI_Evaluation_of_DeepSeek_AI_Models.pdf
+- title: "Flash-Next official parameter counts"
+  url: https://huggingface.co/Qwen/Qwen3.8-Flash-Next
+- title: "AA: Flash-Next results on the same version"
+  url: https://artificialanalysis.ai/models/qwen3-8-flash-next
+- title: "AA: Qwen4 Max"
+  url: https://artificialanalysis.ai/models/qwen4-max
+- title: "AA: Kimi K3.1 Pro"
+  url: https://artificialanalysis.ai/models/kimi-k3-1-pro
+- title: "AA: Terra and Sonnet comparison"
+  url: https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-vs-gpt-6-1-terra
+- title: "AA: December 2026 frontier comparison"
+  url: https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-claude-fable-5-2
+- title: "Snell et al.: scaling test-time compute"
+  url: https://arxiv.org/abs/2408.03314
 permalink: /en/2026/12/12/qwen4-35b-a3b-historical-capability/
 translated_on: '2026-12-12'
-source_sha256: b5acad7537fde51eb296a6881dea5d0c017891510c987b07dcb42b8cd5c2656e
+source_sha256: 5397a71dff31ab8c1a6694ba33690e676513fe533d71573a1843c4092dcdafac
 ---
 
 If you have a workstation and want to know which older flagship this late-2026 open-weight model might replace, my first three comparison runs would be against **Claude Opus 4.5, GPT-5.2 High and DeepSeek V4 Flash 0731 Max**. Each is useful for a different reason. On the broader Artificial Analysis (AA) historical scale, Qwen sits closer to **Opus 4.7 Max, GPT-5.4 Xhigh and DeepSeek V4 Flash 0731 Max**. DeepSeek’s 0731 release shows up in both comparisons, which makes it the strongest starting point for a direct test.
+For the one-year outlook, [Section 5 gives the planning reference for 100B–200B models](#one-year-outlook): today’s **Qwen4 Max** in the base case, rather than Fable 5.2 or Astra 6.3 Max.
 
 | What you want to compare | Claude Opus | OpenAI GPT / o | DeepSeek |
 |---|---|---|---|
@@ -117,3 +133,32 @@ AA’s modern tasks make that distinction concrete. Qwen4 Xhigh versus **V4 Flas
 - **Local deployment:** The 35B / 3B name describes total and active parameters of the main language model. The card also lists **20B n-gram embedding and 2B MTP**. Fewer active parameters do not mean storing only 3B weights, and do not guarantee cheaper long tasks. Re-run tests with the quantization, reasoning effort and serving stack you will actually deploy; do not promise the BF16 or hosted scores.
 
 This article analyzes public evidence and does not rerun the closed- or open-weight models. Without a direct comparison on the same questions, effort conditions and item-level outputs, none of these analogies establish “equal intelligence.”
+
+## 5. One year out: which current model could 100B–200B match? {#one-year-outlook}
+
+**If I had to pick one model, I would benchmark the best 100B–200B general-purpose models at the end of 2027 against December 2026’s Qwen4 Max, around 43 points.** My planning range is **40–47**: Qwen4 Max is the central reference and Kimi K3.1 Pro is the upper end of the base case. An exceptional team might approach **GPT-6.1 Terra Max (51)** or even **Claude Sonnet 5.5 Max (55)**. I would not make that the delivery commitment.
+
+Freeze the comparison first: the forecast is for **December 2027**, against releases and effort settings available on **December 12, 2026**, using the same **AA Intelligence Index v5.0.2** scale. The 100B–200B limit is for **all weights in the deployed checkpoint**, including embedding, vision and MTP components carried in the deployment, not 100B–200B active parameters. This is about a few well-trained general-purpose models, not the market average or a promise that compatible weights will be published in 2027.
+
+| End-2027 scenario | December 2026 reference | What would put it in that tier |
+|---|---|---|
+| Conservative: **32–38** | [DeepSeek V4.1 Flash 1017 Max (32)](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017) to [Claude Haiku 5.5 Max (37)](https://artificialanalysis.ai/models/claude-haiku-5-5) | Better data and stronger short reasoning, but tool failures, rework on longer tasks and unfamiliar domains still cause misses. |
+| **Base case: 40–47, centered near 43** | [GLM-5.4 Max (42)](https://artificialanalysis.ai/models/glm-5-4) and [Qwen4 Max (43)](https://artificialanalysis.ai/models/qwen4-max), with [Kimi K3.1 Pro (47)](https://artificialanalysis.ai/models/kimi-k3-1-pro) at the top | Better than simply solving more math and coding questions: usable tools and error recovery across repositories and environments, with broad knowledge coverage. |
+| Upside: **48–55** | [GPT-6.1 Terra Max (51) to Claude Sonnet 5.5 Max (55)](https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-vs-gpt-6-1-terra) | Strong teacher trajectories, reinforcement learning on long tasks and inference-time verification all help, including on unseen problems and environments. |
+| Broad current-frontier parity: **64–65** | [GPT-6.3 Astra Max (64), Claude Fable 5.2 Max (65)](https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-claude-fable-5-2) | Not the one-year planning baseline. Matching a strong result on one test does not close the other gaps or justify an equal-budget replacement. |
+
+![Three 2027 scenarios and current frontier results on the fixed 2026 AA scale]({{ '/assets/en/qwen4-one-year-outlook.svg' | relative_url }})
+
+*Figure 2. Bars are judgment-based scenario ranges, not measured model results, fitted intervals or statistical confidence intervals. Dots are observed 2026 references. This is the AA Intelligence Index, not Figure 1’s Progress Index.*
+
+### Why center the estimate at 43 rather than 55 or 65?
+
+**Start with a current model within the size budget.** [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) has a 125B main model with 6B active, plus a 51B n-gram embedding and 4B MTP head. Those three reported components already total about 180B. Comparing the 125B alone against a complete checkpoint would be misleading. [AA measures it at 28](https://artificialanalysis.ai/models/qwen3-8-flash-next). Relative to that public anchor, the conservative case requires +4–10 points, the base case +12–19, and the midpoint of 43 requires +15; 64–65 would require +36–37. This exposes the assumptions, rather than extrapolating linearly from parameters or months. Qwen4-35B-A3B approaching GPT-5.4 on the historical index does not establish a fixed-size, one-generation-per-year rule.
+
+**Unpack two observable gaps.** In the same AA version, Flash-Next scores **24.2% / 16.3%** on **Terminal-Bench 4.1 / HLE-Diamond**. Qwen4 Max scores **47.5% / 44.9%**, a gain of **23.3 / 28.6 percentage points**. Yet FrontierCode 2.0 goes the other way, **27.1% versus 26.5%**. Reaching the 43-point tier need not mean improving every task by a similar amount. It requires closing clear weaknesses such as terminal execution and difficult unfamiliar questions. Further up, Kimi K3.1 Pro scores **68.2%** on the terminal test (above Astra Max’s **66.2%**) but only **37.3%** on HLE-Diamond (Astra Max **73.9%**, Fable 5.2 Max **80.2%**). Matching the frontier on a task can happen well before broad parity.
+
+**Transfer verifiable skills first, then improve reliability.** DeepSeek’s 32B distilled student reached 72.6% on AIME 2024 against o1-mini’s 63.6%, but scored 1691 versus 1820 in Codeforces rating and did not match the R1 teacher’s 79.8% on AIME. Some problem-solving techniques transfer, not all capabilities at once. Search, retries and regression tests can improve results when the model already has an appreciable chance of solving a task and a verifier can recognize success. Extra time alone does not solve the verification problem. [DeepSeek R1 evaluation](https://github.com/deepseek-ai/DeepSeek-R1#distilled-model-evaluation) · [Test-time compute research](https://arxiv.org/abs/2408.03314)
+
+**How to use this for planning:** For kernel optimization or short patches, use Qwen4 Max as the 2027 quality target and route hard cases to Astra. For unfamiliar repositories and open-ended work lasting hours, assess unassisted acceptance with equal tools and budgets, not how long the service can keep running. Use difficulty bands of 15/60/240 minutes of human work. For short jobs, measure correctness and speed; for long jobs, track recovery, rework, P95 completion time and cost per accepted result. If a ≤200B checkpoint reaches 51 under the same evaluator and approaches Terra’s cost and delivery rate across multiple blind task groups, revise the plan upward. **My default is to size local deployment for a Qwen4 Max tier, test an upside path toward Terra, and retain Fable/Astra as fallback.**
+
+These are forward scenarios, not training announcements, 2027 measurements or inferences of undisclosed parameter counts. Equal composite scores do not establish equal multimodal capability, inference cost or Persistent-style reliability on long tasks.
