@@ -1,7 +1,8 @@
 ---
 title: Qwen4-35B-A3B 相当于哪一代旗舰？对标 Claude、GPT 与 DeepSeek
 date: '2026-12-12T18:03:56+08:00'
-summary: 用 MMLU-Pro 抽样、Epoch 同名科学与数学评测、AA 跨年指数三把尺，找到可复核的历史对照版本。
+summary: 用 MMLU-Pro、Epoch 与 AA 对标 Qwen4-35B-A3B，并推演 100B–200B 模型到 2027 年底最可能赶上哪一款 2026 模型。
+last_modified_at: "2026-12-12"
 section: explainer
 label: 模型评测
 tags:
@@ -36,9 +37,24 @@ sources:
   url: https://github.com/deepseek-ai/DeepSeek-R1#deepseek-r1-evaluation
 - title: NIST/CAISI：DeepSeek 历史评估
   url: https://www.nist.gov/system/files/documents/2025/09/30/CAISI_Evaluation_of_DeepSeek_AI_Models.pdf
+- title: "Flash-Next 官方参数口径"
+  url: https://huggingface.co/Qwen/Qwen3.8-Flash-Next
+- title: "AA：Flash-Next 同版评测"
+  url: https://artificialanalysis.ai/models/qwen3-8-flash-next
+- title: "AA：Qwen4 Max"
+  url: https://artificialanalysis.ai/models/qwen4-max
+- title: "AA：Kimi K3.1 Pro"
+  url: https://artificialanalysis.ai/models/kimi-k3-1-pro
+- title: "AA：Terra 与 Sonnet 对比"
+  url: https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-vs-gpt-6-1-terra
+- title: "AA：2026 年 12 月旗舰对比"
+  url: https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-claude-fable-5-2
+- title: "Snell 等：推理时算力扩展"
+  url: https://arxiv.org/abs/2408.03314
 ---
 
 如果你手里只有一台工作站，想知道 2026 年底这款开放权重的 Qwen4-35B-A3B，大致能顶上哪一代旗舰，我会先给三个试用对标：**Claude Opus 4.5、GPT-5.2 High、DeepSeek V4 Flash 0731 Max**。这三个名字各有依据，但不是同一把尺子量出来的。按 Artificial Analysis（AA）的跨年综合尺，Qwen 更接近 **Opus 4.7 Max、GPT-5.4 Xhigh、DeepSeek V4 Flash 0731 Max**。两个榜单都指向同一个 DeepSeek 版本，因此这一组最适合先拿来对跑。
+如果把问题往后推一年，[第 5 节给出 100B–200B 的规划对标](#one-year-outlook)：基准是今天的 **Qwen4 Max**，不是 Fable 5.2 或 Astra 6.3 Max。
 
 | 想比较什么 | Claude Opus | OpenAI GPT / o | DeepSeek |
 |---|---|---|---|
@@ -114,3 +130,32 @@ High 的两个等量切片简单合计是 **85.5%（1,710 / 2,000）**。表中�
 - **本地部署：** 名字里的 35B / 3B 是主语言模型总参/激活口径；官方另列 **20B n-gram embedding 和 2B MTP**。少激活不代表只需存 3B 权重，也不保证长任务更便宜。拿自己准备部署的量化、推理档和服务框架重测，不直接承诺 BF16 或云端成绩。
 
 本文是对公开资料的分析，没有重新运行这些闭源或开权重模型。没有同卷、同档位和逐题输出的直接对跑，不应把任何一个历史对标写成“智能相同”。
+
+## 5. 往后推一年：100B–200B 会到今天哪一档？ {#one-year-outlook}
+
+**如果只能押一个型号，我押 2027 年底最强的一批 100B–200B 通用模型，综合更像 2026 年 12 月的 Qwen4 Max，约 43 分。** 用于规划的话，我会留 **40–47 分**：Qwen4 Max 是主对标，Kimi K3.1 Pro 是基准情景的上沿。做得特别好的团队可以冲 **GPT-6.1 Terra Max（51）**，甚至接近 **Claude Sonnet 5.5 Max（55）**，但我不会把那档写进交付承诺。
+
+把规则先定死：比较到 **2027 年 12 月**，参照物固定为 **2026 年 12 月 12 日**的模型和档位；分数都用同一套 **AA Intelligence Index v5.0.2** 作标尺。这里的 100B–200B 指**整个部署检查点的总参预算**，把嵌入、视觉组件和 MTP 等随部署携带的权重算进去，不是 100B–200B 激活。预测针对少数训练扎实的通用模型，不是市场平均值；也不假定 2027 年恰好有人发布符合尺寸与许可要求的权重。
+
+| 2027 年底情景 | 用 2026 年的谁作参照 | 为什么会落在这一档 |
+|---|---|---|
+| 保守：**32–38** | [DeepSeek V4.1 Flash 1017 Max（32）](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017) 到 [Claude Haiku 5.5 Max（37）](https://artificialanalysis.ai/models/claude-haiku-5-5) | 训练数据和短任务推理持续进步，但工具故障、长任务返工和生疏领域仍掉分。 |
+| **基准：40–47，中心约 43** | [GLM-5.4 Max（42）](https://artificialanalysis.ai/models/glm-5-4)、[Qwen4 Max（43）](https://artificialanalysis.ai/models/qwen4-max)；上沿是 [Kimi K3.1 Pro（47）](https://artificialanalysis.ai/models/kimi-k3-1-pro) | 不光数学和代码题做得更好；能在不同仓库和环境里稳定用工具、恢复错误，并保持广泛知识覆盖。 |
+| 乐观：**48–55** | [GPT-6.1 Terra Max（51）至 Claude Sonnet 5.5 Max（55）](https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-vs-gpt-6-1-terra) | 优质教师轨迹、长任务强化学习和推理时验证同时奏效，生题和陌生环境下的失败率也降下来。 |
+| 全面追平当前旗舰：**64–65** | [GPT-6.3 Astra Max（64）、Claude Fable 5.2 Max（65）](https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-claude-fable-5-2) | 不作为一年规划的基准。单项过线并不等于弱项也补齐，更不等于同预算下可以替换。 |
+
+![AA 固定 2026 标尺上，2027 年三种预测区间与当前旗舰]({{ '/assets/qwen4-one-year-outlook.svg' | relative_url }})
+
+*图 2：短条是分析情景，不是已有模型成绩、拟合区间或统计置信区间；圆点是 2026 年实测对标。这里只用 AA Intelligence Index，不跟图 1 的 Progress Index 混算。*
+
+### 为什么中心放在 43，而不是直接放在 55 或 65？
+
+**先拿今天同尺寸的模型作起点。** [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) 主模型 125B、激活 6B，另有 51B n-gram 嵌入及 4B MTP；这三项已合计约 180B，不应拿 125B 和其他模型完整检查点直接对比。[AA 实测是 28](https://artificialanalysis.ai/models/qwen3-8-flash-next)。以 28 为公开锚点，到保守档需要 +4–10 分，到基准档 +12–19 分，中心 43 是 +15 分；要到 64–65 则要 +36–37 分。这是**把假设算给读者看**，不是按参数或月份线性外推。尤其是 Qwen4-35B-A3B 在跨年指数上摸到了 GPT-5.4，并不构成「同尺寸每年追一代」的规律。
+
+**拆开两个能观察的能力缺口。** AA 同版评测里，Flash-Next 的 **Terminal-Bench 4.1 / HLE-Diamond** 是 **24.2% / 16.3%**；Qwen4 Max 是 **47.5% / 44.9%**，分别高 **23.3 / 28.6 个百分点**。但同在 AA 上，FrontierCode 2.0 却是 **27.1% 对 26.5%**。也就是说，打到 43 档不要求每项都比今天的同尺寸模型强一截，重点是把终端执行与陌生知识题等明显弱项补起来。再往上，Kimi K3.1 Pro 的终端任务到 **68.2%**（高于 Astra Max 的 **66.2%**），但 HLE-Diamond 只有 **37.3%**（Astra Max **73.9%**、Fable 5.2 Max **80.2%**）。这就是为什么「个别任务到旗舰水平」可以先发生，而全面追平要更久。
+
+**最可能的主路线是先压缩可验证能力，再练可靠性。** DeepSeek 的 32B 蒸馏学生在 AIME 2024 达到 72.6%，高于 o1-mini 的 63.6%，但 Codeforces 评级 1691 对 1820，且 AIME 没追上 R1 教师的 79.8%。这说明可迁移的是一部分解题能力。推理时加搜索、做多次尝试和回归测试能继续补分，前提是模型已有可观的解题概率，而且验收能区分对错；更长的运行预算本身解决不了这个问题。[DeepSeek R1 评测](https://github.com/deepseek-ai/DeepSeek-R1#distilled-model-evaluation) · [推理时算力研究](https://arxiv.org/abs/2408.03314)
+
+**工程上怎么用这个预测？** 要做算子优化或短代码修改，可以把 Qwen4 Max 当 2027 年的质量目标，把 Astra 放在困难样本的升级通道。对陌生仓库和数小时的开放任务，目标应是同工具、同预算下的无接管验收率，不是运行了多少小时。保留 15/60/240 分钟的人类任务难度分档；短任务看正确与快，长任务看中断恢复、返工、P95 交付时间与每件合格结果成本。如果后续一个 ≤200B 检查点在同一评测框架拿到 51 分，还能在多个盲测任务桶接近 Terra 的成本与交付率，再把规划往上调。**我的默认规划：按 Qwen4 Max 档做本地模型，按 Terra 档预留上探，保留 Fable/Astra 兜底。**
+
+本节是前瞻情景推演，不是模型训练公告、2027 实测结果或对未披露参数量的反推。相同综合分不承诺相同多模态能力、推理成本，或 Persistent 式长任务可靠性。
