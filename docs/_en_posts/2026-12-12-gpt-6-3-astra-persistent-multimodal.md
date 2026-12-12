@@ -1,6 +1,7 @@
 ---
 title: "GPT-6.3 Astra: When Native Media and Longer Reasoning Are Worth It"
 date: 2026-12-12T08:20:16+08:00
+last_modified_at: "2026-12-12"
 summary: "The launch post, system card, Tibo's comments and independent benchmarks tell different stories about media perception, long-running work, allowance and cost."
 section: explainer
 label: "Models and Engineering"
@@ -8,7 +9,7 @@ tags: [OpenAI, Astra, Multimodal, Agents, Kernel optimization]
 demo: false
 permalink: /en/2026/12/12/gpt-6-3-astra-persistent-multimodal/
 translated_on: "2026-12-12"
-source_sha256: "09e04a378e990b00ca8ae4586f1db02d38b12b85a42d208aa360134fb99e7a26"
+source_sha256: "46226a4187ccfb9e5468edca882f18c6a75a56a85f05b03d8e036f2732e7faa4"
 sources:
   - title: "OpenAI: Introducing GPT-6.3 Astra"
     url: "https://openai.com/index/introducing-gpt-6-3-astra/"
@@ -28,6 +29,18 @@ sources:
     url: "https://www.teapawt.net/thsottiaux/status/2131473806346813510"
   - title: "Artificial Analysis: launch-day benchmark results"
     url: "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence"
+  - title: "Codex: long-running work and Persistent"
+    url: "https://learn.chatgpt.com/docs/long-running-work"
+  - title: "OpenAI Help: Codex model-version requirements"
+    url: "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex"
+  - title: "Codex 0.177.3: released terminal command table"
+    url: "https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/tui/src/slash_command.rs"
+  - title: "Codex #67312: Persistent command on main"
+    url: "https://github.com/openai/codex/pull/67312"
+  - title: "Codex #67314: Goal routing on eligible models"
+    url: "https://github.com/openai/codex/pull/67314"
+  - title: "OpenAI API: background responses, polling and cancellation"
+    url: "https://developers.openai.com/api/docs/guides/background"
 ---
 
 OpenAI released GPT-6.3 Astra on December 11 in the US. Our [daily brief]({{ '/en/2026/12/12/ai-daily-gpt63-astra-swarms-s3ream/' | relative_url }}) covered its ability to reason directly about audio and video and work longer on a task. This article asks three practical questions: **What evidence can the model see that earlier workflows lost? When does extra time help the same model? What does the 3× subscription allowance have to do with the API bill?**
@@ -68,6 +81,32 @@ Sources: [launch post](https://openai.com/index/introducing-gpt-6-3-astra/), [AA
 **Kernel engineers should keep the two KernelGen comparisons separate.** The launch post’s 60.8→76.5 compares two modes of one model. [System card §2.1.3, Table 5](https://deploymentsafety.openai.com/gpt-6-3-astra) selects the highest observed result across tested budgets for each evaluation. Its KernelGen mean rubric scores are **76.92%** for 6.2 and **90.04%** for 6.3. The public materials do not provide a complete mapping to reproduce one set of figures from the other. The rubric covers correctness and performance relative to a reference. It is neither a mean speedup nor a GEMM result for B200 or Ascend. On NanoGPT, the card reports **42.87% / 89.43%** of baseline training time saved for 6.2/6.3 on a small-model task with one H100. On PostTrainBench Lite, the share of the performance gap closed moves from **74.79% to 73.22%**. Neither supports extrapolating a speedup to frontier model training.
 
 To accept a generated kernel, start both modes from the same reference with the same hardware, compiler and data. Develop on known shapes, then check correctness and performance on held-out shapes. Randomize execution order, separate compilation from steady-state performance, and finally test the real layer or application. **Cost and turnaround per accepted implementation, and the worst regression across shapes,** matter more than patch count. The system card also reports greater persistence past warnings or beyond user scope in some cases. Keep long tasks least-privileged and require human approval for purchases, public releases, deletions and production writes.
+
+## Persistent deep dive: how to hand off a long Codex task {#persistent-deep-dive}
+
+### One task, multiple experiments
+
+Fixed Max already gives the model a high reasoning budget. Persistent gives it **a goal it can test through successive actions**. For a kernel optimization, keep a reference implementation and error tolerance, try a candidate, run correctness and performance tests, read the results, then decide whether to iterate or deliver. Feedback can steer the same task. OpenAI says the desktop **Resting** state uses no model tokens between checks; resumed checks and actions use tokens. External test machines, sandboxes and tools follow their own billing rules. The diagram shows public behavior and suggested control points. OpenAI does not disclose the internal scheduling algorithm, how resting state is saved, or a guarantee of resuming after a local network disconnect. [Codex long-running work guide](https://learn.chatgpt.com/docs/long-running-work)
+
+![Persistent task states: try, verify, wait and stop]({{ '/assets/en/diagrams/astra-persistent-task-loop.svg' | relative_url }})
+
+### Three surfaces, three ways to verify the mode
+
+| Surface | How to confirm it is on | What not to assume |
+|---|---|---|
+| Codex mode in the ChatGPT desktop app | In **Settings → General**, enable **Persistent mode**. Under the composer, choose **GPT‑6.3 Astra**, then select **∞** beside the reasoning slider. Submit once the picker shows **Persistent** | The settings switch only exposes the control; the task still needs the mode selected. Existing permissions and approvals apply |
+| Codex CLI | As of 2026‑12‑12, **0.177.1** is the minimum version to select 6.3 Astra with ChatGPT sign-in, **not** a minimum version for Persistent. The checked stable **0.177.3** lacks the new `/persistent` command. Main adds it and routes `/goal` to the new mode on eligible models | Older `/goal` starts the original Goal workflow. Verify that the actual session explicitly shows Persistent before a long run; model selection alone does not prove it |
+| Responses API (beta) | Use `gpt-6.3-astra`, set `reasoning.experimental.persistent.deadline` to `"24h"`, include the hosted `clock` tool and leave `reasoning.effort` unset. The official example uses `background: true`; retain the response ID for polling or cancellation | `24h` is currently the only publicly supported setting. It is neither a fixed runtime, a cost cap nor GPU-hours. Background alone delivers the response asynchronously; it does not activate Persistent |
+
+Sources: [desktop steps](https://learn.chatgpt.com/docs/long-running-work#get-started), [CLI model-version requirements](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex), [0.177.3 command table](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/tui/src/slash_command.rs), main [#67312](https://github.com/openai/codex/pull/67312) and [#67314](https://github.com/openai/codex/pull/67314), [API parameters](https://developers.openai.com/api/docs/guides/persistent-reasoning), and [background responses](https://developers.openai.com/api/docs/guides/background). API integrations should handle cancellation and timeouts independently. After canceling a response, check or stop any external jobs launched by the application separately.
+
+### When it pays: start at Max, escalate the jobs that get stuck
+
+For a kernel experiment, pin the starting code, permissions, hardware, compiler and checks. Compare three arms: **one Max attempt, repeated Max attempts with the same resource budget as Persistent, and one Persistent attempt**. Hold out shapes for acceptance so the model cannot merely tune to the development samples. Measure time to first accepted artifact, candidate count, tool/compile/device time, total cost and timeout rate. Include failures in the denominator. Longer generation does not establish better work when there is no automated check.
+
+If an attempt costs `C` on average and passes acceptance with probability `p`, the long-run cost per accepted result is roughly `C/p`. Use the AA figures above, **$6.13 and $18.53**, just to illustrate the arithmetic. If the same **3.02×** cost ratio applies to a given workload and accepted results have equal value, Persistent needs more than **3.02×** the pass rate to be cheaper. If Max already passes more than roughly **33%**, even 100% acceptance cannot erase that cost gap through pass rate alone. **AA’s overall index is not a pass rate.** This is an illustrative break-even, not a measured threshold. Good escalation candidates are costly failures where the model can still obtain new evidence and the result is valuable enough to justify the extra spend.
+
+A trial brief you can copy: **“Make changes only in a scratch worktree. Run the baseline first, then try at most three approaches. Record the hypothesis, commands and measurements for each. Verify on held-out shapes. Stop on success, or after two consecutive trials without new evidence. Return the diff and logs without committing or publishing.”** A prompt expresses intent; it does not enforce a hard spending limit. For a hard cap, control tools, external resources and cancellation outside the model. Check the mode before launch, and check the deliverable at acceptance.
 
 ## 4. Why the bill can nearly double at unchanged base prices
 

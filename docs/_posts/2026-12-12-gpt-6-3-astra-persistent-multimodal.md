@@ -1,6 +1,7 @@
 ---
 title: "GPT-6.3 Astra 深度解读：能听懂视频，也能做更久，什么时候值得用？"
 date: 2026-12-12T08:20:16+08:00
+last_modified_at: "2026-12-12"
 summary: "对照 OpenAI 发布稿、系统卡、Tibo 的公开发言和独立评测，拆开音视频理解、长时推理、用量与任务成本。"
 section: explainer
 label: "模型与工程"
@@ -25,6 +26,18 @@ sources:
     url: "https://www.teapawt.net/thsottiaux/status/2131473806346813510"
   - title: "Artificial Analysis: launch-day benchmark results"
     url: "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence"
+  - title: "Codex：长任务与 Persistent"
+    url: "https://learn.chatgpt.com/docs/long-running-work"
+  - title: "OpenAI 帮助：Codex 模型版本要求"
+    url: "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex"
+  - title: "Codex 0.177.3：已发布终端命令表"
+    url: "https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/tui/src/slash_command.rs"
+  - title: "Codex #67312：主线新增 Persistent 命令"
+    url: "https://github.com/openai/codex/pull/67312"
+  - title: "Codex #67314：主线接通适用模型的 Goal 转接"
+    url: "https://github.com/openai/codex/pull/67314"
+  - title: "OpenAI API：后台响应、查询与取消"
+    url: "https://developers.openai.com/api/docs/guides/background"
 ---
 
 OpenAI 在美国时间 12 月 11 日发布 GPT-6.3 Astra。同日的[简讯]({{ '/2026/12/12/ai-daily-gpt63-astra-swarms-s3ream/' | relative_url }})说了它能直接理解音视频、也能把一个任务做得更久。这篇要回答三个上手问题：**什么信息以前会丢、现在能看见？同一个模型多花时间，哪类题会做得更好？订阅说的 3 倍和 API 账单又有什么关系？**
@@ -65,6 +78,32 @@ OpenAI 在美国时间 12 月 11 日发布 GPT-6.3 Astra。同日的[简讯]({{ 
 **算子工程师尤其要分开看两组 KernelGen 数。** 发布稿的 60.8→76.5 是同一模型的两个模式；[系统卡 §2.1.3 表 5](https://deploymentsafety.openai.com/gpt-6-3-astra)按各评测所测预算中的最高观察结果选数，KernelGen 的平均评分细则得分是 6.2 的 **76.92%**、6.3 的 **90.04%**。公开资料没给这两处数字的完整复算映射，不能混着算代际或模式增益。评分包含正确性和相对基线的性能改善，不等于平均加速倍率，也不是 B200/昇腾上的 GEMM 成绩。系统卡的 NanoGPT 指标是单 H100 上特定小模型训练目标的基线耗时节省比例，6.2/6.3 为 **42.87% / 89.43%**；而 PostTrainBench Lite 的性能差距填补比例从 **74.79% 到 73.22%**。拿一个小训练回路的突破来推算前沿模型训练能提速多少，没有证据。
 
 一个实际的算子验收方式：让两个模式从同一参考实现出发，在同一硬件、编译器和样本下，用已知形状开发，对未见形状做正确性和性能留出测试；随机化运行顺序，分开记录编译时间和稳定运行速度；最后再测真实层或端到端任务。**每个通过验收的实现花多少钱、隔多久能交付、最差形状退化多少**，比模型提交了几个补丁更重要。系统卡同时报告模型有时更容易越过警告或做超出请求的事。长任务应默认权限最小化，购买、公开发布、删除及生产写入应由人批准；更长时间不能替代边界和人工验收。
+
+## Persistent 专项：怎样把长任务交给 Codex {#persistent-deep-dive}
+
+### 工作方式：一轮任务，多次试验
+
+用固定 Max 时，你已经给了模型较高的推理预算；用 Persistent 时，给的是**一个能在多轮行动里反复验证的目标**。例如优化一个算子：先留住参考实现和误差阈值，改一版实现，跑正确性与性能测试，读结果，再决定是继续优化还是交付。中途有反馈可以把它带回原任务；桌面显示 **Resting** 时，官方说等待期间不消耗模型 token，恢复检查和行动时才消耗。外部测试机、沙盒或工具是否仍在计费，要看各自服务。图中画的是公开行为和建议的控制点，OpenAI 没公开它的内部调度算法、休眠状态如何落盘，也没有把本机断网后的续跑作为这里的保证。[Codex 长任务指南](https://learn.chatgpt.com/docs/long-running-work)
+
+![Persistent 长任务状态图：试验、验收、等待与停止]({{ '/assets/diagrams/astra-persistent-task-loop.svg' | relative_url }})
+
+### 三个入口，认准各自的开关
+
+| 入口 | 怎么确认真的开了 | 哪些不能想当然 |
+|---|---|---|
+| ChatGPT 桌面端的 Codex 模式 | **设置 → 通用 → Persistent mode**，再到输入框下选 **GPT‑6.3 Astra**，点推理滑块旁的 **∞**。看到 **Persistent** 标签后再提交 | 设置页的开关只是显示入口；任务仍要选中这个模式。原有权限与审批规则继续生效 |
+| Codex CLI | 截至 2026‑12‑12，**0.177.1** 是 ChatGPT 登录后选择 6.3 Astra 的最低版本，**不是** Persistent 的最低版本。已查的稳定版 **0.177.3** 没有新的 `/persistent`；主线才合入该命令和适用模型的 `/goal` 转接 | 老版本的 `/goal` 会进入原来的 Goal 工作流。先看实际会话是否明确显示 Persistent，再跑长任务；不要按能选 Astra 就推断模式可用 |
+| Responses API（beta） | 用 `gpt-6.3-astra`，设 `reasoning.experimental.persistent.deadline` 为 `"24h"`，加 hosted `clock`，不设 `reasoning.effort`。官方示例用 `background: true`，可保存响应 ID 查询或取消 | `24h` 是目前唯一公开支持的配置值，不是固定运行 24 小时、费用上限或 GPU 小时。后台响应只是异步交付；只设 `background` 没有打开 Persistent |
+
+核对：[桌面步骤](https://learn.chatgpt.com/docs/long-running-work#get-started)、[CLI 模型版本要求](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)、[0.177.3 命令表](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/tui/src/slash_command.rs)、[主线 #67312](https://github.com/openai/codex/pull/67312) 与 [#67314](https://github.com/openai/codex/pull/67314)、[API 参数](https://developers.openai.com/api/docs/guides/persistent-reasoning)和[后台响应指南](https://developers.openai.com/api/docs/guides/background)。API 集成还应给取消和超时留独立控制；取消模型响应后，应用自己启动的外部作业也应单独检查或停止。
+
+### 怎样算出值不值：先跑 Max，只升级确实卡住的任务
+
+拿算子实验作例子：固定起始代码、工具权限、硬件、编译器和检查脚本，比较三组：**一次 Max、同资源预算下多次 Max、一次 Persistent**。预先划出未见形状作验收，别让模型只调到开发样本上更快。记录首个合格产物时间、候选数、工具/编译/设备时间、总成本与超时率，并把失败计入分母。没有自动验收时，长时间生成并不能说明做得更好。
+
+把每次尝试的总成本记为 `C`、验收通过率为 `p`，长期平均每个合格结果约花 `C/p`。只用上文 AA 的 **$6.13 和 $18.53** 演示量级：若某个任务类价差也恰好是 **3.02 倍**，且两种模式产物价值相同，Persistent 要靠通过率超过 Max 的 **3.02 倍**才能更省；若 Max 已超过约 **33%**，即使 Persistent 通过率到 100%，也无法只靠成功率抹平这组价差。**AA 综合分不是通过率**，这些是算账示例，不是实测临界点。真正值得试的常是普通档反复卡住、模型还能获取新证据、而且完成价值高于额外成本的任务。
+
+一个可复制的试用要求：**“只在临时工作树里改动。先跑通基线；最多尝试三种方案。每轮记下假设、命令和测量。保留独立形状复验；通过就停，连着两轮没有新证据也停。只交差异和日志，不提交或发布。”** 这是任务指令，不是硬性费用限制；需要硬限额时应由运行方控制工具、外部资源与取消。看见模式已开启，再看交付是否通过验收，这两步缺一不可。
 
 ## 四、同价上线，为什么账单还是可能翻倍？
 
