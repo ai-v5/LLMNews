@@ -6,9 +6,10 @@ section: explainer
 label: "World models"
 tags: [JEPA, Robotics, Compute]
 demo: false
+last_modified_at: "2026-12-15"
 permalink: /en/2026/12/15/jepa-breakthrough-world-model-compute/
 translated_on: "2026-12-15"
-source_sha256: "0789a2382223381fb03a71e481ec7663127265845d2f3b9d30a9ca1c4ff3a227"
+source_sha256: "20730b40a0579d1f31d92f0940ff5ddcf381e0fef4cb8d8545b6f0ea484f651a"
 sources:
   - title: "Public mirror of Junhan Sun's X post"
     url: "https://teapawt.org/DavidSunok47/status/2132123317746499813"
@@ -40,6 +41,14 @@ sources:
     url: "https://arxiv.org/abs/2610.39302"
   - title: "WARP-JEPA: amortized planning and failure modes"
     url: "https://arxiv.org/html/2611.10806v1"
+  - title: "Junhan Sun's December 13 reply on X"
+    url: "https://x.com/DavidSunok47/status/2132133109256913271"
+  - title: "LeCun's 2022 position paper on autonomous machine intelligence"
+    url: "https://openreview.net/forum?id=BZ5a1r-kVsf"
+  - title: "Google DeepMind: RT-2 represents actions as tokens"
+    url: "https://deepmind.google/blog/rt-2-new-model-translates-vision-and-language-into-action/"
+  - title: "DreamerV3: latent world model and action policy"
+    url: "https://www.nature.com/articles/s41586-025-08744-2"
 ---
 
 Evidence checked at **08:07 Beijing time (UTC+8), December 15, 2026**. We distinguish author-reported experiments, conclusions drawn from papers, and our illustrative calculations.
@@ -83,7 +92,27 @@ Against actor-assisted CEM, Direct improves planner latency by about **308–379
 
 **The test denominator matters.** Under the older official protocol, **38.38%** of eligible Cube pairs already met the success threshold at the start and a random controller scored **49.00%**. The authors' CLEAR-LeWM Moderate protocol removes initially solved pairs and changes sampling: random drops to **15.67%** and task-specific Direct still scores **100%**. The same table did not run Direct under Strict, so it does not establish stricter pose or hold-time performance. A separate shared four-task encoder scored **91.22%** in Direct mode and **90.53%** with Guarded A. Verification can make control worse, and neither number is the task-specific 95.61%. The real-robot bell experiment scored **24/40**, after training on **16,000 simulated episodes** with no real-robot fine-tuning. Its **15–16 ms** on an RTX 5060 is still planner-side. Transfer to hardware is encouraging but narrow.
 
-## 3. What would change first?
+<h2 id="llm-architecture-debate">3. When someone says “LLMs are the wrong path,” which layer do they mean?</h2>
+
+Junhan Sun wrote **“LLMs really are the wrong path”** in a [follow-up on X](https://x.com/DavidSunok47/status/2132133109256913271) at **23:18 Beijing time on December 13**. He did not say that Transformers had been proved wrong. It was a judgment about the research direction, with no specified task, compute budget, or replacement model. [LeCun's 2022 position paper](https://openreview.net/forum?id=BZ5a1r-kVsf) had proposed an architecture for autonomous systems in which perception, memory, prediction, cost assessment, and action can be separate modules. It is a research proposal, not an experiment disproving LLMs.
+
+![Three different layers: Transformer backbone, predictive training objective, and closed-loop control]({{ '/assets/en/diagrams/jepa-llm-architecture-layers.svg' | relative_url }})
+
+**First, the backbone: this is not an indictment of attention.** A Transformer describes how sequence elements exchange information. JEPA describes what to predict and where the target comes from. I-JEPA uses a ViT, so a Transformer can implement a JEPA. Autoregression only says that predictions are made sequentially. A JEPA world model can feed each predicted **latent state** into the next step without generating text.
+
+**Second, the training objective: continuing text does not guarantee prediction under intervention.** Language pretraining mainly fits the probability of the next token given the preceding ones. Writing code or natural language requires emitting the right symbols, so this objective is well suited to it. A robot needs something different: if it pushes the cup left instead of right, will the cup fall? That requires conditioning on possible actions, retaining contact and risk information, and checking predictions against outcomes. Text statistics alone do not **guarantee** the right dynamics, but that does not imply LLMs cannot reason. Give an autoregressive model observations, action data and feedback and it can learn control too; [RT-2](https://deepmind.google/blog/rt-2-new-model-translates-vision-and-language-into-action/) emits robot actions as tokens. Conversely, JEPA embeddings cannot guarantee causal accuracy without appropriate action coverage.
+
+**Third, system design: writing a plan does not ensure execution and recovery.** Letting one language model produce actions directly is different from letting it hand intent to a predictor and controller. When asked to move a cup to the table edge without dropping it, a language module can interpret the goal, vision and history can identify slip and occlusion, a predictor can try possible actions, a cost or constraints module can reject unsafe outcomes, and a controller can execute a short chunk and observe again. Familiar cases need not trigger search; uncertain or out-of-distribution cases can use verification, fallback or a stop. This division is not unique to JEPA. [DreamerV3](https://www.nature.com/articles/s41586-025-08744-2) uses a differently trained latent world model with reconstruction, a policy, and a value model.
+
+### What do “109M beats 72B” and “42× fewer samples” establish?
+
+[Balestriero and LeCun's paper, Section 2 and the vision-language experiments](https://arxiv.org/html/2610.39302v1) studies **whether representations align up to a rotation**, not general intelligence. The theorem is idealized: for example, positive pairs in different modalities relate the same world states, and a whitened JEPA satisfies a spectral-gap condition. It is not a guarantee for arbitrary real-world text-image pairs.
+
+One comparison uses **109M** encoders and texts from the same corpus. Good views are multiple descriptions of the same scene. The JEPA reaches WIT alignment **0.109** with **21.6 million samples**, versus **0.111** for next-token prediction with **900 million samples**. That is about **42×** in samples but **14×** in text tokens because the JEPA sample reads three texts. The training recipes differ, and the paper did not score an earlier checkpoint of that next-token baseline. Comparisons with language models up to 72B are about that particular image-text alignment test, not 109M parameters achieving 72B-level coding, reasoning, or control.
+
+**A better formulation: next-token prediction is a useful objective for generating content, but it does not guarantee a world state suited to closed-loop decisions.** To show that today's route is wrong, compare **an autoregressive action model, an action-conditioned JEPA controller, and a language planner paired with a world model** on the same unseen tasks, with the same sensory inputs and action-data budget. Measure success, retries, P99, training FLOPs, and energy per successful task. Public results justify the comparison, not a blanket winner.
+
+## 4. What would change first?
 
 **Robotics is the most plausible first beneficiary.** A fast local policy handles common actions, slower verification or planning takes over when confidence drops, and a language model interprets instructions and decomposes goals. The useful test is closed-loop control under new objects, cameras, lighting and recovery conditions, not simply replaying a demonstration.
 
@@ -93,7 +122,7 @@ Against actor-assisted CEM, Direct improves planner latency by about **308–379
 
 **For multimodality, the opportunity is alignment and decoding on demand.** [VL-JEPA](https://arxiv.org/abs/2512.10942v2) reports **50% fewer trainable parameters** in its specified matched-encoder/data comparison, and about **1/2.85** as many decode operations with selective decoding in the corresponding experiment, not a 2.85× system speedup. A separate [cross-modal alignment study](https://arxiv.org/abs/2610.39302) reports **42× sample efficiency** on its corpus and alignment metric. Its theorem depends on assumptions such as good views. Better alignment is not better general QA, coding or execution, and is not 42× fewer FLOPs. There is no matched-quality evidence here that JEPA replaces general generation models such as GPT, Claude or Gemini.
 
-## 4. Separate training, online planning, and hardware
+## 5. Separate training, online planning, and hardware
 
 **Foundation training.** [LeWorldModel v3](https://arxiv.org/abs/2603.19312v3) reports about **15M parameters** and single-GPU training in hours, a small-task reference rather than a general recipe. [V-JEPA 2](https://ai.meta.com/research/publications/v-jepa-2-self-supervised-video-models-enable-understanding-prediction-and-planning/) pretrains on **over one million hours** of web video, then fits its action model on **under 62 hours** of DROID robot video. The second number is not the foundation-training bill. [RoboJEPA](https://arxiv.org/html/2610.10515) freezes its visual encoder and scales predictors from **22M to 8B** across data from **12 robot embodiments**. It reports **2×10¹⁹ to 9.5×10²² FLOPs**, counting per-size compute per step times steps, not a universal 6ND estimate. At 256 devices with a 1 PFLOP/s peak each and 40% effective utilization, the upper figure takes about **10.7 days** in a unit conversion. This is not the authors' measured fleet, wall-clock, or full visual-foundation cost.
 
@@ -103,7 +132,7 @@ Within that same 8B RoboJEPA predictor, [Appendix J.4](https://arxiv.org/html/26
 
 **Hardware and deployment.** Video pretraining puts pressure on storage reads, decode and augmentation, H2D, visual tokens, and distributed synchronization. RoboJEPA groups GPUs by view count and resolution and adjusts batch size to balance step times. Doubling both spatial dimensions with fixed patches and frame count makes roughly **4×** as many tokens; only the dense global attention-score term grows by about **16×**, not necessarily total training FLOPs. On-device priorities include resident weights, peak activations, camera ingest, low-batch bandwidth, and power. **8B × 2 B ≈ 16 GB** counts BF16 predictor weights only, excluding the encoder and working memory. Multiply deployment cost by fleet size and replanning frequency: cheaper individual calls need not lower total demand.
 
-## 5. What evidence should change hardware plans?
+## 6. What evidence should change hardware plans?
 
 Use the same vision backbone, data, control frequency and offered load for **full search / direct control / direct control with a bounded verifier**. Stratify held-out objects, locations, embodiments, longer tasks and recovery. Freeze scoring and report stops and timeouts separately. Measure three denominators:
 
