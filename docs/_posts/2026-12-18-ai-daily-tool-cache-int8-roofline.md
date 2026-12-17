@@ -3,7 +3,7 @@ title: "AI 日报｜工具约束不必重做，INT8 两份实现也可能一起�
 summary: "追踪 SGLang 缓存、Ascend 量化与专家计数、Megatron 测试隔离，以及单点校准的推理估算。"
 label: "AI 动态"
 tags: [推理系统, 算子, 训练系统]
-date: 2026-12-18T07:30:00+08:00
+date: 2026-12-18T05:30:00+08:00
 section: daily
 demo: false
 sources:
