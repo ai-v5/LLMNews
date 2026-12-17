@@ -3,12 +3,12 @@ title: "AI Daily | Caching tool constraints, auditing INT8, and calibrating deco
 summary: "SGLang caching, Ascend quantization and expert counting, Megatron test isolation, and one-point calibration for serving estimates."
 label: "AI News"
 tags: [Inference systems, Operators, Training systems]
-date: 2026-12-18T07:30:00+08:00
+date: 2026-12-18T05:30:00+08:00
 section: daily
 demo: false
 permalink: /en/2026/12/18/ai-daily-tool-cache-int8-roofline/
 translated_on: "2026-12-18"
-source_sha256: "6cbbdcf94db6e00f042e7e9362c70b33cc379589e18d9df2b49cfb6009aff513"
+source_sha256: "333fe8b71df95ebfad9978d549cd0c396f37f57f9fb79e32cbc2dda52baa"
 sources:
   - title: "SGLang schema"
     url: "https://github.com/sgl-project/sglang/pull/47018"
