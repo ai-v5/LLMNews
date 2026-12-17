@@ -8,7 +8,7 @@ section: daily
 demo: false
 permalink: /en/2026/12/18/ai-daily-tool-cache-int8-roofline/
 translated_on: "2026-12-18"
-source_sha256: "333fe8b71df95ebfad9978d549cd0c396f37f57f9fb79e32cbc2dda52baa"
+source_sha256: "7031333fe8b71df95ebfad9978d549cd0c396f37f57f9fb79e32cbc2dda52baa"
 sources:
   - title: "SGLang schema"
     url: "https://github.com/sgl-project/sglang/pull/47018"
