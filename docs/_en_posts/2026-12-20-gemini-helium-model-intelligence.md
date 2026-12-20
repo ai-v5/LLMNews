@@ -22,7 +22,7 @@ sources:
     url: "https://github.com/ai-v5/LLMAgentBench/pull/70"
 permalink: /en/2026/12/20/gemini-helium-model-intelligence/
 translated_on: "2026-12-20"
-source_sha256: "7a417ef108bea828d7ad145ab1c4b2cbb0389d84f84168ad1ef9896a61805b15"
+source_sha256: "66117f255d54dd50804a0451846efdc8d1cfbd3a417899e1675be12a9771eb06"
 ---
 
 **Helium's real achievement is making some formerly flagship-tier work attractive at lower cost and higher volume.** On Artificial Analysis (AA) v5.1 it ties Claude Opus 5.5 Max at 55 with roughly one-third of the benchmark cost. But Astra, Fable and Neon still lead the composite, and Sol is considerably cheaper at a nearby score. The useful question is which workflows can move down a tier, not which model wins every job.
@@ -33,9 +33,21 @@ Google released `gemini-helium` on December 18. The [model card](https://deepmin
 
 AA lists $1.50/$7.50 per million uncached input/output tokens and $0.075 for cached input. Unit prices are the same as Hydrogen. At a score of 50, default Helium high costs $2.28 versus $3.61 for Hydrogen xhigh (about 37% less). Moving Helium from high to xhigh adds about 67% to benchmark cost for five index points. Both can be good operating points; they are not one default service profile.
 
-## Parameter count: lineage is not a measurement
+## How large is Helium? Three scenarios, three different kinds of evidence
 
-Neither the total nor the parameters activated per token are disclosed. The official card refers readers back to Hydrogen for architecture and implementation; “adapted from” does not establish identical widths, expert counts or routing. A price-based proxy gives the same number for Helium and Hydrogen if price and assumptions are the same. That is a property of the estimator, not confirmation of size. Latency also depends on batching, numerical formats, placement, cache reuse and decoding. For sensitivity only, 247 tok/s and hypothetical 40B versus 100B active parameters imply approximately 19.8 versus 49.4 TFLOP/s from the rough (2P) linear-weight term alone. Attention, padding and speculative work are omitted. No API measurement here selects between the scenarios or supports a numerical bound.
+**Google has not disclosed Helium's total or active parameter count.** For capacity sensitivity, I would start with 300B total / 15B active as a low-confidence working case, then test 187.5B total / 18.75–62.5B active as a different case. The site's price rule produces 1.68T / 77.8B, which is useful as a stress case, not as the actual model size.
+
+The [official Helium model card](https://deepmind.google/models/model-cards/gemini-helium/) says it was adapted from Hydrogen. The official lineage continues **Helium ← Hydrogen ← Carbon ← Argon**, with [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/) explicitly described as a sparse MoE. That lineage does not verify unchanged expert counts, routing top-k, widths or layer counts. Both external parameter estimates below refer to Hydrogen; carrying them over assumes the Helium adaptation did not materially change the parameter structure.
+
+| Assumption | Total | Active | What this actually supports |
+|---|---:|---:|---|
+| [AI BENCHY catalog](https://aibenchy.com/model/google-gemini-helium-xhigh/) | 300B | 15B | Low-confidence Flash-family analogy for Hydrogen; one planning case |
+| [EcoLogits 0.12.0](https://github.com/mlco2/ecologits/blob/0.12.0/ecologits/data/models.json) release `models.json` | 187.5B | 18.75–62.5B | Hydrogen energy-model inputs, explicitly marked as unreleased architecture; not measured confidence limits |
+| [This site's 0.8× price proxy](/LLMNews/en/2026/12/02/frontier-top30-model-parameters/) | ~1.68T | ~77.8B | Applying the rule to $7.50 per million output tokens; identical prices make the result identical for Hydrogen, not the weights |
+
+**These are not endpoints of a credible interval.** The first two are assumptions about one predecessor, not independent Helium weight inspections. The third mixes hardware economics, utilization and commercial pricing; it is not an upper bound. Total and active size can move in opposite directions: more, narrower experts can increase resident weight storage while reducing per-token compute.
+
+At one byte per parameter the three cases imply approximately **300 GB, 187.5 GB and 1,680 GB** of bare weights per replica, before scales, KV cache and runtime overhead. At [AA's](https://artificialanalysis.ai/models/gemini-helium) roughly 247 output tok/s, the linear-weight term `2 × active parameters × output rate` yields approximately **7.4, 9.3–30.9 and 38.4 TFLOP/s**. These are arithmetic terms normalized by the observable output rate, not measured Google hardware load. An API speed does not expose per-replica batching, internal reasoning and speculative work, attention, or routing. A reliable shard index and expert/top-k configuration could constrain total and active counts separately; a serving sweep with known hardware, precision and batching would offer only indirect constraints.
 
 ## One benchmark version, different trade-offs
 
