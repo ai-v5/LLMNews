@@ -18,7 +18,7 @@ sources:
     url: "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows"
 permalink: /en/2026/12/20/skydive-realtime-desktop-inference/
 translated_on: "2026-12-20"
-source_sha256: "235092aa40475a9f7bc237b71f5e0479559ca278590d2d900f203d27f7282bcc"
+source_sha256: "1a8fc85d206c266ece1483759e8dc1061653319117e575e979f40f2a7dc8e75c"
 ---
 
 OpenAI’s Skydive is a desktop product around **GPT‑6.1 Terra**, not a newly disclosed checkpoint. The interesting change is the control loop: screen observation, speech, inference and computer actions no longer take turns waiting on each other.
@@ -60,6 +60,54 @@ At 100 sessions, one minute of the illustrative retained history leaves about 1.
 OpenAI confirms changes to streaming ingest, the desktop bridge, and synchronous safeguards. Reusing unchanged-frame work, prioritizing fresh observations, preserving session state, scheduling small batches by deadline, and separating vision processing from action generation are plausible designs, **not vendor disclosures**. Test the downside as well: small text can be lost, a changed popup can invalidate an action, and a disaggregated pipeline can add queues.
 
 For acceptance, compare matched tasks, permissions and success criteria on local and slow links, multi-display and high-DPI setups, passive listening and active clicks, and ordinary versus approval-gated actions. Log time to the **first correct committed action**, P50/P95/P99 feedback time, late actions after takeover, retries and acceptable tasks per hour or joule. The decision metric is correct, useful work within the latency budget.
+
+## Sizing 100 live sessions with public Ascend 950DT specifications
+
+**Compressed video is not what forces a 100GbE NIC. Sending raw decoded frames across hosts, or turning every frame into hundreds of context tokens, is what raises the requirements.** In the 100-session example below, 1080p30 at 2 Mb/s per stream needs **0.20 Gb/s** compressed ingress. Software decode and sampled-frame preprocessing budget **32–65 physical CPU cores**. Passing NV12 at five selected fps costs **1.56 GB/s H2D**, but at 256 tokens per selected frame the trunk receives **128,000 extra tokens/s**, the video-side arithmetic is **3.52–3.92 PFLOP/s**, and ten seconds of added visual KV can occupy **39–313 GiB**.
+
+**These are calculations based on public information, not Skydive disclosures, Ascend system measurements, or model-specific claims about Terra or 1214.** The [Ascend 950 architecture white paper, Table 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13) lists 96/144 GB memory, 4 TB/s on-chip memory bandwidth, BF16 Cube peaks of 378/432/486 TFLOP/s, PCIe up to Gen5 ×16, and shared UBoE ports. Here 432 TFLOP/s is a compute reference and 96 GB a capacity reference, not a claim about one orderable pairing, host topology or sustained bandwidth. [Huawei Cloud A5 documentation](https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0002.html) describes a 96 GB form. External Ethernet, PCIe, on-device memory and UBoE are distinct paths. UBoE ports are not a host RoCE NIC, and 4 TB/s is not H2D. Network numbers are per direction; GB/s is decimal and KV uses GiB.
+
+```text
+Client: compressed 1080p30
+  → Ethernet ingress → Host: unpack and decode reference chain → select freshest changed frame
+  → local PCIe H2D → NPU: visual encoder → incremental trunk prefill → KV → action
+  → optional cross-host boundary: prefer compressed video; send raw frames or KV only if needed
+```
+
+### NIC and H2D: decide where to decode first
+
+At 1,920×1,080, tightly packed 8-bit NV12 4:2:0 is **3.11 MB/frame**, RGB8 **6.22 MB/frame**. A host-resized **448×448 RGB FP16** tensor is **1.20 MB/frame**. The estimates exclude stride padding, duplicate copies and replication. The sizing example adds 20% traffic allowance and targets 60% port load, for 2× average payload rate; measure burst tails separately.
+
+| Path, 100 sessions | One-way payload | Sizing implication |
+|---|---:|---|
+| Ordinary ingress, compressed at 2 Mb/s/session | 0.20 Gb/s | 0.40 Gb/s planned; 10/25GbE provides room on a dedicated ingress port. Client media need not use RoCE. |
+| Host and visual worker colocated; sampled 5 fps over H2D | NV12 **1.56 GB/s**; RGB8 **3.11 GB/s**; resized FP16 **0.60 GB/s** | Alternative representations, not additive. Video input alone does not require a whole ×16 link; test PCIe/root, NUMA and H2D P95. |
+| Remote decode; selected 5 fps moves as raw pixels | NV12 **12.44 Gb/s**; RGB8 **24.88 Gb/s** | Plan **24.9 / 49.8 Gb/s** respectively. 25/50G is too close for comfort; test **50/100G**, or colocate decode. |
+| All 30 fps moved raw before selection | NV12 / RGB8 **9.33 / 18.66 GB/s** | Across hosts: **74.65 / 149.30 Gb/s** payload, **149 / 299 Gb/s** planned, which leads to the **200G/400G** classes. Within one host that is H2D, not RoCE. |
+
+[PCI-SIG](https://pcisig.com/sites/default/files/files/PCI-SIG-Seamless_Transition_to_PCIe_5.0_in_System_Implementations_FINAL.pdf#page=6) puts Gen5 ×16 at about **63 GB/s** theoretical per direction. If one shared root delivers **35–50 GB/s** effective H2D in a local test, a synchronized batch of one NV12 frame per session is **311 MB**, implying about **6–9 ms** of copy time. At nominal 50GbE line rate across one port, the same burst costs about **50 ms** before queueing. Stagger sampling, retain only the newest pending frame per session, use preallocated pinned rings and bind NIC, CPU and accelerator near the same NUMA node. Never execute an action from a stale frame.
+
+**Price P/D KV handoff separately.** Sending each new visual KV entry once across the modeled node boundary, without redundant copies, is **33.6 Gb/s** payload / **67.1 Gb/s** planned at **32 KiB/token**, or **268.4 / 536.9 Gb/s** at **256 KiB/token**. One 400G port does not meet the latter sizing assumption. These are aggregate boundary rates, not a per-card port mandate; layout, bursts, retries and replay must be measured.
+
+### CPU: the model can consume five fps while the codec still decodes 30
+
+Inter-frame H.264 normally requires decoding reference frames before selecting frames for the model. At **3,000 decoded frames/s**, 500 selected frames/s, an illustrative **80–160 decoded fps per physical core**, and **0.5–2 core-milliseconds** of extra work per selected frame, the budget at 60% media-core utilization is `(3000 / per-core fps + 500 × preprocessing core-seconds) / 0.6`, or **32–65 physical cores**. It excludes the safety stack, RPC/crypto and retries. The [public single-thread FFmpeg comparison](https://github.com/go-avkit/decode/issues/2) used another machine and clip; it illustrates how to pin the test, not Kunpeng performance. I would initially reserve **48–80 physical cores per 100-session media ingress** and refine that with target-CPU measurements of actual screen streams, tail latency, RSS, memory bandwidth and coincident keyframes. Subtract preprocessing CPU work only if the stage is really moved off host.
+
+The white paper reports **2,880/5,760 equivalent 1080p fps** for VPC preprocessing and **4,096 equivalent 1080p fps** for JPEGD. These are not H.264/H.265 stream decode rates. The 950DT entry in [CANN’s shared function documentation](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/910/acce/dvpp/aclpythondevg_01_0492.html) specifies JPEGD channels; the API name alone does not prove supported video decode or throughput. Keep CPU or a separate media decoder until validated on the target SKU. An alternative is to send independent change-triggered JPEGs; assuming 50–150 KB each at 500 frames/s gives **25–75 MB/s** compressed, but requires a fresh check of text readability, change detection and multistream JPEGD+VPC performance.
+
+### NPU and KV: count visual tokens, not packets
+
+Assume an illustrative trunk with **8B active parameters per visual token, 40 layers, aggregate query width 4,096, 16,384 attended positions including text and video**, and a vision encoder using **0.2–1.0 TFLOP per selected frame**. This is a sensitivity calculation, not Terra on 950DT. For retained KV, use 10 seconds and two layout scenarios, **32 or 256 KiB/token**.
+
+| Sampling into the model | Visual tokens/s, 100 sessions | Trunk linear layers only | Extra KV for 10 s: 32 / 256 KiB |
+|---|---:|---:|---:|
+| Change-triggered equivalent 2 fps × 128 tokens | 25,600 | 0.41 PFLOP/s | 7.8 / 62.5 GiB |
+| Base 5 fps × 256 tokens | 128,000 | 2.05 PFLOP/s | 39.1 / 312.5 GiB |
+| High 15 fps × 512 tokens | 768,000 | 12.29 PFLOP/s | 234.4 / 1,875 GiB |
+
+Let `R = sessions × sampled fps × tokens/frame`. Linear layers cost about `2 × active parameters × R`; QK and AV add about `4 × layers × aggregate query width × attended positions × R`. In the base case, attention contributes **1.37 PFLOP/s** and the visual encoder **0.10–0.50 PFLOP/s**, totaling **3.52–3.92 PFLOP/s**. At an illustrative **40%** of 432 TFLOP/s, this is **21–23 arithmetic-only accelerator equivalents**. An eight-card host could cover the added video arithmetic of about **35–39 sessions** under those assumptions; I would start a pilot at **25–30 sessions/eight cards**, before counting ordinary text work, expert traffic, scheduling and memory limits. Even ideal eight-way sharing of the baseline with 256 KiB/token adds **39.1 GiB/card**; some layouts replicate state, and weights, workspace and text KV must fit too. At 60 seconds, base KV becomes **234.4 / 1,875 GiB**. At the high sampling rate, ten seconds of raw history already exceeds the illustrative 16K attended window; use explicit eviction, summaries or separate storage. At 20 generated tokens/s per session, attending back to the 12,800 added visual positions from the 10-second base case adds about **16.8 TFLOP/s** of text-decode attention math. If every decode step rereads all added visual KV without reuse, the logical read budget is `2,000 × 12,800 × KV bytes/token`, or **0.84 / 6.71 TB/s** in aggregate across devices. Physical HBM traffic depends on reuse, attention scope and sharding; neither the byte budget nor the FLOP count predicts per-token latency.
+
+**Validate the minimum useful visual input before buying bigger links.** Compare fixed 2/5 fps, change-triggered bursts and fixed high sampling on the same desktop tasks. Include fresh pop-ups, scrolling small text, scaling and stale-frame cases. Measure screen-change-to-correct-action P95/P99, wrong clicks and takeovers, mean and busiest-second visual token rate, per-session KV and eligible completions per host. Fixed 5 fps can already wait 200 ms for the next frame. A roughly 300 ms interactive target favors promptly observing real changes, not increasing every stream’s bitrate.
 
 ## Could DeepSeek Flash 1214 power an open-source alternative?
 
