@@ -2,6 +2,7 @@
 title: "Gemini Helium matches Opus on one index. It does not sweep the field."
 date: 2026-12-20T12:25:00+08:00
 summary: "Where Helium replaces Hydrogen, challenges flagship models, and falls short across aggregate scores, coding and knowledge work."
+last_modified_at: "2026-12-20"
 section: explainer
 label: "Deep dive"
 tags: [Gemini, Model evaluation, Inference economics]
@@ -21,7 +22,7 @@ sources:
     url: "https://github.com/ai-v5/LLMAgentBench/pull/70"
 permalink: /en/2026/12/20/gemini-helium-model-intelligence/
 translated_on: "2026-12-20"
-source_sha256: "845b2d9f0e8a9e50c70acbd061e5e25fb728cf4c6f5bd2739ef58e23facc6f48"
+source_sha256: "7a417ef108bea828d7ad145ab1c4b2cbb0389d84f84168ad1ef9896a61805b15"
 ---
 
 **Helium's real achievement is making some formerly flagship-tier work attractive at lower cost and higher volume.** On Artificial Analysis (AA) v5.1 it ties Claude Opus 5.5 Max at 55 with roughly one-third of the benchmark cost. But Astra, Fable and Neon still lead the composite, and Sol is considerably cheaper at a nearby score. The useful question is which workflows can move down a tier, not which model wins every job.
@@ -48,8 +49,11 @@ Neither the total nor the parameters activated per token are disclosed. The offi
 | GPT-6.2 Sol Max | 54 | $1.14 |
 | Gemini Helium high | 50 | $2.28 |
 | Gemini 4 Hydrogen xhigh | 50 | $3.61 |
-| Kimi K3.1 Pro | 43 | — |
-| DeepSeek V4.1 Flash 1214 Max | 38 | — |
+| Kimi K3.1 Pro | 43 | $4.59 |
+| MiniMax-M4 Max | 43 | $1.91 |
+| Qwen4 Max | 39 | $3.72 |
+| DeepSeek V4.1 Flash 1214 Max | 38 | $0.97 |
+| GLM-5.3-Flash Max | 26 | $0.81 |
 
 Sources: [AA launch measurements](https://artificialanalysis.ai/articles/gemini-helium) and [v5.1 release and methodology](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1). A dash means not listed here, not free. Scores from earlier index versions are not directly comparable. One index point is not evidence of a statistically or operationally meaningful lead.
 
@@ -60,6 +64,33 @@ Google's [evaluation report](https://storage.googleapis.com/deepmind-media/gemin
 The key downside: AA-Omniscience accuracy rose from 50% to 56% while hallucination rose from 8% to 18% at xhigh relative to Hydrogen xhigh. At Helium low and minimal, hallucination reached 30% and 59% in that test. These are benchmark behaviors, not general deployment failure probabilities. Evaluate abstention separately from accuracy.
 
 With the same tasks, the same retry policy and no other cost differences, expected attempt cost per acceptance is C/p, where p is the per-attempt acceptance rate. If a production test actually reproduced the $3.80 vs. $1.14 attempt prices, Helium would need more than 3.33 times Sol’s acceptance rate to pay for itself through fewer failures alone. If Sol already passes 40%, even perfect Helium acceptance would not suffice. Add human checks, retry tool charges and lateness penalties in a real trial. Index points are not pass rates.
+
+## Comparing Chinese models: higher composite score, but formidable Flash economics
+
+**Helium xhigh leads 1214 Max by 17 AA v5.1 points, at $3.80 versus $0.97 per benchmark task, about 3.92× the cost.** Default Helium high leads by 12 points at about 2.35× the cost. In the same comparison, Helium xhigh leads Kimi K3.1 Pro by 12 points at about 17% lower benchmark cost; it leads MiniMax-M4 Max by the same 12 points at almost twice the price. Qwen4 Max costs about the same as Helium xhigh but trails by 16 points. These [AA v5.1 results](https://artificialanalysis.ai/leaderboards/models/) are not production invoices or application acceptance rates. The $0.97 estimate for 1214 is current; do not mix the old v5.0.2 estimate of $0.86 with this table.
+
+| AA evaluation | Helium xhigh | DeepSeek 1214 Max |
+|---|---:|---:|
+| AA-Briefcase v1.1 (Elo) | 1,753 | 1,634 |
+| Terminal-Bench 4.1 | 61.6% | 53.0% |
+| Terminal-Bench-Science 0.1 | 59.0% | 30.5% |
+| FrontierCode-AA 2.0 | 40.2% | 28.4% |
+| HLE-Diamond | 64.7% | 33.1% |
+| GDP.pdf v1.1 | 37.4% | 38.8% |
+
+The [Helium](https://artificialanalysis.ai/models/gemini-helium) and [1214](https://artificialanalysis.ai/models/deepseek-v4-1-flash) model pages show that the gap is uneven. Science and HLE show large differences, while 1214 is 1.4 points ahead on GDP.pdf in this measurement; that does not establish significance. For an actual coding assistant, compare the packaged systems. On [AA Coding Agent Index v2.1](https://artificialanalysis.ai/agents/coding-agents/comparisons/antigravity-cli-vs-deepseek-harness), Helium xhigh + Antigravity CLI scores 50 at $1.73 and 15.0 minutes, while 1214 Max + DSH scores 49 at $0.43 and 19.4 minutes. The two High combinations both score 47, at $1.27 and $0.36 respectively. Different harnesses and a different benchmark are involved, so a one-point gap cannot be attributed to weights alone. The 17-point general-index lead does not carry over to these coding products.
+
+**Budget your own tokens separately.** USD per million tokens: Google's rates below come from [AA's launch measurements](https://artificialanalysis.ai/articles/gemini-helium), and Flash rates from [DeepSeek’s official price list](https://api-docs.deepseek.com/quick_start/pricing/). Off-peak rates are not available at every hour or on third-party endpoints.
+
+| Endpoint / time | Uncached input | Cached input | Output |
+|---|---:|---:|---:|
+| Google Helium | $1.50 | $0.075 | $7.50 |
+| DeepSeek 1214 peak | $0.30 | $0.006 | $1.20 |
+| DeepSeek 1214 off-peak | $0.15 | $0.003 | $0.60 |
+
+For 100K billed input tokens and 20K billed output tokens including billed reasoning, the three routes in table order cost **$0.300 / $0.054 / $0.027** with no cache hits or **$0.17175 / $0.02754 / $0.01377** at the same 90% input cache hit rate. This fixed-token example does not mean identical work has identical token counts, cache hits or quality. AA reports about 166K and 235K output tokens and 11.2 and 16.8 weighted minutes for Helium xhigh and 1214 Max respectively. The times are estimates driven by output workload and rate, not real deployment P95.
+
+**How I would choose:** start with 1214 for code and batch jobs with automated verification; escalate failures, timeouts or hard scientific tasks to Helium. Try Helium for presentations, but independently judge citations and conclusions in consequential documents. If your actual prices happened to be $0.97 and $3.80 and escalation required a full fresh Helium call, the API-only cost is $0.97 + escalation rate × $3.80. This beats sending everything to Helium xhigh only below roughly 74.5% escalation, and the routed system must still meet the same acceptance rate and P95 constraint. That threshold is a budgeting example, not a production policy.
 
 ## Read the LLMAgentBench protocol, not just the sortable row
 

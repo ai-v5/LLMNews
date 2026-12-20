@@ -2,6 +2,7 @@
 title: "Skydive 为什么能在你说完前动手？拆开 OpenAI 的实时电脑操作系统"
 date: 2026-12-20T12:25:00+08:00
 summary: "同一个 Terra，为什么点击响应快 17–26 倍，而完整任务约快 5.5 倍？拆开实时桌面链路、容量账和可验证的优化。"
+last_modified_at: "2026-12-20"
 section: explainer
 label: "深度洞察"
 tags: [实时推理, 电脑操作, 系统架构]
@@ -58,5 +59,22 @@ sources:
 **公开确认：**OpenAI 改造了推理栈的实时音视频输入、电脑连接与控制软件，并重做同步两级安全检查。**合理的系统方向，尚未证实是官方实现：**便宜地处理未变画面、对变化区域保留高分辨率、给优先级更高的输入或动作抢占、复用活跃会话的编码与历史状态、独立部署视觉与动作推理阶段、让小批次按截止时间调度。需要验证的反例也很具体：区域裁剪可能漏掉对话框，压缩可能看不清小字，过期动作可能点到已经变化的控件，分离阶段可能引入更多排队与传输。
 
 建议验收时按本地/慢网、多显示器/高 DPI、只听/高动作密度、普通动作/需人工确认分别切组。记录首个**正确生效**动作、画面变化到反馈的 P50/P95/P99、接管后是否还有动作、误点和重试、忙时并发、成本或耗能/合格完成任务。匹配版本、任务、权限与成功判据，单独报告后台监听时长。**衡量对象不该是点击或 token，而应该是系统在时延预算内交出的正确任务数。**
+
+## 能不能用 DeepSeek 1214 做一个开源版？
+
+**能替换“看画面、选下一步”的大脑；不能直接替换 Skydive 的实时音视频和桌面控制系统。** [DeepSeek 发布页](https://api-docs.deepseek.com/news/news261214/)确认 `deepseek-flash` 指向 1214。[图像指南](https://api-docs.deepseek.com/guides/vision/)确认 Chat Completions 接受 `image_url`、Responses 接受 `input_image`，后者允许在函数工具结果中回传图像；[Responses 文档](https://api-docs.deepseek.com/api/create-response/)也列出由客户端执行的函数工具。开源权重的[编码器说明](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/encoding/README.md)确认交错图像和工具调用。但这些是离散图像请求，不是已开放的连续桌面视频加原生音频 token 接口；流式输出也不等于流式输入。官方 OSWorld 2.1 的 83.3% 带星号，来自 82 道不联网任务的官方离线子集，不能和 Skydive 的端到端时延直接对比。
+
+**Windows 想先用起来，我会选 DeepSeek 官方的开源 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness)，而不是先写执行器。** [官方指南](https://api-docs.deepseek.com/guides/computer_use/)已确认 1214 能在 DSH 里看应用窗口、请求点击／输入／滚动，由客户端执行并回传结果。支持 Windows 11 x64、macOS 14+；Windows 子系统 WSL 不支持该功能。先在隔离 Windows VM、单个演示应用验证，只授予该应用，关闭系统鼠标键盘额外授权，不在真实桌面上开启无人值守。这个方案是桌面操作原型；并不自带 Skydive 的连续语音、叠加层和低时延系统。需要自己做交互层时，Windows 捕获用 [Graphics Capture 系统选择器](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture)；Linux 单窗口试验走下述 portal 路线。
+
+**我会先做“副本里的表格助手”，而不是上来就控制整个桌面。** 在断网、无凭证、无主机文件挂载的测试 VM 中放一份有已知正确答案的示例表格。用[whisper.cpp 的麦克风流式示例](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream)做本地按键说话转写，只有用户确认的完整片段才可授权执行；用 [XDG ScreenCast](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html) 在用户批准后只取演示窗口，每步提交最新图像或明确裁剪；用 [RemoteDesktop portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) 在受控会话执行预批准的可逆操作。模型只提出动作；本地代理独立核对窗口、快照版本、有效区域及白名单，串行执行，画面一变就重新观察，用户确认后才继续。默认只有标注，点击模式单独开启；停止即撤销执行许可和丢弃未提交动作。不要授权命令行、任意文件、联网、剪贴板、系统设置或真实登录。工具支持并行不代表两次修改同一窗口可以无视顺序并行。
+
+```text
+按键说话 → 本地 ASR → 已确认文本 ┐
+隔离窗口 → 经同意取最新截图 ───┼→ 1214 → 一个提议动作 → 本地校验/预览 → 受控执行
+用户停止 ─────────────────────────────────────────────→ 取消未提交动作
+隔离窗口状态改变 ←─────────────────────────────── 执行后复验
+```
+
+最快验证路线是用官方 API 发送明确允许外发的合成窗口；VM 保持离线，由受限宿主转发这类测试数据。全部本地化时，再用[官方模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214)所列 SGLang 路线核对精确版本和视觉/工具组合。公开模型索引的文件张量约 510 GB（475 GiB），是文件内张量大小，不等于部署显存或笔记本可承载；还要为视觉、KV、运行时与并发留空间。[官方权重索引](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model.safetensors.index.json)。先比较截图纯文字指令、截图加本地语音、状态变化触发截图三组，用同一任务、成功条件和用户批准规则；记录正确动作延迟 P95、完成率、人工接管和每次成功成本。**如果能稳定完成隔离任务，这是可用性证据；要说追平 Skydive，还必须测同条件的画面变化到动作尾延迟与中断后是否残留动作。** 本文没有部署或跑分。
 
 截至 2026 年 12 月 20 日：[发布页](https://openai.com/index/meet-skydive/)记载 12 月 18 日上线 Windows；[帮助中心](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)列出 Mac/Windows 权限、地区和套餐条件，符合条件的 Plus/Business Standard 用户另有分批节日试用，不等于普遍、长期开放。

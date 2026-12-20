@@ -2,6 +2,7 @@
 title: "Why Skydive can act before you finish speaking"
 date: 2026-12-20T12:25:00+08:00
 summary: "Why the same Terra reacts 17–26× faster but finishes tasks about 5.5× faster, and how to size a similar real-time service."
+last_modified_at: "2026-12-20"
 section: explainer
 label: "Deep dive"
 tags: [Real-time inference, Computer use, Systems]
@@ -17,7 +18,7 @@ sources:
     url: "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows"
 permalink: /en/2026/12/20/skydive-realtime-desktop-inference/
 translated_on: "2026-12-20"
-source_sha256: "9e827699a9b9a78cf9b277d4ffbc1adfded01b67940c78f56843e8fddf5de0d7"
+source_sha256: "235092aa40475a9f7bc237b71f5e0479559ca278590d2d900f203d27f7282bcc"
 ---
 
 OpenAI’s Skydive is a desktop product around **GPT‑6.1 Terra**, not a newly disclosed checkpoint. The interesting change is the control loop: screen observation, speech, inference and computer actions no longer take turns waiting on each other.
@@ -59,5 +60,22 @@ At 100 sessions, one minute of the illustrative retained history leaves about 1.
 OpenAI confirms changes to streaming ingest, the desktop bridge, and synchronous safeguards. Reusing unchanged-frame work, prioritizing fresh observations, preserving session state, scheduling small batches by deadline, and separating vision processing from action generation are plausible designs, **not vendor disclosures**. Test the downside as well: small text can be lost, a changed popup can invalidate an action, and a disaggregated pipeline can add queues.
 
 For acceptance, compare matched tasks, permissions and success criteria on local and slow links, multi-display and high-DPI setups, passive listening and active clicks, and ordinary versus approval-gated actions. Log time to the **first correct committed action**, P50/P95/P99 feedback time, late actions after takeover, retries and acceptable tasks per hour or joule. The decision metric is correct, useful work within the latency budget.
+
+## Could DeepSeek Flash 1214 power an open-source alternative?
+
+**Yes as the visual planner; no as a drop-in replacement for Skydive’s streaming system.** [DeepSeek’s release](https://api-docs.deepseek.com/news/news261214/) maps the hosted `deepseek-flash` alias to 1214. Its [vision guide](https://api-docs.deepseek.com/guides/vision/) specifies `image_url` for Chat Completions and `input_image` for Responses; Responses also accepts image data in function results. Its [function API](https://api-docs.deepseek.com/api/create-response/) allows caller-executed tools, and the [open-weight encoding guide](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/encoding/README.md) describes image blocks and tool calls. This is evidence for discrete screenshot-based interaction, not an exposed continuous desktop-video or audio-token input path. Streaming output does not imply streaming input. DeepSeek’s starred 83.3% on OSWorld 2.1 refers to an 82-task offline subset, not a Skydive latency comparison.
+
+**On Windows, start with the open-source [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) rather than writing a controller first.** The [official guide](https://api-docs.deepseek.com/guides/computer_use/) confirms that 1214 can observe an application window and request clicks, typing or scrolling, which the client executes and reports back. Supported desktop targets are Windows 11 x64 and macOS 14+; WSL is unsupported for this feature. Start in an isolated Windows VM with one demo app, grant only that app, leave additional system mouse and keyboard access off, and do not enable unattended control of a real desktop. This gives a desktop interaction baseline, not Skydive’s continuous speech, overlays or latency design. For a custom interaction layer, use the [Windows Graphics Capture system picker](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture) to select a window on Windows; the portal route below covers a Linux demo.
+
+Start with a scratch spreadsheet in an offline VM without credentials or host mounts. [whisper.cpp’s microphone streaming example](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream) provides a local push-to-talk ASR option; use only a confirmed transcript to authorize actions. [XDG ScreenCast](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html) can deliver a designated, consented demo window, and the [RemoteDesktop portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) can deliver explicitly permitted actions. Start in annotation-only mode. For an authorized change, the local controller should validate window, screenshot freshness, target area and an allowlist, preview the reversible step and execute it serially. Reobserve after each change. Stop revokes execution permission and discards pending actions. Exclude shell, arbitrary files, network, clipboard, settings and real accounts. Parallel tool proposals do not make conflicting UI edits safe to run in parallel.
+
+```text
+Push-to-talk → local ASR → confirmed text ┐
+Demo window → next consented screenshot ─┴→ 1214 → proposed step → local preview/check → VM action
+Human stop ───────────────────────────────────────────────────────────────→ cancel unsent actions
+Updated demo state ←─────────────────────────────────────────────────────────────── recheck
+```
+
+For a quick proof of concept, send only synthetic test images approved for egress to the hosted API via a constrained host relay, keeping the guest offline. For self-hosting, validate the precise SGLang version and image-plus-tool combination described by the [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214). The [public weight index](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model.safetensors.index.json) describes about 510 GB (475 GiB) of model tensors, not runtime VRAM or a laptop configuration. Allow for visual encoding, session KV and working buffers. Compare typed screenshot requests, screenshots with local ASR, and event-triggered screenshots under the same task and approval rules. Measure P95 correct-action latency, completion, takeover and cost per success. Demonstrating this prototype would establish feasibility, not Skydive parity. No deployment or benchmark was run for this article.
 
 As of December 20, 2026, [the launch page](https://openai.com/index/meet-skydive/) records Windows availability as of December 18. [The help center](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) describes current eligibility, permissions and a limited holiday trial for eligible plans, not a blanket rollout.
