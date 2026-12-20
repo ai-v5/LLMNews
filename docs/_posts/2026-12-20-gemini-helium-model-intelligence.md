@@ -1,0 +1,73 @@
+---
+title: "Gemini Helium：追平 Opus 的一张成绩单，不等于横扫所有模型"
+date: 2026-12-20T12:25:00+08:00
+summary: "从同分不同价、长上下文、终端和演示文档拆解 Helium，分清 Hydrogen 换代、局部旗舰替代与综合领先。"
+section: explainer
+label: "深度洞察"
+tags: [Gemini, 模型评测, 推理成本]
+demo: false
+sources:
+  - title: "Google 发布说明"
+    url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+  - title: "DeepMind 模型卡"
+    url: "https://deepmind.google/models/model-cards/gemini-helium/"
+  - title: "Google Cloud 接口"
+    url: "https://docs.cloud.google.com/gemini/platform/models/gemini/helium"
+  - title: "Artificial Analysis 实测"
+    url: "https://artificialanalysis.ai/articles/gemini-helium"
+  - title: "AA v5.1 口径"
+    url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1"
+  - title: "LLMAgentBench 公开更新"
+    url: "https://github.com/ai-v5/LLMAgentBench/pull/70"
+---
+
+**先给判断：Helium 最有价值的突破，是把一部分过去可能交给旗舰的工作，拉到了更便宜、更适合并发的位置。** 在 Artificial Analysis（AA）v5.1 上，Helium xhigh 拿到 55，和 Opus 5.5 Max 同分，基准平均每任务成本是对方的约三分之一。但 Astra、Fable、Neon 的综合分仍在前面，Sol 的近分档又明显更便宜。与其问它有没有“斩杀全行业”，不如问：哪些具体任务已经可以从旗舰下放，哪些不能？
+
+## 一、它在卖什么？不是 Flash-Lite，也不是新的全能旗舰
+
+Google 12 月 18 日正式发布 API 型号 `gemini-helium`，并在[模型卡](https://deepmind.google/models/model-cards/gemini-helium/)确认它从 Gemini 4 Hydrogen 改造而来。[发布说明](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)把高频复杂工作、并行子代理与编码放在前面。它接收文本、图像、音频、视频，输出文本；[Cloud API 文档](https://docs.cloud.google.com/gemini/platform/models/gemini/helium)给出 1,048,576 token **总**预算，输入、思考、输出共享；该接口单段上限 65,536，更长走 long decode。模型卡另列默认同步输出可达 128K，不应把这两个跨接口规格混写成通用输出上限。
+
+价格按 AA 发布口径为每百万非缓存输入/输出 $1.50/$7.50，与 Hydrogen 相同；缓存输入 $0.075。它不是靠降单价取胜：同分比较，Helium 默认 high 的 50 分对应 $2.28，Hydrogen xhigh 的 50 分对应 $3.61，降约 37%。而把 Helium 开到 xhigh，$3.80 相比自己的 high 多约 67%，换来 5 个指数点。别把默认档位的工作量和满思考档位的智能混成一个产品数字。
+
+## 二、模型多大？知道血缘，不知道体重
+
+可信结论是 **总参未披露、每 token 激活参数未披露**。模型卡把架构、软硬件等条目指回 Hydrogen。即便共享基座，也不等于已经证实层数、专家数、激活宽度不变；“adapted from”没有消除蒸馏、路由变化或额外模块的可能。
+
+若沿用本站按价格估总参的简化框架，和 Hydrogen 同价只意味着它们在同一假设下会算出同一代理值。这个结果不是新的独立证据，不能反过来验证同权重规模。速度同样不识别尺寸：批处理、精度、切分、缓存、解码策略均可能同时改变。具体一点：若用 **40B 活参**做容量敏感性假设（不是 Helium 估值），在 247 tok/s 下仅线性参数乘加的粗略项约为 2×40B×247 ≈ 19.8 TFLOP/s；若假设 **100B** 则约 49.4 TFLOP/s。两者都没计注意力、填充、投机候选与专家重复读取，也无法从 API 速度挑中一个。没有副本硬件、批量、内核效率、显存或 MoE 配置，给单点或统计置信区间只会制造精度。
+
+## 三、同一张榜看整体，再把总分拆开
+
+| 型号与设置 | AA v5.1 | AA 每任务成本 |
+|---|---:|---:|
+| Claude Fable 5.2 Max | 62 | $32.63 |
+| GPT-6.3 Astra Max | 61 | $8.06 |
+| Gemini 4 Neon xhigh | 59 | $7.52 |
+| Gemini Helium xhigh | 55 | $3.80 |
+| Claude Opus 5.5 Max | 55 | $11.99 |
+| GPT-6.2 Sol Max | 54 | $1.14 |
+| Gemini Helium high | 50 | $2.28 |
+| Gemini 4 Hydrogen xhigh | 50 | $3.61 |
+| Kimi K3.1 Pro | 43 | — |
+| DeepSeek V4.1 Flash 1214 Max | 38 | — |
+
+来源：[AA 首发实测](https://artificialanalysis.ai/articles/gemini-helium)、[v5.1 方法和同期对比](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)。不同档位是不同运行点；成本是该测试组合估算，不是你的账单；短横线为本文未列，不代表免费。榜单版本更换会调整测验组合，不应拿旧版 47 或 41 去横比今天的分数，也不能把同一模型的榜单下调说成权重能力退化。
+
+真正亮眼的是工作产物：AA-Briefcase 的 Helium xhigh 总 Elo 1753，Astra Max 1751，几乎相当；**仅呈现维度** 1884 对 1802。它适合进入报告、PPT 工作流候选名单，不代表资料真实性、引用完整性、每页结论也一并超过 Astra。AA 的终端两项测试里，Helium 对 Hydrogen 从 55% 到 62%、从 50% 到 59%；但 Google 的另一套 Terminal-Bench 4.1 结果是 59.7% 到 60.0%，Sonnet 5.5 的外部原生工具跑到 63.9%。样本、工具链和取分法不同，不平均成一个数字。
+
+Google 的[评测说明](https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_model_evaluation.pdf)上，GraphWalks 256K–1M 的 BFS F1 为 86.8%，Hydrogen 为 58.5%；AutomationBench v1.5 的五次全过比例为 52% 对 44%；mini-SWE 的 9.1% 对 5.3%，用 Antigravity CLI 则是 18.9% 对 13.5%。前两项支持长上下文结构检索和多次执行的进步；最后一项提示工程脚手架会大幅改变结果。视频组分对比里 Gemini 可用音频、对手只看帧，不可宣称同输入的视觉碾压。
+
+反例同样重要：AA-Omniscience xhigh 的准确率 50%→56%，幻觉率却从 8%→18%；Helium low/minimal 的幻觉率又升到 30%/59%。这是特定评测的答题行为，不是现实事实问答的固定失误概率。对无答案、证据不足、权限缺失的任务，应该把正确拒答与自信猜测分开计分。
+
+同一任务集若每次尝试花费为 C、一次通过率为 p，且忽略返工差异，合格件期望成本约 C/p。比如假设某生产任务真的复现 $3.80 对 $1.14 的尝试成本，Helium 的一次通过率需要超过 Sol 的 3.33 倍，才能仅靠减少失败回本；若 Sol 已通过 40%，即使 Helium 全过也不够。实际应把人工复核、重试工具费和时限违约加入分子；指数分不是通过率。
+
+## 四、LLMAgentBench 为什么也要看协议？
+
+[PR #70](https://github.com/ai-v5/LLMAgentBench/pull/70)中，算子性能建模 Helium (high) 91.25、Neon (high) 91.21，0.04 分没有独立不确定性估计，不能当显著胜出。**测试 A 是另外一项**：Helium 88.89/100% 交付是在取消旧长度限制后得到，而且所有输出都超过旧上限。Neon 是放宽长度后重放旧答；GLM5.3(2) Max 不限长但全部仍在旧限内。不能从这个总表反推同旧上限的成绩，也不能反推 Helium 无法学会简短交付。评估替代，应固定工件长度、工具、时间和验收规则，独立检查两种能力。
+
+## 五、该怎么用？
+
+![任务分流决策 ]({{ '/assets/gemini-helium-model-intelligence.svg' | relative_url }})
+
+默认 high 跑可自动验收的批量工作；困难或高价值样本升 xhigh；事实敏感、长程重试或不可逆任务保留独立核验和旗舰兜底。先记录 P95 端到端、首次可用结果、重试与人工返工；核心指标用 **总实际花费 ÷ 通过独立验收的成品数**。[AA 模型页](https://artificialanalysis.ai/models/gemini-helium)的约 247 输出 tok/s 与约 11 分钟加权任务时间并不矛盾，前者是生成速率，后者还受要生成多少 token 影响。并发子代理一旦被慢尾、外部工具或共享配额卡住，单流速度更不等同于团队提速。
+
+**结论：对 Hydrogen 的效率替代证据充分；对 Opus 的部分工作可纳入替代试验；对全行业，没有斩杀。** Helium 把更多工作推入值得默认尝试的价格带，而不是取消了模型分层。数据截点：2026 年 12 月 20 日；闭源权重和未披露的工程实现不作事实陈述。
