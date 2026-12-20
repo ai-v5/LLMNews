@@ -11,9 +11,11 @@ sources:
     url: "https://arxiv.org/html/2612.23755v1"
   - title: "Illusion of Progress v1"
     url: "https://arxiv.org/html/2612.18423v1"
+  - title: "TraceGym project page"
+    url: "https://bbsngg.github.io/tracegym/"
 permalink: /en/2026/12/21/tracegym-failure-driven-training/
 translated_on: "2026-12-21"
-source_sha256: "ff8ce3c5edd6f42654f64d35473efbd1dbc10243b06377ac0a8977de22af9e87"
+source_sha256: "2d2bda0629c5ee07132f00c7cf84644eebc140219e24950791e82f78dd5cc8a5"
 ---
 
 When a terminal agent fails, a team can give it a low score or identify a decision it will face again. TraceGym does the latter. If an agent mistakes reading back its own output for verification, practice on a different task can force a choice between self-confirmation and an independent check. The paper reports **48.8% to 56.2%** success on Terminal-Bench 2.1 and **44.5% to 50.0%** on TerminalWorld-Verified, which did not inform task construction. The latter is closer to the question we care about, but the evidence is less settled than the point estimates suggest.
@@ -38,7 +40,9 @@ The authors first fine-tune on the learner's own verifier-passing trajectories, 
 
 The main Terminal-Bench evaluation in [§5](https://arxiv.org/html/2612.23755v1) used 89 tasks with five attempts each and the same evaluation harness for both models. Errors and timeouts counted as failures, without retries. Ablations came from a separate batch. The base model scored 46.1%–55.1% on individual trials, so the ablation point estimates do not settle the causal effect of the added files.
 
-No benchmark tasks entered training directly, but this was not wholly blind. The 41 tasks that supplied diagnostic evidence improved by **18.3 percentage points**, versus **2.1 points** for the rest. Those were not randomly assigned groups, so subtracting them does not measure contamination. The final checkpoint was fixed before the main results were observed. Exposure happened earlier, when the benchmark helped define what to practice.
+A second close comparison, Tmax-27B, scored 50.3% with the same base, source pool and evaluation protocol, but not a matched training recipe and budget. The [project page](https://bbsngg.github.io/tracegym/) reports an approximate 95% interval for the difference that crosses zero, so this does not establish a general advantage.
+
+No benchmark tasks entered training directly, but this was not wholly blind. In the first two evaluation trials used for diagnosis, the 41 tasks that supplied failure evidence improved by **18.3 percentage points**, versus **2.1 points** for the other 48. Those were not randomly assigned groups, so subtracting them does not measure contamination. The final checkpoint was fixed before the main results were observed. Exposure happened earlier, when the benchmark helped define what to practice.
 
 TerminalWorld-Verified used one attempt on each of 200 tasks. The 50.0% and 44.5% figures represent 100 and 89 successes. To assess that net difference, inspect paired task outcomes and add seeds rather than treating both proportions as independent samples. On a separate SWE-bench Verified comparison, both models scored 76.5%. So far this looks more like an improvement in terminal workflows than a general jump in coding ability.
 
