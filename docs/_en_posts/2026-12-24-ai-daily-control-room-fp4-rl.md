@@ -1,6 +1,6 @@
 ---
 title: "AI Daily | Research inference control, FP4 index caches, GRPO and GB300 kernels"
-date: 2026-12-24T07:30:00+08:00
+date: 2026-12-24T05:30:00+08:00
 summary: "OpenAI discloses a research inference stop mechanism; A5 GLM-5.2 tests a 256K FP4 index; Qwen4 GRPO runs 200 steps; Mistral 5 fuses communication and normalization on GB300; Mooncake, Megatron and speculative decoding also receive updates."
 section: daily
 label: "AI news"
@@ -8,7 +8,7 @@ tags: [LLM, inference, reinforcement learning, open source, chips, systems]
 demo: false
 permalink: /en/2026/12/24/ai-daily-control-room-fp4-rl/
 translated_on: "2026-12-24"
-source_sha256: "4d161ec0798db66aaf9f0dfbc7933fba78ee3b22ea478e65af04ef98c11145b8"
+source_sha256: "08d8a37475160206a526a5823d69e579b22f7ce247fb529db41e6cb04f1ed501"
 sources:
   - title: "OpenAI Control Room"
     url: "https://openai.com/index/control-room/"
