@@ -1,6 +1,6 @@
 ---
 title: "AI 日报｜研究推理有了总控台，FP4 索引缓存、GRPO 与 GB300 算子迎来更新"
-date: 2026-12-24T07:30:00+08:00
+date: 2026-12-24T05:30:00+08:00
 summary: "OpenAI 公布研究推理停止机制；GLM-5.2 在 A5 上测试 256K FP4 索引；Qwen4 GRPO 跑了 200 步；Mistral 5 在 GB300 上融合通信和归一化；Mooncake、Megatron 和推测解码均有新合入。"
 section: daily
 label: "AI 动态"
