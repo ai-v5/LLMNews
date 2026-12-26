@@ -7,8 +7,8 @@ label: "AI Daily"
 tags: [DeepSeek, Gemini, Rubin, Mooncake, vLLM]
 demo: false
 permalink: /en/2026/12/15/ai-daily-deepseek-1214-gemini-agent-rubin-rl/
-translated_on: "2026-12-15"
-source_sha256: "651000c871fd9fa63b00ea710ce5fff8d0f8ed0f33a040365620edfc22eaa2b8"
+translated_on: '2026-12-26'
+source_sha256: 3987c0f88cfd480d254b159337c79b373328abb30979eed53bc11d7e58d787ce
 sources:
   - title: "DeepSeek official 1214 update"
     url: "https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update"
@@ -28,23 +28,26 @@ sources:
     url: "https://github.com/kvcache-ai/Mooncake/pull/6438"
   - title: "vLLM NIXL range alignment RFC"
     url: "https://github.com/vllm-project/vllm/issues/74238"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Coverage: **December 14 05:34 to December 15 05:34 Beijing time (UTC+8)**. Two developments stand out: DeepSeek changed the checkpoint behind the same Flash API, and NVIDIA broke down a 140.5-second reinforcement learning trajectory to show where optimization effort may pay off.
 
-## 1. DeepSeek Flash moves to 1214: parallel tools tell us more than output speed alone
+This issue covers December 14 05:34 to December 15 05:34 Beijing time (UTC+8). Two developments stand out: DeepSeek changed the checkpoint behind the same Flash API, and NVIDIA broke down a 140.5-second reinforcement learning trajectory to show where optimization effort may pay off.
+
+## 1. DeepSeek Flash moves to 1214: parallel tool calls explain more than output speed
 
 **December 14 | Model update.** DeepSeek switched the web, app, and API to V4.1-Flash-1214 without changing the API interface, `deepseek-flash` identifier, or pricing. Weights are available. It reports **61.1** on Terminal Bench 4.1, **46.5** on Science 0.1, and **83.3** on OSWorld V2.1; the changelog specifies that the starred OSWorld score covers **82 offline tasks**, not the full benchmark. DeepSeek also says parallel calls reduced tool waits at similar output lengths. [Changelog](https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update) · [Model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214)
 
 **Why it matters:** Terminal, science, and computer-use scores do not establish a single model equivalence. On a fixed task set, compare time to completion, success rate, and cost per accepted result before isolating tool waits and generation. See our [GPT, Claude, and Gemini comparison](/LLMNews/en/2026/12/14/deepseek-v4-1-flash-1214-capability/).
 
-## 2. Google puts everyday chat and background work into one Gemini agent
+## 2. Google puts background tasks and everyday chat into one Gemini Agent
 
-**December 14 | Phased consumer rollout.** The new Agent tab starts rolling out free to eligible users in the United States, Canada, Australia, and South Korea. It puts email and calendar alerts, morning briefings, chat, and background errands into one ongoing conversation. Users can inspect Activity, take over, and confirm significant actions such as sending a message or making a purchase. Google says background web work runs inside hardware-isolated VMs. Mobile Gemini Live task handoff is a separate rollout covering 70-plus languages and dialects where Live is available; that does not make the new Agent tab globally available. [Google announcement](https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/) · [App release notes](https://gemini.google/au/release-notes/?hl=en-AU)
+**December 14 | Phased consumer rollout.** The new Agent tab is rolling out free to eligible users in the United States, Canada, Australia, and South Korea first. Email and calendar alerts, morning briefings, chat, and background errands all live in one long-running conversation. Users can view Activity and take over at any time, and significant actions such as sending a message or making a purchase require confirmation. Google says background web work runs inside hardware-isolated VMs. Mobile Gemini Live task handoff is a separate rollout covering 70-plus languages and dialects where Live is available; that does not make the new Agent tab globally available. [Google announcement](https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/) · [App release notes](https://gemini.google/au/release-notes/?hl=en-AU)
 
 **Why it matters:** Background tasks are not new here. Keeping tasks, alerts, and control in one conversation is the change. Good comparisons should test interruption, permission revocation, and whether failures leave users unsure what actually happened.
 
-## 3. NVIDIA breaks down Rubin GRPO: decode accounts for 54% of one trajectory
+## 3. NVIDIA breaks down GRPO rollouts on Rubin: decode is only 54%
 
 **December 14 | Vendor technical retrospective, not a new leaderboard round.** NVIDIA cites Qwen3.5 397B GRPO results from MLPerf Training v6.1: **28.47 minutes** for one 56-GPU Vera Rubin submission and **24.82 minutes** for a 64-GPU Nebius submission. The blog separately profiles roughly 7,000 rollouts in a 64-GPU configuration: **140.5 s** on average, including **76.2 s** decode, **20.1 s** before the first token, **14.7 s** sandbox setup and teardown, **7.2 s** tools, **8.7 s** evaluation, and **13.5 s** loop and return. Do not assume this decomposition is from the Nebius submission. NVIDIA's 56/64-GPU recipes split prefill and decode, while its 1,024-GPU recipe co-locates them. [NVIDIA retrospective](https://developer.nvidia.com/blog/nvidia-tensorrt-llm-delivers-fastest-mlperf-v6-1-rl-training-on-nvidia-vera-rubin/) · [MLCommons results](https://results.mlcommons.org/training)
 
@@ -58,7 +61,7 @@ Coverage: **December 14 05:34 to December 15 05:34 Beijing time (UTC+8)**. Two d
 
 ## 5. vLLM proposes aligning P/D KV boundaries: same bytes, fewer ranges
 
-**December 14 | RFC and CPU simulation.** Even when both endpoints contain contiguous pages, a range breaks wherever either endpoint's run ends. The proposal keeps the allocator's chosen free blocks and changes only the assignment order before the new destinations are bound. Across **1,000 synthetic requests of 2,048 blocks** per distribution, paired range counts fell **37.3%** and **24.1%**. These are logical ranges, not measured NIXL descriptors, bandwidth, or TTFT. The proposed first experiment covers TP1, equal block sizes, and one full-attention KV group. [vLLM RFC](https://github.com/vllm-project/vllm/issues/74238)
+**December 14 | RFC and CPU simulation.** Even when both endpoints contain contiguous pages, a range breaks wherever either endpoint's run ends. The proposal keeps the allocator's chosen free blocks and changes only the assignment order before the new destinations are bound. On synthetic traces of **1,000 requests at 2,048 blocks each** for two fragmentation distributions, paired range counts fell **37.3%** and **24.1%**. These are logical ranges, not measured NIXL descriptors, bandwidth, or TTFT. The proposed first experiment covers TP1, equal block sizes, and one full-attention KV group. [vLLM RFC](https://github.com/vllm-project/vllm/issues/74238)
 
 **Why it matters:** Start with paired block IDs from concurrent real-world requests of varied lengths. Keep bytes fixed and measure descriptor count, scheduler CPU, and transfer tails. A contiguous endpoint yielded no benefit in the control; do not extrapolate the simulated range reduction to service acceleration.
 

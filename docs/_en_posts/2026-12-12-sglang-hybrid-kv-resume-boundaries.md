@@ -7,8 +7,8 @@ label: "Inference systems"
 tags: [SGLang, KV cache, Inference, Hybrid attention]
 demo: false
 permalink: /en/2026/12/12/sglang-hybrid-kv-resume-boundaries/
-translated_on: "2026-12-12"
-source_sha256: "df254877b9761b14f3b6d87de39924d6d8a020a87b9d337a63878979e5a268c7"
+translated_on: '2026-12-26'
+source_sha256: 03ae313322eefd6dcaa4e1c04919c9d2f08ad9b5ed3b0c8ea5dfb0124ed6b133
 sources:
   - title: "SGLang #57141: confirming peer hybrid state and falling back"
     url: "https://github.com/sgl-project/sglang/pull/57141"
@@ -16,13 +16,16 @@ sources:
     url: "https://github.com/sgl-project/sglang/pull/56835"
   - title: "SGLang #57150: rebootstrap draft for retracted sparse KV"
     url: "https://github.com/sgl-project/sglang/pull/57150"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-The router found hints for **78 cache pages**. At 128 tokens per page, that covers 9,984 tokens. One version reused none of them; a second reused **4,096 tokens**. The router recognized the history, but it did not know whether the peer held **the state needed to resume there**. This is a public B200 test reported by an SGLang contributor, not an independent replication.
+
+The router found hints for 78 cache pages. At 128 tokens per page, that is 9,984 tokens. One version reused none of them; a second reused **4,096 tokens**. The router recognized the history, but it did not know whether the peer held **the state needed to resume there**. This is a public B200 test reported by an SGLang contributor, not an independent replication.
 
 ![Data flow from a router hint through trailing-state confirmation to a recoverable boundary]({{ '/assets/en/diagrams/sglang-hybrid-kv-resume-boundaries.svg' | relative_url }})
 
-## 1. One prefix, up to three kinds of state
+## 1. One prefix, up to three ledgers
 
 **Full attention needs history.** The required earlier K/V must be readable contiguously; later pages cannot fill an earlier hole. **Sliding-window attention (SWA) needs the most recent window ending at the resume position.** It does not need the entire history of the window pool, but missing window data can make that boundary unusable. **Mamba-like recurrence needs a state checkpoint at the resume position.** That evolving state cannot be replaced by an arbitrary earlier K/V page. Each model needs only its actual pools. The B200 example below illustrates SWA; an earlier Mamba boundary is covered by a separate functional test in the PR.
 
@@ -32,15 +35,15 @@ Taking the minimum of each pool's longest usable point is insufficient. If pool 
 
 [SGLang #56835](https://github.com/sgl-project/sglang/pull/56835), merged December 10, let KVCR replicas restore trailing state from a peer rather than only counting state in local DRAM. But if a hint covered history pages without the required state at its endpoint, the entire hybrid prefetch could still be discarded. [Draft #57141](https://github.com/sgl-project/sglang/pull/57141), opened December 11, moves part of the check into `batch_exists_v2` (implementation reviewed at `ab7d5ce`):
 
-1. **Probe the most useful window first.** Fetch the required state at the optimistic boundary into local DRAM and record what arrived. The full-history payload is not fetched in this check.
+1. **Check the slice most likely to help first.** From the end of the optimistic longest prefix, pull the required window into local DRAM and record what actually arrived. The full-history payload is not fetched in this check.
 2. **Look earlier if the tail is missing and the peer is responding.** The probe is limited by the storage batch and local pool budget; a stalled first pull does not incur a second wait window.
 3. **Resume at a common boundary.** Restore the shorter jointly usable prefix and recompute the suffix, or treat it as a miss if no joint boundary exists.
 
 Not all paths get the new verification. A window larger than the budget still uses the optimistic behavior, and the re-query that leases a shorter agreed prefix does not probe again. Probe claims get released, so pages can still be evicted later. Actual reads and device consumption matter.
 
-## 3. The same change saves 19 ms in one case and costs 23 ms in another
+## 3. Same change: 19 ms faster in one case, 23 ms slower in the other
 
-The author ran Muse-Spark NVFP4 on two B200 TP4 replicas with 128 tokens per page, Dynamo routing, and KVCR, swapping the storage implementation in the same image. Each case ran three times. The table shows median peer time to first token (TTFT), with ranges. The first trial in the full-restore case was the first request after startup.
+The author ran Muse-Spark NVFP4 on two B200 TP4 replicas with 128 tokens per page, Dynamo routing, and KVCR, swapping the storage implementation in the same image. Each case ran three times. The table shows median peer time to first token (TTFT), with the range in parentheses. In the full-hit case, the first run was also the first request after startup.
 
 | Case | Stock: reused tokens / TTFT | Draft: reused tokens / TTFT |
 | --- | ---: | ---: |
@@ -53,9 +56,17 @@ For a budget illustration only, suppose this service had just those two request 
 
 ## 4. Measure the token where the device actually resumes
 
-Hold model, precision, requests and routing fixed. Replay at least five cases: local full hit, peer full hit, peer fallback to an earlier checkpoint, no common state, and a timeout or eviction during probing. Record **hinted length → verified boundary → bytes restored → prefix consumed by the device → suffix recomputed**. Separate history K/V, window or recurrent state, metadata and repeat reads, and track p99 inter-token latency for bystander requests. Use a cold run as a correctness control, distinguishing token-by-token comparison under deterministic settings from distribution or task checks under sampling.
+Fix the model, precision, requests, and routing, and replay at least five cases:
 
-A Decode request already running when it is retracted under pressure is a different case. [Draft #57150](https://github.com/sgl-project/sglang/pull/57150) addresses one disaggregated sparse-KV path on Ascend: main KV lives in a P/D host pool rather than the device MLA buffers expected by the CPU snapshot path. The draft frees pages and asks the original Prefill worker to rebuild the prefix. The author reports an isolated CPU test, not an end-to-end concurrent device test. **Rebuilding resumes service without counting as a cache hit.** Keep it separate from the B200 peer-prefetch experiments.
+- local full hit;
+- peer full hit;
+- peer can only fall back to an earlier state;
+- no common state;
+- a timeout or eviction during probing.
+
+For each run, trace the chain: **hinted length → verified boundary → bytes actually restored → prefix length consumed by the device → suffix recomputed**. Record head K/V, window or recurrent state, metadata, and re-reads separately. Measure p99 inter-token latency for a separate batch of requests at the same time. Use a cold run as the correctness baseline, and keep token-by-token comparison under deterministic settings separate from distribution or task evaluation under random sampling.
+
+A Decode request already running when it is retracted under pressure is a different case. [Draft #57150](https://github.com/sgl-project/sglang/pull/57150) addresses one disaggregated sparse-KV path on Ascend: main KV lives in a P/D host pool rather than the device MLA buffers expected by the CPU snapshot path. The draft frees the pages and has the original Prefill worker rebuild them. The author reports an isolated CPU test, not an end-to-end concurrent device test. **Rebuilding resumes service without counting as a cache hit.** Keep it separate from the B200 peer-prefetch experiments.
 
 Related: [Three correctness checks after a KV cache hit]({{ '/en/2026/11/26/ascend-kv-hit-correctness-gates/' | relative_url }}). This article focuses on choosing a boundary before restore; the earlier article checks what happens after restore.
 

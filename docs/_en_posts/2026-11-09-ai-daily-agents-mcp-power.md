@@ -22,13 +22,16 @@ sources:
     url: "https://www.ft.com/content/41bf5c6a-9735-4f1a-a8e3-2bcccad58ba0"
   - title: "Piper Sandler transaction record for OnePWR"
     url: "https://www.pipersandler.com/investment-banking-transactions/onepwr-solutions-20260901"
-translated_on: "2026-12-03"
-source_sha256: "4c74572ec6e8c9c2a5b107dc33cf4c0828d9cc14af3657709a8635df54568f34"
+translated_on: '2026-12-26'
+source_sha256: 86d2a8e3674af68965cfb98e2a5698a8b4d739dc04db63eb7b8d4c3cba15169d
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-This issue covers **November 8, 2026 at 05:31 through November 9 at 05:31 Beijing time**, with information current to the end of the window. We checked models, agents, chips and inference systems, open source, and industry applications. Five items offered a verifiable development. GitHub release times use the linked APIs' `published_at`, separate from commits and tags.
 
-## 1. LiteLLM 1.108.3 LTS fixes large MCP returns and duplicate moderation
+This issue covers **November 8, 2026 at 05:31 through November 9 at 05:31 Beijing time**, with information current to the end of the window. Screening spanned models, agents, chips and inference systems, open source, and industry applications. Five items offered a verifiable development. GitHub release times use the linked APIs' `published_at`, separate from commits and tags.
+
+## 1. LiteLLM 1.108.3 LTS fixes truncated MCP returns and duplicate moderation
 
 **Facts.** The [official release notes](https://github.com/BerriAI/litellm/releases/tag/v1.108.3) list three fixes: MCP results over 1 MiB could end an SSE stream early, model-level `post_call` guardrails checked the same response twice and duplicated moderation-provider calls, and Bedrock deployments errored when `api_base` was an empty string. The MCP issue reportedly dated to v1.103.0. This LTS patch follows yesterday's 1.108.2.
 
@@ -36,13 +39,13 @@ This issue covers **November 8, 2026 at 05:31 through November 9 at 05:31 Beijin
 
 **Analysis and limits.** Agent applications sending larger tool results through a gateway have a direct regression case to test. Eliminating duplicate moderation may remove wasted requests, though cost and latency effects depend on the deployment. These are maintainer-reported changes. We did not run upgrade tests, and they do not establish a model capability gain.
 
-## 2. llama.cpp b12208 makes selection among tied Top-K candidates more reproducible
+## 2. llama.cpp b12208 makes tied Top-K selection more reproducible
 
-**Facts.** The [b12208 release record](https://github.com/ggml-org/llama.cpp/releases/tag/b12208) includes a CUDA/Metal radix Top-K determinism update ([PR #31084](https://github.com/ggml-org/llama.cpp/pull/31084)). Maintainers explain that Metal previously gathered candidates with atomic counters. When values tied at the threshold, thread scheduling could affect both order and the selected subset. The new ranking and write scheme is deterministic, and the Metal backend determinism self-check is enabled.
+**Facts.** The [b12208 release record](https://github.com/ggml-org/llama.cpp/releases/tag/b12208) includes a CUDA/Metal radix Top-K determinism update ([PR #31084](https://github.com/ggml-org/llama.cpp/pull/31084)). Maintainers explain that Metal previously gathered candidates with atomic counters. When values tied at the threshold, thread scheduling could affect both order and the selected subset. The new path switches to deterministic ranking and writes and turns on the Metal backend's determinism self-check.
 
 **Release time.** November 8 at 23:47:03 Beijing time (15:47:03 UTC). The [release API](https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b12208) marks it as a **prerelease**.
 
-**Analysis and limits.** This improves reproducibility of an inference primitive and helps diagnose differences caused by ties. It does not make whole-model generation deterministic or guarantee performance across every shape and backend. The PR states that CUDA single- or two-row inputs with CCCL 3.4.3 or later still use DeviceTopK, where tie selection can remain nondeterministic. The discussion and release records cover regressions on different hardware and subsequent adjustments. We did not retest and give no single speedup percentage.
+**Analysis and limits.** This improves reproducibility of an inference primitive and helps diagnose differences caused by ties. It does not make whole-model generation deterministic or guarantee performance across every shape and backend. One CUDA exception matters: as the PR notes, single- and two-row inputs on CCCL 3.4.3 and newer still route through DeviceTopK, where tie selection remains scheduling-dependent. The discussion and release records cover regressions on different hardware and subsequent adjustments. We did not retest and give no single speedup percentage.
 
 ## 3. FT reports Anthropic generation equipment deal agreed earlier
 
@@ -54,9 +57,9 @@ This issue covers **November 8, 2026 at 05:31 through November 9 at 05:31 Beijin
 
 **Analysis.** If confirmed, the deal puts delivery of power equipment alongside chip counts in the competition to expand compute. A purchase commitment does not deliver usable electricity by itself. Engineering, permits, fuel, and delivery conditions remain relevant.
 
-## 4. Open WebUI 0.13.1 / 0.13.2 adds a desktop agent entry point and an HTTP compatibility patch
+## 4. Open WebUI 0.13.1 / 0.13.2: desktop agent entry point and HTTP patch
 
-**Facts.** The [official release notes](https://github.com/open-webui/open-webui/releases/tag/v0.13.1) introduce Tether, a desktop companion for macOS, Windows, and Linux that connects local files, repositories, and tools to Open WebUI. On an Open Terminal that provides agents, Claude Code, Codex, Pi, and others can appear in the model picker. The release adds an automatic tool permission mode, off by default. A reviewer model assesses tool requests. If it cannot complete the review, the system asks the user for approval.
+**Facts.** The [official release notes](https://github.com/open-webui/open-webui/releases/tag/v0.13.1) introduce Tether, a desktop companion for macOS, Windows, and Linux that connects local files, repositories, and tools to Open WebUI. On an Open Terminal offering agents, Claude Code, Codex, Pi, and others can appear straight in the model picker. The release adds an automatic tool permission mode, off by default. A reviewer model assesses tool requests. If it cannot complete the review, the system asks the user for approval.
 
 **Release time.** November 8 at 19:07:53 Beijing time (11:07:53 UTC). The [release API](https://api.github.com/repos/open-webui/open-webui/releases/tags/v0.13.1) marks it as a regular release.
 
@@ -66,7 +69,7 @@ This issue covers **November 8, 2026 at 05:31 through November 9 at 05:31 Beijin
 
 ## 5. Activepieces 0.93.0 adds MCP OAuth2 and bulk-action approval
 
-**Facts.** The [official release record](https://github.com/activepieces/activepieces/releases/tag/0.93.0) adds OAuth2 support for MCP clients, revises the connections page, and adds entry points for five AI clients. Fixes include requesting approval in chat before bulk actions modify data and addressing some OAuth2 connection refresh issues.
+**Facts.** The [official release record](https://github.com/activepieces/activepieces/releases/tag/0.93.0) adds OAuth2 support for MCP clients, revises the connections page, and adds entry points for five AI clients. Fixes cover requesting approval in chat before bulk actions modify data, plus some OAuth2 connection refresh issues.
 
 **Release time.** November 8 at 22:30:22 Beijing time (14:30:22 UTC). The [release API](https://api.github.com/repos/activepieces/activepieces/releases/tags/0.93.0) marks it as a regular release.
 

@@ -7,8 +7,8 @@ label: "Agent inference systems and measurement"
 tags: [TraceBench, DeepSeek, SGLang, vLLM, Inference benchmarking]
 demo: false
 permalink: /en/2026/12/26/tracebench-agent-episode-goodput/
-translated_on: "2026-12-26"
-source_sha256: "767408d88ad3da2e4673bb1d52219875da1ce191aff8984d9cdfd6d9c0e6b78f"
+translated_on: '2026-12-26'
+source_sha256: 9e5693029eccec265452bd280e645402e8807ccffdd36af526261cee4e4ace63
 sources:
   - title: "TraceBench v1.0.0 dataset description"
     url: "https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/docs/DATASET.md"
@@ -22,27 +22,29 @@ sources:
     url: "https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/study.py"
   - title: "Recorded-measurement verification program"
     url: "https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/reproduce.py"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Evidence cutoff: December 26, 2026, 05:32 Beijing time. This article examines ParticleAI's pinned TraceBench v1.0.0, first published on December 23, and its accompanying measurements. We independently recomputed the public CSV and checked the scoring code; we did not rerun the GPUs or evaluate actual task intelligence.
+A GPU can deliver more tokens each second while finishing fewer agent episodes within their latency requirements. The pinned TraceBench v1.0.0 release from ParticleAI dates to December 23, and the evidence cutoff is December 26, 2026, 05:32 Beijing time. We used the pinned version of the repository to independently recompute the published CSV and check the scoring code, without rerunning the GPUs or evaluating actual task intelligence.
 
-## The takeaway: tokens per second are not enough
+## Episode throughput peaks before token throughput
 
-On one eight-B200 host, two groups of four GPUs served DeepSeek-V4.1-Flash-1214 with different fixed engine recipes. At two coding episode starts per second, the SGLang recipe achieved a P90 time to first token (TTFT) of 1.38 seconds, versus 8.73 seconds for the vLLM recipe. At P99 the ordering reversed: 25.74 versus 11.03 seconds.
+Two groups of four B200s on one eight-GPU host ran DeepSeek-V4.1-Flash-1214 using different fixed engine recipes. At two coding episode starts per second, SGLang's P90 time to first token (TTFT) was 1.38 seconds to vLLM's 8.73 seconds; at P99 it was 25.74 versus 11.03 seconds, reversing the order.
 
-More importantly, about 91.2% of SGLang requests met both the first-token and subsequent-generation latency gates, but only 53.1% of episodes passed. The other configuration achieved 16.7% and 4.2%, respectively. This is not model accuracy: episode attainment means **every necessary call in the dependency chain met the latency requirements**.
+SGLang met both the first-token and subsequent-generation gates on about 91.2% of requests, yet only 53.1% of episodes had **every necessary call in their dependency chain meet the latency requirements**; the other recipe reached 16.7% and 4.2%, respectively, under latency gates that never score model accuracy.
 
-Our recomputation across five load points shows that qualifying tokens/s/GPU for the SGLang recipe peaked at roughly 442 with four episode starts per second, whereas qualifying episodes/GPU-hour peaked at one start per second (about 701). Adding load can make the GPU produce more qualifying tokens while reducing the number of whole chains delivered within the agreed call latency targets.
+Across five load points, recomputing the records puts SGLang's peak qualifying tokens/s/GPU at approximately 442 with four episode starts per second. Its peak qualifying episodes/GPU-hour falls at one start per second (about 701). As more load arrives, the GPU may produce more latency-qualified tokens and still deliver fewer complete chains within the call latency targets.
 
-These measurements do not establish a universal engine ranking. Admission limits, prefill scheduling, memory fractions and graph configurations differ. The engineering lesson is that **an agent benchmark needs episodes with dependencies, not just individual requests; capacity planning needs tail latency and episode goodput together.**
+The recipes differ in admission limits, prefill scheduling, memory fractions and graph settings, so a general engine ranking would stretch the evidence. For an agent service, use dependent episodes as the benchmark unit and size capacity against both episode goodput and tail latency.
 
-## 1. Why random standalone prompts do not reproduce agent traffic
+## 1. Each new call inherits the previous history
 
-An agent workflow often alternates model calls with tools and their results. The next call may depend on the previous call's completion. Repeated requests also keep much of their existing history, appending comparatively few new tokens when a tool replies.
+The alternation of model and tool calls often forces a successor to wait for its predecessor to finish. When a tool returns, the request often appends comparatively few tokens to a largely unchanged history.
 
 ![Three-call episode: dependencies, reusable prefixes and latency gates]({{ '/assets/en/tracebench-episode-flow.svg' | relative_url }})
 
-TraceBench's main dataset contains 5,000 sequential coding episodes, 122,793 calls and 25 windows from one free inference route. It replaces the actual content with numeric token IDs, retaining request lengths, shared prefixes, dependencies and delays. The semantics of actual tasks and model outputs are not part of the dataset.
+TraceBench collected 5,000 sequential coding episodes comprising 122,793 calls over 25 windows from one free inference route; numeric token IDs stand in for actual content, retaining request lengths, shared prefixes, dependencies and delays while leaving out task semantics and actual model outputs.
 
 | Main dataset metric | Median | P90 | P99 |
 | --- | ---: | ---: | ---: |
@@ -51,15 +53,15 @@ TraceBench's main dataset contains 5,000 sequential coding episodes, 122,793 cal
 | Output tokens per call | 318 | 1,703 | 7,391 |
 | Delay after prior completion | 2.59 s | 24.05 s | 235.06 s |
 
-Across 117,793 adjacent request pairs, 97.3718% of successor input tokens belong to complete 64-token prefix blocks shared with the preceding input. At 256-token granularity that figure is 97.2553%. The difference is only 0.1165 percentage points, but the unmatched input shrinks by 4.24% relative to the original unmatched count. That is not a 4.24% reduction in GPU time.
+Of 117,793 adjacent request pairs, 97.3718% of successor input tokens fall in complete shared 64-token prefix blocks, versus 97.2553% at 256-token granularity. The 0.1165-percentage-point difference reduces unmatched input by 4.24% relative to the original unmatched count. A GPU time saving of 4.24% would require a separate measurement.
 
-These are **reuse opportunities**, not measured cache hits. Realized reuse depends on cache capacity, routing, eviction, block size, tool delays and whether the relevant state can be restored. Context compression, branching and reconstructed histories can behave differently. The main corpus excludes branching, with separate parallel cases available. The sample is concentrated in the second screened week (71.9%); it is not a random sample of all production agents.
+How much of that **reuse opportunity** becomes an actual hit depends on capacity, routing, eviction, block sizes, tool waits and state restoration. Context compaction, branching or reconstructed histories can produce quite different patterns. The main corpus excludes branches (parallel cases are separate) and draws 71.9% of samples from the second screened week, so generalizing to a random cross-section of production agents would be premature.
 
-Synthetic IDs also change DSpark acceptance, expert routing and stopping behavior. The generated text need not be consistent with the pre-recorded history of later calls, so the replay does not establish actual tool success or task quality.
+Synthetic IDs may alter DSpark acceptance, expert routing and stopping behavior, and the text a model generates may diverge from the history recorded for later calls; tool success and task quality remain outside the replay's scope.
 
-## 2. What the experiment controls, and what it does not
+## 2. Same checkpoint and host, different deployment recipes
 
-The experiment fixes one 1214 checkpoint revision, four B200s per engine and configurations derived from each engine's AgentX 24-client recipe. The two groups run on distinct GPU/NUMA groups of one eight-GPU host, with clients connected directly over loopback. vLLM 0.35.0 and SGLang 1.0.0 use five-token DSpark with native acceptance, not a forced acceptance rate; inputs are synthetic and outputs have fixed budgets.
+On separate GPU/NUMA groups of an eight-GPU host, with clients on loopback, the study fixes a 1214 checkpoint revision and four B200s per engine, using each engine's AgentX 24-client recipe as the starting point. vLLM 0.35.0 and SGLang 1.0.0 both use five-token DSpark at native acceptance (with no artificially forced rate) on synthetic inputs with fixed output budgets.
 
 | Setting | SGLang recipe | vLLM recipe |
 | --- | --- | --- |
@@ -68,18 +70,18 @@ The experiment fixes one 1214 checkpoint revision, four B200s per engine and con
 | Scheduling | Shortest-prefill-first, 8192-token chunks, etc. | Own fixed 24-client recipe |
 | Comparison object | Entire deployment configuration | Entire deployment configuration |
 
-Equal weights and hardware do not control individual scheduler parameters. See the [experiment recipes](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/README.md) for exact memory and graph flags. The result compares entire deployment recipes, not a causal ablation of one algorithm.
+The [experiment recipes](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/README.md) specify each set of memory and graph flags. The comparison holds weight and hardware constant while leaving scheduler and other deployment parameters free to differ, so the figures describe whole deployment recipes; assigning a gain to a particular algorithm needs its own ablation.
 
-There are two easily confused workload types:
+The two workloads exercise different aspects of the service:
 
-- **Closed loop:** fixed number of clients; each advances to more work after earlier calls finish. At 16 clients over 120 seconds with delays compressed 50×, the median output throughput is 877.6 versus 645.1 tok/s/GPU; latency-qualified throughput is 792.6 versus 43.5. Median completed requests are 692 versus 501. The faster side advances through more turns, so the two sides do not complete an identical request set.
-- **Open loop:** from the 256K edition, the authors screened 383 relatively short episodes (at most 20 seconds of recorded delays and at most 3,200 output tokens per episode), sampling 96 without replacement per trial. Root requests start on a schedule, while later calls retain dependencies and uncompressed tool gaps. Time includes the drain to completion. Each tested rate has three valid paired trials. A rate of 2/s means two episode starts per second, not two model calls per second.
+- **Closed loop:** a fixed client population advances after previous calls finish. With 16 clients, 120 seconds and gaps compressed 50×, median output throughput reaches 877.6 versus 645.1 tok/s/GPU, qualified throughput 792.6 versus 43.5 and completed requests 692 versus 501; the faster side advances through more turns and thus completes a different set of requests.
+- **Open loop:** the authors screen 383 short episodes from the 256K edition (at most 20 seconds of recorded delays and 3,200 output tokens per episode), then sample 96 without replacement each trial. Root requests begin on a schedule, with later calls preserving dependencies and uncompressed tool gaps. Timing includes the drain, with three valid paired trials per rate. Here 2/s refers to episode starts; later model calls add further load.
 
-The study scheduled 22 settings with three trials each. A fixed-length control pair and its replacement were excluded for late dispatch, leaving 65 valid pairs. We use only `paired_valid=True` rows of the published CSV. Each statistic is computed per trial, then summarized by its median across three valid pairs, not by pooling individual samples into one percentile.
+The experiment scheduled 22 settings at three trials apiece; a fixed-length control pair and its replacement were excluded for late dispatch, leaving 65 valid pairs. All calculations here retain only CSV rows marked `paired_valid=True` and take the median of the three trial-level statistics, rather than pooling individual requests into a percentile.
 
-## 3. Winning P90 while losing P99
+## 3. P90 improves sharply and P99 reverses
 
-For evenly spaced starts at two episodes per second:
+Evenly spaced starts at two episodes per second produce the following:
 
 | Metric (median across trials) | SGLang | vLLM |
 | --- | ---: | ---: |
@@ -93,21 +95,21 @@ For evenly spaced starts at two episodes per second:
 | Whole-episode attainment | 53.1% | 4.2% |
 | Elapsed duration including drain | 84.99 s | 97.63 s |
 
-Gates are effective TTFT ≤ 1.5 seconds and subsequent TPOT ≤ 20 ms. The scorer's effective TTFT adds client dispatch lag from the scheduled due time to actual dispatch. CSV TTFT percentiles instead report request TTFT; do not conflate them. TPOT is the average interval for measurable subsequent tokens, not the maximum gap between any two tokens. Missing valid streaming measurements on multi-token responses can be marked unknown, rather than assumed instantaneous. In these rows no request or episode had an unknown score.
+The gates use effective TTFT ≤ 1.5 seconds, including client lag between scheduled and actual dispatch, and subsequent TPOT ≤ 20 ms. The CSV TTFT percentiles still use request TTFT, so the two quantities should be kept separate. TPOT averages the measurable subsequent-token intervals, leaving maximum gaps outside that statistic. If a multi-token response lacks valid streaming times, the scorer can mark it unknown rather than assume instant generation; these rows have zero unknown requests or episodes.
 
-An 84% P90 reduction coexists with a 25-second P99. This is consistent with shorter requests being prioritized while a minority of long requests remain queued, but there is no ablation that changes scheduling alone: the tail cannot be attributed solely to shortest-prefill-first or any one KV setting. Public cache receipts are around 83.9% and 84.8%, respectively; higher cache hit rate alone does not explain the result.
+An 84% reduction at P90 sits alongside a 25-second P99, consistent with shorter requests getting priority while some long requests wait. A scheduling-only ablation would be needed before assigning the result to shortest-prefill-first or a particular KV setting. Reported cache receipts of around 83.9% and 84.8% offer little explanation on their own.
 
 ![Arrival rate versus latency-qualified token and episode throughput]({{ '/assets/en/tracebench-goodput-curve.svg' | relative_url }})
 
-As the offered load increases, two different capacity points emerge.
+The capacity curves diverge as arrivals increase.
 
-## 4. Capacity planning: more tokens can mean fewer whole chains delivered
+## 4. Size the service for completed chains per GPU-hour
 
-All five rates below use evenly spaced episode root arrivals, including follow-on requests and the drain. We calculate qualifying episodes from public fields:
+The five evenly spaced episode start rates include follow-on calls and the drain; compute qualifying episodes from these public fields:
 
 `qualifying episodes/GPU-hour = episode_slo × episodes × 3600 / (seconds × 4)`
 
-We apply the formula to each trial before taking the median across the three paired trials, avoiding multiplication of unrelated medians. An episode qualifies if every necessary call satisfies the joint latency gates. This study has no separate absolute episode duration gate.
+Apply the formula to each trial, then take the median of the three paired trials to avoid mixing unrelated medians. An episode qualifies once every necessary call has cleared both latency gates; the experiment sets no separate absolute episode deadline.
 
 | Episode starts/s | Engine | Qualified tok/s/GPU | Request attainment | Episode attainment | Qualified episodes/GPU-hour |
 | ---: | --- | ---: | ---: | ---: | ---: |
@@ -122,35 +124,35 @@ We apply the formula to each trial before taking the median across the three pai
 | 8 | SGLang | 409.6 | 86.1% | 26.0% | 281 |
 | 8 | vLLM | 31.8 | 7.5% | 0% | 0 |
 
-Increasing offered load from one to four starts per second raises SGLang's qualifying tok/s/GPU by about 27.6%, yet reduces qualifying episodes/GPU-hour by about 38.3%. Episode attainment drops 51 percentage points. For a service objective requiring at least 95% of episodes to have all calls meet the gates, only the 0.5/s point for both recipes has a passing median among these five discrete settings. With a 90% objective, the 1/s SGLang point also qualifies. Three trials do not establish production confidence bounds; do not turn these numbers directly into an SLA.
+Going from one to four starts per second gives SGLang 27.6% more qualifying tok/s/GPU but costs roughly 38.3% of its qualifying episodes/GPU-hour, with episode attainment down 51 percentage points. If at least 95% of chains must meet the gates on every call, only the 0.5/s median for each recipe passes among the five loads; at 90%, SGLang's 1/s point passes too, though three trials provide insufficient confidence to turn those discrete settings into a production SLA.
 
-Why does a single small delay matter so much? Suppose a chain has 16 steps, each independently meeting a latency gate with a 99% probability. The probability that all pass is 0.99^16 ≈ 85.1%. At 95% per step the result is 44.0%. At 99% for 53 steps it is only about 58.7%. These are toy examples of a multiplicative effect, not a model fitted to TraceBench. Real request lengths, delays and congestion are correlated, and failures may cluster by episode type. The median of 16 calls in the full corpus also differs from the shorter open-loop subset.
+Consider a 16-step chain with independent 99% per-step attainment: all calls pass with probability 0.99^16 ≈ 85.1%. Dropping to 95% per step yields 44.0%. At 99% across 53 steps, the probability reaches only about 58.7%. This toy arithmetic illustrates the multiplicative effect without fitting TraceBench, where congestion, request lengths and delays may correlate and failures can cluster by episode type. Also, the full dataset's 16-call median differs from the shorter open-loop subset.
 
-## 5. Shared prefixes are not optional: a controlled change to the workload
+## 5. Removing shared history makes the tail worse
 
-To separate prefix reuse from chain structure, TraceBench keeps the same open-loop dependencies, input/output lengths and tool gaps but gives each call an independent synthetic token namespace. This removes shared prefixes. Under the two fixed recipes:
+TraceBench preserves input/output lengths, dependencies and tool gaps, but assigns each call a private synthetic namespace to remove shared prefixes; the same two deployment recipes then give:
 
 | Two episode starts/s | Ordinary prefix reuse opportunities | Private prefixes | Decline |
 | --- | ---: | ---: | ---: |
 | SGLang qualified tok/s/GPU | 423.4 | 128.7 | 69.6% |
 | vLLM qualified tok/s/GPU | 59.8 | 12.4 | 79.2% |
 
-P99 TTFT changes from 25.74 to 110.45 seconds and from 11.03 to 29.46 seconds, respectively. Both have a median of 629 requests. This control is more informative than randomly sampling thousands of standalone prompts: the length profile is retained while the opportunity to reuse shared history is removed. It is not equivalent to toggling one KV operator, since changing token content can change native speculation acceptance and other behaviors. The difference between serving configurations cannot be attributed entirely to cache. A cleaner follow-up would fix token inputs and vary prefix caching, routing and capacity within each engine.
+P99 TTFT rises from 25.74 to 110.45 seconds and from 11.03 to 29.46 seconds with a median of 629 requests each. Randomly sampling thousands of standalone prompts would lose that useful control: here the length profile survives but the opportunity to reuse shared history disappears. New token IDs may also change native speculative acceptance and other behavior, leaving the cache share of the gap uncertain; isolate it by keeping tokens fixed and varying prefix caching, routing and capacity inside each engine.
 
-## 6. A practical cluster acceptance plan
+## 6. Cluster acceptance tests that locate the bottleneck
 
-A minimal benchmark grid that can still locate bottlenecks:
+A small but informative benchmark grid:
 
-1. **Match the contract.** Fix model fingerprint, precision, parallelism, hardware and host, output budgets, context window, sampling and DSpark strategy. Record admission limits and measured acceptance lengths. Compare fixed deployment presets as systems; change one variable at a time to assign causal gains. C1 or compressed tool waits can measure decode limits, not general capacity.
-2. **Preserve real chain structure.** Sweep open-loop episode start rates, burstiness, context lengths, prefix sharing and tool gaps. Include parallel branches, retries and compaction. At each load keep the same task set, randomize paired run order and include drain; report arrivals, completions, missing latency evidence and actual dispatch lag.
-3. **Measure delivery as well as the system.** Track TTFT P50/P90/P99, TPOT/ITL tails, queues, first-token phases, speculation acceptance, HBM/host occupancy and actual cache hit bytes, preemption and recomputation. Report raw tokens/s, jointly latency-qualified tokens/s, qualifying episodes/hour, energy and total cost separately.
-4. **Run a separate task-verified cohort.** Keep the same model, tools and sandbox, but use genuine inputs and outputs; measure correctness, task acceptance, timeouts, retries and safety failures. Correct tasks delivered within deadline per node-hour is a useful final operating metric. TraceBench's anonymous replay cannot fill that column.
-5. **Use controls to locate tail causes.** Within the same engine/kernel, vary admission, shortest-prefill-first, fair queuing and cache budget individually. Check especially whether long requests repeatedly lose their place to short requests, and fairness after a session returns from a tool wait. P99 reversal alone does not prove the cause.
+1. **Match the contract.** Fix the model fingerprint, precision, parallelism, hardware and host, output budgets, context window, sampling and DSpark strategy, recording admission limits and measured acceptance lengths. Compare presets as systems and vary one parameter at a time for causal attribution. C1 or compressed waits isolate decode limits rather than service capacity.
+2. **Reproduce the chain.** Sweep open-loop episode rates, burstiness, context lengths, prefix sharing and tool gaps, including parallel branches, retries and compaction. Use the same tasks at each load, randomized paired order and drain, recording arrivals, completions, missing latency evidence and dispatch lag.
+3. **Count delivered work.** Record TTFT P50/P90/P99, TPOT/ITL tails, queues and first-token phases, speculation acceptance, HBM/host occupancy and actual cache hit bytes, preemptions and recomputation. Report raw tokens/s, jointly qualified tokens/s, qualifying episodes/hour, energy and total cost separately.
+4. **Verify real tasks separately.** With the model, tools and sandbox fixed, use actual inputs and outputs to measure correctness, task acceptance, timeouts, retries and safety failures. Ultimately count correct tasks delivered by deadline per node-hour, a metric unavailable from TraceBench's anonymous replay.
+5. **Isolate tail effects.** Vary admission, shortest-prefill-first, fair queues and cache budget within the same engine/kernel and check whether short requests repeatedly displace long ones or sessions returning from tool waits receive fair scheduling. The P99 reversal is a diagnostic lead; assigning a cause requires that controlled test.
 
-Our earlier [Chitu 950DT low-latency analysis](https://ai-v5.github.io/LLMNews/en/2026/12/16/chitu-950dt-deepseek-low-latency/) explains why fixed acceptance AgentX replay is distinct from natural generation; the [Skydive analysis](https://ai-v5.github.io/LLMNews/en/2026/12/20/skydive-realtime-desktop-inference/) explains why local response time is not whole-task elapsed time. TraceBench adds reproducible open-loop evidence on multi-call dependencies, supplying a capacity metric separate from intelligence and single-call tokens/s. These are complementary evidence; hardware, acceptance and workloads differ and should not be directly compared.
+Our earlier [Chitu 950DT low-latency analysis](https://ai-v5.github.io/LLMNews/en/2026/12/16/chitu-950dt-deepseek-low-latency/) distinguishes fixed-acceptance AgentX replay from natural generation; the [Skydive analysis](https://ai-v5.github.io/LLMNews/en/2026/12/20/skydive-realtime-desktop-inference/) separates local response time from whole-task duration. TraceBench adds reproducible open-loop evidence on dependent calls and measures capacity separately from intelligence and single-call tokens/s, complementing the two earlier experiments whose different hardware, acceptance and workloads preclude a head-to-head comparison.
 
-## 7. How to check the numbers
+## 7. The public CSV supports trial-level verification
 
-After checking out the pinned upstream version, `uv run --python 3.12 --script experiments/deepseek_1214/reproduce.py` verifies the published archived measurements and charts on a machine without GPUs or model weights (the first run may download Python and plotting packages). Here we independently read the [CSV](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/published/metrics.csv), retained `paired_valid=True` rows, grouped by engine, workload family and rate, and checked the scoring and denominators in [capacity.py](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/tracebench/capacity.py). We did not execute the complete archival verification script or rerun the hardware.
+With the pinned upstream checkout, `uv run --python 3.12 --script experiments/deepseek_1214/reproduce.py` checks the archived measurements and charts without GPUs or model weights (the first run may fetch Python and plotting packages). We instead independently read the [CSV](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/experiments/deepseek_1214/published/metrics.csv), filtered `paired_valid=True`, grouped by engine, workload family and rate, and checked scoring and denominators against [capacity.py](https://github.com/ParticleAI/tracebench/blob/14cecc7c0c2f8a08d013eb9d9850755b3d011932/tracebench/capacity.py), without running the full archival verification program or the hardware again.
 
-The main lesson is not a new leaderboard. A GPU can look increasingly busy in a report while agents take longer and become less likely to respond within their latency requirements. Capacity only has a clear delivery meaning when **workload, causal dependencies, quality verification and the latency contract** are measured together.
+Rather than another engine leaderboard, the useful lesson is that a busier GPU can leave agents slower and less likely to meet their latency contract. Measure **workload, causal dependencies, quality verification and the latency contract** together to give capacity a concrete delivery meaning.

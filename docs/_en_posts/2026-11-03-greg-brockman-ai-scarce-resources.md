@@ -30,29 +30,32 @@ sources:
   - title: "Daybreak support program"
     url: "https://openai.com/index/daybreak-for-frontline-defenders/"
 permalink: /en/2026/11/03/greg-brockman-ai-scarce-resources/
-translated_on: "2026-12-03"
-source_sha256: "bdd2224f68d330226a1e8a1a5426c3ba68bf1269c601858788dbc86eb3cc5612"
+translated_on: '2026-12-26'
+source_sha256: ef81b6fa40a51c8340c666ae9b9ae06ab84eaf99c76992f09a4acc3cea4b9eab
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-On October 15, 2026, OpenAI cofounder and president Greg Brockman discussed three seemingly distant subjects on No Priors: scientific discovery, personal agents that work continuously, and cybersecurity. Taken together, they reveal an industry shift. Producing an answer, a proof or a piece of code is getting easier. Verifying it, putting it to work and earning trust over prolonged use remain expensive.
 
-Model capability still matters. Indeed, improvements expose bottlenecks that generation once obscured. Research needs new data and experiments. Agents need lasting authorization and working relationships. Software needs security and reliability. Brockman’s next stage involves both models entering more fields and value shifting from individual outputs to the entire process of getting work done.
+On October 15, 2026, OpenAI cofounder and president Greg Brockman discussed three seemingly distant subjects on No Priors: scientific discovery, personal agents that work continuously, and cybersecurity. Taken together, they reveal an industry shift. Generating an answer, a proof, or a block of code keeps getting cheaper. Verifying it, putting it to work and earning trust over prolonged use remain expensive.
+
+Model capability still matters. Indeed, improvements expose bottlenecks that generation once obscured. Science needs fresh data and experiments. Agents need lasting authorization and working relationships. Software needs security and reliability. Brockman’s next stage involves both models entering more fields and value shifting from individual outputs to the entire process of getting work done.
 
 **Sources.** The [original video](https://www.youtube.com/watch?v=AwuTTOJGEi0) is the primary source. We checked the [publisher’s episode page and chapters](https://podcasts.apple.com/us/podcast/the-changing-physics-of-cybersecurity-and/id1668002688?i=1000796472163) and read the full public [machine transcript](https://podscripts.co/podcasts/no-priors-artificial-intelligence-technology-startups/revolutionizing-cybersecurity-and-ai-driven-science-with-openai-president-greg-brockman). The transcript has not been checked sentence by sentence against the audio. We therefore paraphrase it and do not treat it as an official verbatim record. Timestamps follow the publisher’s chapters and locate topics only. We checked material figures against original announcements. Later disclosures are dated so that readers can distinguish them from what Brockman had disclosed at the time.
 
-## 1. Does scientific AI produce new knowledge, or help people understand it?
+## 1. The dividing line in scientific AI: producing new knowledge vs. mastering it
 
 Chapters: 01:11 progress in mathematics, 05:55 communication and oversight.
 
 Brockman believes AI can already produce new knowledge, though it has yet to establish major new theories. He places equal weight on whether humans can understand the results. That distinction deserves more attention than another tally of problems solved. [Interview transcript](https://podscripts.co/podcasts/no-priors-artificial-intelligence-technology-startups/revolutionizing-cybersecurity-and-ai-driven-science-with-openai-president-greg-brockman)
 
-First consider the count. As checked on November 3, OpenAI’s mathematics repository listed **721 manuscripts in 373 result groups**. A single group can include a main result, supporting arguments, corollaries or an alternative proof. The repository says results are at different stages of verification and should be treated as primary research material. About 42% of top-level results have formal proofs. These counts do not amount to 721 major conjectures accepted by mathematicians, and the program’s promotional “nearly 400” cannot be read as a list of centuries-old problems. [OpenAI mathematics repository](https://github.com/openai/math)
+First consider the count. As checked on November 3, OpenAI’s mathematics repository listed **721 manuscripts in 373 result groups**. A single group can hold a primary result, supporting arguments, corollaries, or an alternative proof. The repository says results are at different stages of verification and should be treated as primary research material. About 42% of top-level results have formal proofs. These counts do not amount to 721 major conjectures accepted by mathematicians, and the program’s promotional “nearly 400” cannot be read as a list of centuries-old problems. [OpenAI mathematics repository](https://github.com/openai/math)
 
-For the industry, scientific AI creates value at three levels:
+From an industry standpoint, scientific AI creates value on three layers:
 
-- **Generating candidates.** A model finds a previously unstated solution, relationship or hypothesis.
-- **Establishing a credible conclusion.** The result survives formal checks, expert review, replication or experimental testing.
-- **Building transferable understanding.** Researchers extract tools, concepts or research directions they can apply to other problems.
+- **Generating candidates.** A model turns up a previously unstated solution, relationship, or hypothesis.
+- **Establishing credible conclusions.** A result survives formal checks, expert review, replication, or experimental testing.
+- **Building transferable understanding.** Researchers extract new tools, concepts, or directions they can apply to other problems.
 
 One counter cannot measure all three. Many candidates may indicate stronger exploration or a verification backlog. A correct result may leave people unsure why it matters. Novelty alone need not change how a field conducts research.
 
@@ -62,25 +65,25 @@ This helps explain why the conversation moved from mathematics to oversight. Let
 
 The commercial opportunity extends beyond explaining a model to reducing the expert time needed for sound judgment. The risk is equally concrete. Systems sharing a blind spot can appear to cross-check each other without adding independent evidence. Assess oversight tools by errors detected and actual review outcomes, beyond the display of a lively exchange.
 
-## 2. Biology will follow its own curve, shaped by the data available
+## 2. Biology follows a different curve, gated by experimental data
 
 Chapters: 07:45 biological data bottlenecks, 11:28 drug discovery, 14:18 regulation.
 
-Brockman did not extrapolate progress in mathematics into an imminent breakthrough across biology. Natural-language proofs are hard to check too, so “math is easy to verify” is an incomplete explanation. In biology, central questions include whether enough data exist and whether researchers can acquire what is missing. [Interview transcript](https://podscripts.co/podcasts/no-priors-artificial-intelligence-technology-startups/revolutionizing-cybersecurity-and-ai-driven-science-with-openai-president-greg-brockman)
+Brockman did not extrapolate progress in mathematics into an imminent breakthrough across biology. He notes that natural-language proofs are hard to check too, making “math is easy to verify” too thin an explanation on its own. In biology, progress hinges on whether enough data exist—and whether researchers can obtain what is missing. [Interview transcript](https://podscripts.co/podcasts/no-priors-artificial-intelligence-technology-startups/revolutionizing-cybersecurity-and-ai-driven-science-with-openai-president-greg-brockman)
 
-That changes how to assess AI in drug development. Models can propose interesting hypotheses faster. If only new experiments can resolve the most important uncertainty, extra compute will not accelerate discovery proportionately. Experimental design, sample quality, measurement methods and feedback cycles jointly determine what the model can learn next.
+That changes how to judge AI drug discovery. Models can propose interesting hypotheses faster. If only new experiments can resolve the most important uncertainty, extra compute will not accelerate discovery proportionately. Experimental design, sample quality, measurement methods, and feedback cycles together govern what a model can learn next.
 
 This suggests a more informative division of labor:
 
 - Model providers expand the range of search and reasoning.
-- Experiment and data platforms determine which questions can receive reliable feedback.
-- Drug developers determine whether a scientific lead can move through later research, manufacturing and clinical stages.
+- Experiment and data platforms determine which questions receive reliable feedback.
+- Drug developers determine whether a scientific lead clears research, manufacturing, and clinical stages.
 
 One company may integrate these capabilities or several may collaborate. In either case, additional model calls cannot substitute for distinctive, credible experimental data that can be updated continuously. The competitive advantage to track is the quality of the learning process between models and experiments. An isolated benchmark leaderboard says little about it.
 
-OpenAI has already taken concrete product steps. Released on **April 16, 2026**, GPT-Rosalind supports life-sciences research, including literature and data synthesis, hypothesis generation and experiment planning. A **September 11** update announced the end of research preview and access for eligible organizations. Life sciences was already a product direction before the interview. Availability and improved drug development outcomes still require different evidence. [GPT-Rosalind announcement and updates](https://openai.com/index/introducing-gpt-rosalind/)
+OpenAI has already taken concrete product steps. Released on April 16, 2026, GPT-Rosalind targets life-sciences work—literature and data synthesis, hypothesis generation, and experiment planning. A September 11 update ended its research preview and opened access to eligible organizations. Life sciences was already a product direction before the interview. Availability and improved drug development outcomes still require different evidence. [GPT-Rosalind announcement and updates](https://openai.com/index/introducing-gpt-rosalind/)
 
-A more revealing development came five days after the interview. On **October 20**, OpenAI announced its acquisition of Orchestra Bio, combining a drug development coordination platform with Rosalind. The announcement covers molecular design as well as dependencies between research tasks, teams, external partners and timelines, such as a manufacturing problem affecting the scheduling of subsequent trials. [Orchestra Bio acquisition announcement](https://openai.com/index/openai-to-acquire-orchestra-bio/)
+A more telling move landed five days after the interview. On October 20, OpenAI announced its acquisition of Orchestra Bio, pairing a drug-development coordination platform with Rosalind. The announcement stretches past molecular design into dependencies across research tasks, teams, external partners, and schedules—such as how a manufacturing snag ripples into downstream trial timing. [Orchestra Bio acquisition announcement](https://openai.com/index/openai-to-acquire-orchestra-bio/)
 
 One industry interpretation is that OpenAI is moving from helping researchers think to helping R&D organizations advance projects. The former improves knowledge-work productivity. The latter must also handle changing information, cross-team coordination and boundaries of responsibility. The value proposition and sales process differ.
 
@@ -88,30 +91,30 @@ Faster document generation is a weak test of that strategy. Better evidence woul
 
 Brockman also qualified his regulatory optimism. Changing existing processes first requires evidence of better outcomes. He did not claim that model predictions can already replace clinical trials. [Interview transcript](https://podscripts.co/podcasts/no-priors-artificial-intelligence-technology-startups/revolutionizing-cybersecurity-and-ai-driven-science-with-openai-president-greg-brockman)
 
-Preparing materials, analyzing research and producing clinical evidence are distinct layers. Faster paperwork can shorten some waits, while uncertainty over human efficacy and long-term safety remains. Combining these under “improved R&D efficiency” can exaggerate near-term commercial results and understate how hard it is to change the production of clinical evidence.
+Preparing materials, analyzing research and producing clinical evidence are distinct layers. Faster paperwork trims waiting time while leaving uncertainty around human efficacy and long-term safety untouched. Combining these under “improved R&D efficiency” can exaggerate near-term commercial results and understate how hard it is to change the production of clinical evidence.
 
-## 3. Persistent agents take responsibility for unfinished work
+## 3. Persistent agents hold onto unfinished responsibility
 
 Chapters: 16:51 proactive agents, 19:19 work and consumer use.
 
 The program discusses Dots as continuously available agents that take initiative. [Publisher’s episode description](https://podcasts.apple.com/us/podcast/the-changing-physics-of-cybersecurity-and/id1668002688?i=1000796472163) The industry shift concerns the relationship: a user once initiated each request, while the system now keeps track of a piece of work.
 
-In traditional Q&A, users remember the next step, decide when to ask again and bring back the context. An effective persistent agent takes on that organizational cost. It retains unfinished tasks, reconsiders when conditions change and returns decisions to the person when needed.
+In classic Q&A, users remember the next step, decide when to ask again, and haul the context back in. An effective persistent agent takes on that organizational cost. It retains unfinished tasks, reconsiders when conditions change and returns decisions to the person when needed.
 
 The **September 29** Dots announcement already described this direction. Powered by GPT-6 Astra, agents have cloud computers and can work continuously toward a goal. The announcement also previewed dedicated organizational agents with independent identities and deeper business-system integration. That was a future direction, separate from broadly deployed features. [Dots announcement](https://openai.com/index/introducing-dots/)
 
-If this product format takes hold, evaluation will change. One successful demo offers little evidence of sustained responsibility. More revealing questions include:
+Once that format takes hold, evaluation resets. One successful demo offers little evidence of sustained responsibility. More revealing questions include:
 
-- Must users keep reminding it about the same task?
-- When circumstances change, does it revise its judgment or carry on with an obsolete plan?
-- Does it free user attention, or generate more notifications to handle?
-- Can it stop in time and explain why when authorization is insufficient, information conflicts or consequences are serious?
+- Do users still have to keep reminding it about the same task?
+- When conditions change, does it revise its judgment or push ahead with a stale plan?
+- Does it save user attention, or generate a new stream of notifications?
+- When permissions fall short, facts conflict, or stakes run high, can it stop in time and explain why?
 
 These qualities differ from single-turn model scores. In some jobs, a slightly weaker answerer that handles commitments and exceptions reliably may be more valuable than a system that occasionally dazzles. Persistent operation also magnifies mistakes. An error can propagate over time and across collaborators, extending beyond the original text.
 
 Competition among agent products may shift from the range of actions a model can demonstrate to the responsibilities users feel comfortable entrusting to it. Breadth makes a good demo. Entrusted responsibility is closer to lasting use and willingness to pay. This is an interpretation of product economics. The interview offers no market validation for it.
 
-## 4. Consumers and enterprises may share an assistant interface while facing different economics
+## 4. Consumers and enterprises share one assistant entry point, with two sets of economics
 
 Chapter: 19:19 consumer and work agents.
 
@@ -123,7 +126,7 @@ The economics pull in different directions. An occasional, low-value task cannot
 
 A unified entry point can therefore support different service levels. Differences may extend beyond model names to how much time an agent devotes to a task, how often it checks, how long it waits and which completion guarantees it provides. Can users understand these differences and connect price to value? Hiding every cost inside one subscription price leaves that question unresolved.
 
-Scale demonstrates a distribution advantage, with economics still to prove. On **October 7**, OpenAI reported that more than **1.2 billion people** used ChatGPT weekly. That company-disclosed weekly audience is separate from paying users, enterprise seats and Dots users. It cannot establish comparable adoption of persistent agents. [GPT-6 announcement](https://openai.com/index/gpt-6-for-everyone/)
+Scale demonstrates a distribution advantage, with economics still to prove. On October 7, OpenAI reported more than 1.2 billion weekly ChatGPT users. That company-disclosed weekly audience is separate from paying users, enterprise seats and Dots users. It cannot establish comparable adoption of persistent agents. [GPT-6 announcement](https://openai.com/index/gpt-6-for-everyone/)
 
 A large existing audience lowers the cost of finding users for a new product. The harder question is whether users will supply the context an agent needs and entrust it with important work. That requires trust and sustained results beyond existing traffic.
 
@@ -139,7 +142,7 @@ This reduces the burden of adapting to fixed software workflows while retaining 
 
 The effect on software will be selective. A product whose main value is arranging fixed fields on a page is more exposed to a new interaction layer. Authoritative business records, complex working relationships, industry rules and reliable execution retain value as interfaces change.
 
-The distribution of value now depends on which system owns the user relationship and task entry point, and whether underlying services still earn revenue from distinctive capabilities. Flexible interfaces leave business responsibilities intact. As work crosses applications, users need clearer visibility into information used, constraints encountered and results awaiting confirmation.
+A new split over value follows right behind: who keeps the user relationship, who owns the task entry point, and whether underlying services can keep charging for distinctive capabilities. Flexible interfaces leave business responsibilities intact. As work crosses applications, users need clearer visibility into information used, constraints encountered and results awaiting confirmation.
 
 One tension often goes unnoticed. Beginning an answer sooner reduces waiting while tempting people to rely on a provisional judgment. Progressive responses should be evaluated by whether they distinguish early findings from final conclusions and can correct an initial impression, alongside time to first character. This creates a new design responsibility.
 
@@ -153,7 +156,7 @@ Two speeds matter. One is how quickly a system discovers problems. The other is 
 
 A later first-party disclosure clarifies the organizational investment discussed in the interview. On **November 2**, OpenAI said **25% of its product engineers** had participated in its previous internal security sprint and that another was in preparation. The announcement specifies product engineers. Variations in the machine transcript cannot turn this into a quarter of the entire workforce, nor does one sprint imply a permanent allocation. [OpenAI security sprint announcement](https://openai.com/index/preparing-our-next-security-sprint-to-harden-openai/)
 
-The figure matters because it puts security into the product organization’s resource allocation. When repairs require understanding business logic and changing existing systems, a security team with better tools still needs product engineers. Improved models may lead companies to treat security as continuous product maintenance rather than a peripheral inspection.
+The figure matters because it puts security into the product organization’s resource allocation. When fixes demand understanding business logic and changing live systems, a security team with sharper tools still hits a wall on its own. Stronger models may push companies to treat security as continuous product maintenance instead of a bolted-on inspection gate.
 
 Access to the strongest available model is insufficient evidence of completion. Finding no additional issues means only that none were found under current capabilities, coverage and conditions. A new model, changed system or new use pattern can change the result.
 
@@ -171,7 +174,7 @@ A larger share differs from higher absolute spending. Software spending also has
 
 OpenAI’s **$1 billion** commitment to defenders is a verifiable action with a specific scope. Its **September 3** announcement describes a global program centered on subsidized Daybreak use, with training, technical support and partnerships. It aimed to use the support allocation over the following six months. The commitment is distinct from cash already paid to institutions or recognized product revenue. [Daybreak support program](https://openai.com/index/daybreak-for-frontline-defenders/)
 
-Whether subsidy works depends on under-resourced institutions turning model capabilities into maintainable improvements. Free or low-cost compute covers part of the expense. Staffing, processes and long-term maintenance still require ownership. Technical support and partner networks may therefore be essential to actual outcomes.
+Whether the subsidy pays off depends on under-resourced organizations converting model access into maintainable fixes. Free or low-cost compute covers part of the expense. Staffing, processes and long-term maintenance still require ownership. Technical support and partner networks may therefore be essential to actual outcomes.
 
 ## 8. What evidence would test these industry directions?
 
@@ -179,11 +182,11 @@ The interview and public actions suggest three paths at different stages:
 
 **Science has models and research artifacts, with stronger domain outcomes still to prove.** Mathematical results require continuing review and adoption. Life-sciences products have launched and the acquisition extends their workflow ambitions. Neither establishes a structural change in drug development duration or success rates.
 
-**Agents have a new product format, with long-term use still to prove.** Persistent work and dynamic interfaces have concrete products behind them. The test is whether people worry less, do less rework and consistently entrust important tasks to agents. Distribution reach and successful demos provide different evidence from agent adoption and long-term reliability.
+**Agents have a fresh product shape, waiting on long-term use.** Persistent execution and dynamic UIs have real products behind them. The test is whether people worry less, do less rework and consistently entrust important tasks to agents. Distribution reach and successful demos provide different evidence from agent adoption and long-term reliability.
 
 **Security has organizational investment and support programs, with durable risk reduction still to prove.** Engineer participation and subsidy size indicate priority. The desired outcome is more critical problems reliably fixed, including in under-resourced organizations.
 
-Across all three, how do people retain effective judgment? The publisher lists human direction as the interview’s closing theme. [Episode chapters and description](https://podcasts.apple.com/us/podcast/the-changing-physics-of-cybersecurity-and/id1668002688?i=1000796472163) In practice, a confirmation button is insufficient. People need to know their choices, the strength of the evidence and the consequences of action. They must have a practical ability to refuse or change course.
+Across all three, how do people retain effective judgment? The publisher lists human direction as the episode’s closing chapter. [Episode chapters and description](https://podcasts.apple.com/us/podcast/the-changing-physics-of-cybersecurity-and/id1668002688?i=1000796472163) In engineering practice, a confirmation button falls well short. People need to know their choices, the strength of the evidence and the consequences of action. They must have a practical ability to refuse or change course.
 
 The most distinctive observation in the interview is more specific than a forecast of universal acceleration. As generation improves rapidly, scarcity shifts toward the things that make outputs useful and trustworthy: experimental data, expert judgment, organizational coordination, reliable delivery and trust.
 

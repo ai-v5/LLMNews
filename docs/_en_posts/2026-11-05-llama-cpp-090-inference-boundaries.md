@@ -27,44 +27,47 @@ sources:
     url: "https://github.com/ggml-org/llama.cpp/pull/30881"
   - title: "Pinned source commit for v0.9.0"
     url: "https://github.com/ggml-org/llama.cpp/tree/cd959bae99ff4bed22bef2604f45241c09bbb8c8"
-translated_on: "2026-12-03"
-source_sha256: "36ad27252c8b1d613bc00a7e1581c8acdac8a5a1af697af6c4cca4cb7a35ff1f"
+translated_on: '2026-12-26'
+source_sha256: afe90db2e2c72a178e3e5a62e761783f0affd18962d343bb183ac692194701f4
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Three changes in llama.cpp 0.9.0 remove different kinds of wasted inference work. A request need not pay the same attention cost for other sequences' KV. Upper layers that no longer produce KV need not process all prompt tokens. Cross-process tensor parallelism can use backend collectives.
 
-All three can speed up inference, but they address different problems. Reading the release requires distinguishing **multi-request throughput, single-request prompt processing, generation speed and scaling from added hardware**.
+All three can speed up inference, but they address different problems. Reading the numbers from this release means separating multi-request throughput, single-request prefill speed, decode speed, and scaling from added hardware.
 
 ## Version and publication timing: a new release incorporating earlier work
 
 The official GitHub Release records `published_at` as **2026-11-04 13:08:06 UTC, or November 4 at 21:08:06 Beijing time**. This timestamp comes from the Release API rather than tag creation or commit time. v0.9.0 corresponds to source commit `cd959bae99ff4bed22bef2604f45241c09bbb8c8`. This analysis uses that revision and excludes later nightly changes. The companion ggml version in the release notes is v0.29.0. [Release record](https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/v0.9.0), [release notes](https://github.com/ggml-org/llama.cpp/releases/tag/v0.9.0)
 
-Nightly **b12110, built from the same commit, shipped on November 4 at 12:52:04 UTC (20:52:04 Beijing time)**, 16 minutes 02 seconds before the numbered release. Both are within this coverage window. We use the v0.9.0 numbered release to date the update, without presenting it as the first availability of the source or counting the nightly separately. [b12110 release record](https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b12110)
+Nightly build b12110 from the exact same commit went out 16 minutes 02 seconds earlier, on November 4 at 12:52:04 UTC (20:52:04 Beijing time). Both are within this coverage window. We use the v0.9.0 numbered release to date the update, without presenting it as the first availability of the source or counting the nightly separately. [b12110 release record](https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b12110)
 
 The **software release** qualifies for this news window. The PRs analyzed below had already appeared publicly. The KV row index PR was opened September 27, the NCCL PR September 15 and the Gemma 4 PR October 29. The new November 4 event was their inclusion in an official numbered release.
 
 We cross-checked the release notes, public PRs and pinned source. **We did not repeat the tests on the GPUs, mobile hardware or two-node devices concerned.** Performance figures are contributor reports. Ratios we recomputed are identified.
 
-## 1. Unified KV: sharing storage without charging requests for unrelated tokens
+## 1. Unified KV: shared pool, compact row indices
 
 A KV cache retains keys and values for historical tokens, avoiding recomputation when generating the next token. Unified KV manages multiple sequences' state in one pool. A given query may still attend only to its own valid history.
 
-One cost of the old path was constructing a dense mask over a larger unified cache to exclude other sequences' tokens. PR #29510 adds `ggml_flash_attn_ext_rows`. K/V still share storage, while each query slice carries compact integer `kv_rows` indices pointing to the K/V rows it needs. The interface defines negative row numbers as padding, whose mask must be negative infinity. [PR description](https://github.com/ggml-org/llama.cpp/pull/29510), [pinned interface definition](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/include/ggml.h#L2518-L2535)
+The old path built a dense mask across the larger unified cache to blank out other sequences' tokens. PR #29510 introduces `ggml_flash_attn_ext_rows`: K/V stay in shared storage, while each query slice carries a compact integer `kv_rows` index pointing directly to the K/V rows it needs. Negative row numbers mark padding and receive a negative-infinity mask. [PR description](https://github.com/ggml-org/llama.cpp/pull/29510), [pinned interface definition](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/include/ggml.h#L2518-L2535)
 
 Think of a common warehouse with a compact pick list for each request. The list avoids work over unrelated cache ranges. It neither summarizes context lossily nor drops relevant history based on importance.
 
 ### What the author measured
 
-Both RTX Pro 6000 tests used Q8_0 models with Flash Attention and unified KV enabled. Each used **four parallel sequences, each with 99,936 prompt tokens and 64 generated tokens**. Context capacity was 400,000, with batch and ubatch both 2,048.
+The contributor ran two Q8_0 models on an RTX Pro 6000 with Flash Attention and unified KV enabled. Each used **four parallel sequences, each with 99,936 prompt tokens and 64 generated tokens**. Context capacity was 400,000, with batch and ubatch both 2,048.
 
 | Model | Original master aggregate prompt throughput | PR aggregate prompt throughput | Throughput ratio calculated here | Aggregate generation throughput, old→new |
 |---|---:|---:|---:|---:|
 | Gemma 4 26B-A4B Q8_0 | 2,982.14 tokens/s | 8,625.75 tokens/s | About 2.89× | 273.42→288.11 tokens/s |
 | Qwen3.8-27B Q8_0 | 1,106.13 tokens/s | 2,778.22 tokens/s | About 2.51× | 90.29→102.08 tokens/s |
 
-The denominator matters. For unshared prompts, `S_PP` in `llama-batched-bench` divides **total prompt tokens across all parallel sequences by prompt-phase elapsed time**. The test processed 399,744 prompt tokens and counted 256 generated tokens in total. The 8,625.75 tokens/s figure measures neither single-user generation speed nor time to first token. [Counting formula in benchmark source](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/batched-bench/batched-bench.cpp)
+The denominator matters. For unshared prompts, `S_PP` in `llama-batched-bench` divides total prompt tokens across all parallel sequences by prompt-phase wall time. The test processed 399,744 prompt tokens and counted 256 generated tokens in total. The 8,625.75 tokens/s figure measures neither single-user generation speed nor time to first token. [Counting formula in benchmark source](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/batched-bench/batched-bench.cpp)
 
-Prompt-phase times were 134.046→46.343 seconds for Gemma and 361.390→143.885 seconds for Qwen. Generation throughput rose about 5.4% and 13.1% respectively, much less than prompt-phase throughput. The PR author described performance approaching that of non-unified KV while keeping unified-cache benefits. The direct table compares the PR with master at the time. It cannot establish a 2.89× lead over all non-unified implementations. [Full experiment record](https://github.com/ggml-org/llama.cpp/pull/29510)
+Prompt-phase times were 134.046→46.343 seconds for Gemma and 361.390→143.885 seconds for Qwen. Aggregate generation throughput rose about 5.4% and 13.1% respectively, far less than prefill. The PR author described performance approaching that of non-unified KV while keeping unified-cache benefits. The direct table compares the PR with master at the time. It cannot establish a 2.89× lead over all non-unified implementations. [Full experiment record](https://github.com/ggml-org/llama.cpp/pull/29510)
 
 ### The code sets the applicability conditions
 
@@ -72,11 +75,11 @@ The pinned version detects backend support, and row indexing requires unified KV
 
 Backend support in llama.cpp overall does not establish support for this optimization. For example, the pinned SYCL and Vulkan implementations explicitly reject operations with K/V row lists. Individual optimizations have narrower platform coverage. [SYCL check](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/src/ggml-sycl/ggml-sycl.cpp#L7655-L7657), [Vulkan check](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/src/ggml-vulkan/ggml-vulkan.cpp#L15684-L15690)
 
-## 2. Gemma 4 prefill: ending some upper-layer processing early
+## 2. Gemma 4 prefill: pruning upper layers that stop writing KV
 
 A separate change applies to Gemma 4 E2B/E4B. Contributors observed that some upper layers reuse earlier KV and write no new state. The old graph nevertheless processed every prompt token through them.
 
-Before the first shared-KV layer, the new graph keeps only rows whose outputs are required. In ordinary prompt processing that requests only the last position's output, these upper layers can skip tokens for intermediate ubatches and process just the required row in the final ubatch. The PR also simplifies scaling and layout in per-layer embedding projections. [PR #31356](https://github.com/ggml-org/llama.cpp/pull/31356)
+The new graph prunes before the first shared-KV layer, keeping only the rows whose outputs are required. In ordinary prompt processing that requests only the last position's output, these upper layers can skip tokens for intermediate ubatches and process just the required row in the final ubatch. The PR also simplifies scaling and data layout in per-layer embedding projections. [PR #31356](https://github.com/ggml-org/llama.cpp/pull/31356)
 
 The improvement requires a specific model structure. The author reports the largest benefit for E2B, followed by E4B. For 26B, all layers participate in KV writes, so this layer pruning does not apply.
 
@@ -91,11 +94,11 @@ The improvement requires a specific model structure. The author reports the larg
 
 The pinned version has more specific conditions than “Gemma 4 gets faster.” Pruning requires `n_seq_max == 1`, excludes embedding output mode and checks whether relevant layers must retain intermediate representations. The PR also limits layer pruning to unified KV. [v0.9.0 Gemma 4 source](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/src/models/gemma4.cpp#L200-L231)
 
-Section 1 concerns **multi-sequence cache access**. The core pruning here has a **single-sequence condition**. Their gains cannot be multiplied into a total llama.cpp speedup. The author reported input/output checks for text, images and audio, as well as long-prompt tests. These PR checks do not prove equivalence across every input and configuration.
+Section 1 concerns **multi-sequence cache access**. The core pruning here has a **single-sequence condition**. Their gains cannot be multiplied into a total llama.cpp speedup. The PR author also logged text, image, and audio I/O checks alongside long-prompt tests. These PR checks do not prove equivalence across every input and configuration.
 
-## 3. Multi-node NCCL tensor parallelism: separating more hardware from better communication
+## 3. Multi-node NCCL tensor parallelism: separating extra hardware from better collectives
 
-PR #28967 adds a backend collective communication interface for ranks in different processes, implements it with NCCL in CUDA and lets the RPC server select it when supported. Bootstrap exchanges setup information, after which collectives run between backends. [PR #28967](https://github.com/ggml-org/llama.cpp/pull/28967), [CUDA implementation](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/src/ggml-cuda/ggml-cuda.cu#L1406-L1488)
+PR #28967 adds a backend collective communication interface for ranks in different processes, implements it with NCCL in CUDA and lets the RPC server select it when supported. Bootstrap exchanges setup metadata; after that, collectives run directly between backends. [PR #28967](https://github.com/ggml-org/llama.cpp/pull/28967), [CUDA implementation](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/ggml/src/ggml-cuda/ggml-cuda.cu#L1406-L1488)
 
 Cross-node tensor parallelism can now use specialized collectives. The ranks still jointly execute the model and exchange results for each request. They are not independent request replicas.
 
@@ -115,13 +118,13 @@ The source selects this path only when every rank has a backend communicator. Ot
 
 ## 4. Other updates: validating formats, APIs and models separately
 
-v0.9.0 also introduces the OCP FP8 E4M3 data type and corresponding model-file type, using saturation mode. The original PR explicitly leaves KV cache, CUDA/Vulkan support and scale handling to separate work. A new FP8 representation and interface do not establish a complete FP8 inference path on every backend or unchanged model quality. [FP8 PR](https://github.com/ggml-org/llama.cpp/pull/27512)
+v0.9.0 adds the OCP FP8 E4M3 data type and matching model-file type using saturation mode. The original PR explicitly leaves KV cache, CUDA/Vulkan support and scale handling to separate work. A new FP8 representation and interface do not establish a complete FP8 inference path on every backend or unchanged model quality. [FP8 PR](https://github.com/ggml-org/llama.cpp/pull/27512)
 
 The new `ggml_backend_tensor_set_n/get_n/copy_n` functions copy batches of tensors. Metal and CUDA implement batch hooks. Other backends can fall back to the old two-dimensional path or per-tensor operations. The API also supports saving and loading contexts. It reduces calls and duplicated data-movement logic, although the PR reports no general end-to-end multiplier. [Batched copy PR](https://github.com/ggml-org/llama.cpp/pull/30881)
 
 Listed model additions include Clover AR mode, Limite, Metis-1.6 and Mistral Large 4. Audio-related additions include Chatterbox TTS and Nemotron 3.5 Transcribe. New architecture or interface support can justify an upgrade test. File compatibility, usable features and resource needs should be checked for the target model. [Full release notes](https://github.com/ggml-org/llama.cpp/releases/tag/v0.9.0)
 
-## Our analysis: match upgrade tests to the bottleneck
+## Upgrade advice: benchmark your actual bottleneck
 
 These changes let the software express which work is necessary more precisely. Unified-cache capacity management can be separated from attention's access range, layer structure can guide graph pruning and specialized backends can handle cross-node communication.
 

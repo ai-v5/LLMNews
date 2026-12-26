@@ -7,8 +7,8 @@ label: "Inference Systems"
 tags: [AI, Models, Inference]
 demo: false
 permalink: /en/2026/12/10/blackwell-small-batch-block-fp8-decode/
-translated_on: "2026-12-10"
-source_sha256: "0b9e9d5f79fc073dd05d9a6e5b28a771aa498b374ed42694286e3b7dbe7ba742"
+translated_on: '2026-12-26'
+source_sha256: 776f84bf9633034159853083c08305b24ec0df2b706bac5bd7114f8f700d9770
 sources:
   - title: "vLLM #69949: merge and contributor benchmarks"
     url: "https://github.com/vllm-project/vllm/pull/69949"
@@ -16,39 +16,39 @@ sources:
     url: "https://github.com/vllm-project/vllm/blob/d1a4c11024fe8b8e31ded5d406810cf6436745e8/vllm/model_executor/kernels/linear/fp8/flashinfer.py"
   - title: "vLLM: block-FP8 operator tests"
     url: "https://github.com/vllm-project/vllm/blob/d1a4c11024fe8b8e31ded5d406810cf6436745e8/tests/kernels/quantization/test_block_fp8.py"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Sources checked through December 10, 05:29 Beijing time (UTC+8).
+The same model and the same FP8 weights can decode faster with a different matrix multiplication kernel: decode may feed only a few token rows into a multiply, leaving a loaded weight tile little opportunity for reuse. Data movement, tiling or scheduling can matter more than peak compute. Sources checked through December 10, 05:29 Beijing time (UTC+8).
 
-Why does the same model with the same FP8 weights decode faster after changing one matrix multiplication implementation? Decode can feed only a few token rows into a multiplication. A tile of weights gets loaded but may serve only a small number of rows. The limiting factor can be data movement, tiling or scheduling rather than advertised peak compute.
+vLLM [#69949](https://github.com/vllm-project/vllm/pull/69949) merged to main on December 9 at 06:11 UTC, rerouting small calls on selected Blackwell GPUs while retaining the quantized weights, input scales and BF16 output. Measurements come from the contributor; the merge marks main-branch availability, with stable-release inclusion yet to be established.
 
-vLLM [#69949](https://github.com/vllm-project/vllm/pull/69949) merged to main on December 9 at 06:11 UTC. It reroutes small calls on selected Blackwell GPUs without changing the quantized weights, input scales or BF16 output. These are not independent hardware measurements, and a main-branch merge does not establish inclusion in a stable release.
+## 1. A decode step offers little weight reuse
 
-## 1. The matrix is wide, but one step may have few rows
+In a linear layer Y=AB^T, activations A are M × K, weights B are N × K and output Y is M × N. M counts the **rows seen by this call**; batching, speculative verification and expert routing can separate it from client concurrency.
 
-Write a linear layer as Y=AB^T: activations A are M × K, weights B are N × K, and output Y is M × N. M is the **number of rows this call sees**, not the service’s client concurrency. Batching, speculative verification and expert routing can make them different.
+The multiply costs roughly 2MNK floating-point operations. Reading each weight once from HBM at one byte per FP8 weight and counting weight bytes alone gives 2M FLOP/byte: about 2 at M=1 and 64 at M=32. This reuse model excludes activations, scales, writeback, cache hits and extra reads, so measured bandwidth utilization requires a separate test; large-tile implementations may be slow at small M.
 
-The multiply takes roughly 2MNK floating-point operations. If it reads the weights once from HBM, uses one byte per FP8 weight, and counts only weight bytes, arithmetic intensity is 2M FLOP/byte: about 2 at M=1 and 64 at M=32. This is a model of reuse, not measured bandwidth utilization. It omits activations, scales, writeback, cache hits and extra reads. An implementation optimized for large tiles may not minimize latency at small M.
-
-## 2. Keep the weights, dispatch each call by shape
+## 2. Dispatch gates select the faster kernel
 
 ![From FP8 operands through shape-dependent dispatch to BF16 output]({{ '/assets/en/blackwell-small-batch-block-fp8-decode-flow.svg' | relative_url }})
 
-The caller keeps the CUTLASS activation-quantization interface. The new path consumes FP8 activations, weights and prepared scales. **First check platform and layer:** CUDA on SM100 or SM103, FlashInfer available, BF16 output, 128×128 weight scale blocks and the base-class constraints. **Then check the call:** M>0, MN≤2¹⁸, and K divisible by 256. The range K≥7168 and 6144≤N≤8192 is excluded because the author found it slightly slower there. When M>1, the activation-scale first stride must be 1, and the incoming weight scales must be contiguous. All conditions met means FlashInfer’s TRT-LLM kernel; otherwise it stays on CUTLASS.
+The caller retains CUTLASS activation quantization, and the new path reads FP8 activations, weights and prepared scales. **Platform and layer gates:** CUDA on SM100 or SM103, FlashInfer available, BF16 output, 128×128 weight scale blocks and the base-class constraints. **Call gates:** M>0, MN≤2¹⁸, and K divisible by 256; the author excludes K≥7168 and 6144≤N≤8192 after finding it slightly slower there. For M>1 the activation-scale first stride must be 1 with contiguous incoming weight scales. The path selects FlashInfer’s TRT-LLM kernel only when all gates pass, falling back to CUTLASS otherwise.
 
-For N=4096 the shape threshold allows M≤64; at N=12288 it allows only M≤21. A K of 384 falls back even at one row. These illustrate the gate; they do not promise that any particular request takes it. In the author’s SM100 grid, 242 of 450 shape cells took the new branch, with 1.03–1.54× operator speedup in selected cells. The model still runs attention, scheduling and other layers.
+For N=4096 the threshold permits M≤64; for N=12288 it permits only M≤21, while K=384 falls back even at one row. These illustrate gate behavior; a specific request's routing can differ. On the author’s SM100 grid, 242 of 450 shape cells entered the new branch, with 1.03–1.54× operator speedups in selected cells; attention, scheduling and other layers still run.
 
-## 3. Compare the same model at the same load
+## 3. TPOT falls on matched load
 
-The contributor’s principal comparison used Qwen3.6-35B-A3B-FP8, TP1, random 512-input / 512-output requests and disabled prefix caching. These paired results on the rebased head swapped the GPUs and report **median time per output token (TPOT)**, not first-token latency, service throughput or energy:
+The contributor ran Qwen3.6-35B-A3B-FP8, TP1, random 512-input / 512-output requests with prefix caching disabled. On the rebased head, paired results swapped GPUs and measured **median time per output token (TPOT)**; first-token latency, service throughput and energy require separate comparisons.
 
 | GPU | Concurrency 1 median TPOT | Concurrency 8 median TPOT |
 |---|---:|---:|
 | B200 / SM100 | −12.4% | −7.7% |
 | B300 / SM103 | −12.7% | −6.8% |
 
-Negative means faster. If token interval alone were the bottleneck, a 12.4% reduction would imply a reciprocal ratio of about 1/0.876=1.142×. That is not a measured 14.2% service-throughput gain. The author also reports matching operator bits; end-to-end greedy checks used limited fixed prompts and warm conditions and do not cover all batch schedules, sampling or models. A separate 397B run used dummy weights and cannot establish real-model quality. No matched data is presented here for actual HBM bytes, p99 service latency or energy per useful token.
+Negative means faster: a 12.4% reduction, if the token interval alone limits the service, corresponds to a reciprocal ratio of about 1/0.876=1.142×; the hypothetical 14.2% service-throughput gain needs measurement. The author reports bit-matching operators and end-to-end greedy checks on limited fixed prompts under warm conditions; coverage excludes other batch schedules, sampling and models. A separate 397B run used dummy weights, leaving real-model quality open, and matched readings for actual HBM bytes, p99 service latency and energy per useful token are absent.
 
-## 4. Decide whether it helps your serving workload
+## 4. Measure actual routing on your workload
 
-Use `cutlass` as a control. Pin weights, graph shapes, routing and concurrency, record each layer’s M,N,K and dispatch counts, and then compare TPOT, TTFT, latency tails and throughput within the latency target. Run short, low-concurrency decode separately from long inputs and heavy concurrency. If a small operator accelerates without moving the service result, measure how many calls took the new branch and how much of the critical path they occupied before attributing the difference to FP8 arithmetic.
+Use `cutlass` as a control: pin weights, graph shapes, routing and concurrency, log each layer’s M,N,K and dispatch counts, then measure TPOT, TTFT, latency tails and throughput within the latency target. Separate short, low-concurrency decode from long inputs and heavy concurrency. When a faster operator fails to move the service result, measure its share of calls and critical-path time before crediting FP8 arithmetic.

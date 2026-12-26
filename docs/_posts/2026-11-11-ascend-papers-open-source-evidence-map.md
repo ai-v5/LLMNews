@@ -17,18 +17,20 @@ sources:
     url: "https://github.com/Ascend/pytorch"
   - title: "vLLM Ascend 官方项目"
     url: "https://github.com/vllm-project/vllm-ascend"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **资料核查截止：2026 年 11 月 11 日。** 本文调查公开论文、技术报告、官方文档和开源实现，覆盖历史与近期材料，并非仅筛选最近 24 小时。文中的实验结果均来自作者报告，本站未持有相关集群，也未复跑训练或性能测试。项目代码优先固定到提交版本；动态文档可能在此后变化。
 
-**修订说明（2026 年 11 月 11 日）：** 首版漏收 SemBlock、SAID 等项目。本次补查将二者加入开源证据表，并沿扩散语言模型、相关团队与算子/通信实现扩展核验。SemBlock 有可执行 NPU 路径，SAID 提供官方手工适配说明；两者都不能据此列为“论文已在 910B 上实测”。本文同步更新结构化清单，并在第六节说明首版覆盖缺口与补查方法。原有链接与记录标识保持稳定。另补入 SGLang #23565 的 LLaDA2.1-flash 历史运行案例，并分开记录原始测量、后续异配置结果及 PR 状态。
+**修订说明（2026 年 11 月 11 日）：** 首版漏收 SemBlock、SAID 等项目。本次补查将二者加入开源证据表，并沿扩散语言模型、相关团队与算子/通信实现扩展核验。SemBlock 有可执行 NPU 路径，SAID 提供官方手工适配说明；两者都不能据此列为“论文已在 910B 上实测”。本文同步更新结构化清单，并在第六节说明首版覆盖缺口与补查方法。原有链接与记录标识保持稳定。同时补入了 SGLang #23565 的 LLaDA2.1-flash 历史运行案例，并拆开记录原始测量、后续异配置结果和 PR 状态；覆盖缺口与补查做法见第六节。
 
-“用了昇腾”至少包含四种不同情况：模型真的在昇腾上训练过；论文只在昇腾上做了一项算子或推理实验；开源项目实现了可选昇腾后端；厂商或社区提供了移植指南。把这四种情况混成一个名单，会夸大生态，也会错过真正有价值的工程进展。
+“用了昇腾”至少包含四种不同情况：模型真的在昇腾上训练过；论文只在昇腾上做了一项算子或推理实验；开源项目实现了可选昇腾后端；厂商或社区提供了移植指南。混在一个名单里，既会夸大生态，也会淹没真正扎实的工程进展。
 
 本次调查得到的核心判断是：**公开证据已覆盖大模型训练、后训练、推理服务、多模态和底层系统，而且使用者不止华为；但“有适配”“有实测”和“已经规模化生产使用”仍须逐项区分。** 训练端可追溯到 PanGu-α、CodeGeeX，并延伸到运营商、互联网公司、科研机构的项目；软件端则同时存在 PyTorch 的 `torch_npu` 路线、MindSpore 路线以及直接调用 CANN 的 C++ 路线。
 
 读这份名单时，最值得关注的不是条目总数，而是每条证据回答了多少问题：**谁在用、在哪个阶段用、用哪种芯片、规模多大、证据是论文实验还是仓库代码、有哪些未验证边界。**
-
 
 读者可同时下载[结构化证据清单（JSON）]({{ '/assets/data/2026-11-11-ascend-evidence-map.json' | relative_url }})。清单保留分类、核验范围与来源，条目数量不代表独立使用者数量。
 
@@ -43,11 +45,11 @@ sources:
 | C 支持声明 | 官方安装指南、兼容列表、路线图或迁移文档 | 维护方声明的支持范围 | 已完成论文实验或生产部署 |
 | D 待核线索 | 搜索摘要、转载、未核实型号的 NPU、存在冲突的材料 | 值得继续追查 | 计入“已确认使用”的结论 |
 
-同一条目可以同时具备 A 与 B，表中按最直接的证据记录。**A 是作者公开的实验报告，不等于独立第三方认证。** “上游项目”也不等于适配工作由该项目原始团队独立完成，昇腾团队与社区贡献者可能共同参与。
+同一条目可能同时满足 A 和 B，表中取最直接的等级。**A 是作者公开的实验报告，不等于独立第三方认证。** “上游项目”也不等于适配工作由该项目原始团队独立完成，昇腾团队与社区贡献者可能共同参与。
 
 ### 关键词怎样消歧
 
-- `Ascend`、`昇腾` 通常足以确认平台，但仍须排除参考文献、相关工作或未来计划中的提及。
+- `Ascend` 和 `昇腾` 通常能锁定平台，但要剔除参考文献、相关工作和未来规划里的顺带提及。
 - `910`、`910B` 必须与芯片、实验平台或 CANN 上下文相连，不能把型号相近的字符串、表格编号或其他设备当证据。原文只写 Ascend NPU 时，本文保留“未披露 SKU”，不自行升级为 910B。
 - `NPU` 是设备类别，不是华为商标。Intel NPU、NVIDIA DLA、手机端 NPU 都可能出现在搜索结果中。XSched 同一份实验资料就同时包含多种 NPU，只有明确标为 Ascend 的实验属于本调查。
 - `import torch_npu` 是高价值的发现线索。还要继续看它是否位于运行路径，是否配套 `torch.npu`、HCCL、`npu_fusion_attention` 等调用，以及是否只是可选依赖检测、测试桩或第三方 fork。
@@ -56,7 +58,7 @@ sources:
 
 ## 二 论文与报告中的实际使用
 
-下表将“原始模型训练”“继续预训练或后训练”“推理与系统实验”分开。机构栏仅描述论文署名或项目主体，不代表所有贡献、资金和设备来源；“非华为主体”也不等于已经完成独立的跨厂商公平基准。
+下面三张表拆开“原始模型训练”“继续预训练或后训练”“推理与系统实验”。机构栏仅描述论文署名或项目主体，不代表所有贡献、资金和设备来源；“非华为主体”也不等于已经完成独立的跨厂商公平基准。
 
 ### 大模型与多模态训练
 
@@ -123,7 +125,7 @@ sources:
 
 ### 补查发现的扩散模型 系统与算子实验
 
-以下是首版遗漏、在修订中重新回到原论文核实的材料。名称接近的 AscSpMM 与 Ascend-SpMM 来自不同作者和仓库，分别保留，不能合并或互用硬件配置。
+以下是首版漏掉、修订时回到原论文核实的条目。名称接近的 AscSpMM 与 Ascend-SpMM 来自不同作者和仓库，分别保留，不能合并或互用硬件配置。
 
 | 工作与公开版本 | 平台与用途 | 可追溯证据 | 解释边界 |
 |---|---|---|---|
@@ -232,20 +234,20 @@ SGLang 的通用 NPU 后端已在前表收录，以下单列一个有运行日�
 
 这份案例的价值是把“能执行”进一步拆成可检查的服务过程，而不是为芯片排一个不带条件的名次。4 月主帖的两组运行虽然都设置 BF16 和 TP8，却使用不同注意力后端；总输入 token 和重新分词后的输出 token 数也不同，未提供相同生成轨迹、互联拓扑及完整软件栈的控制证据。日志输出吞吐不是重新分词后的吞吐，不能任意替换口径，更不能据此断言瓶颈只来自峰值算力或内存带宽。
 
-**5 月与 6 月是另外两轮测量。** 5 月 15 日补充列 SGLang 0.5.10-post1，NPU 栈为 CANN 8.5.0、torch/torch_npu 2.9.1、sgl-kernel-npu 2026.04.15.rc4；其中 operator profiling 的输入/输出长度与完整 serving benchmark 不同。评论据此提出注意力、MoE、主机调度和内存管理优化方向，这些诊断与潜在收益仍是报告者判断。6 月 9 日则使用 SGLang 0.5.12 相关 fork：NPU 为 CANN 9.0、torch 2.8.0、torch_npu 2.8.0.post4，改用 FP16 和在线量化，H20 仍为 BF16、torch 2.11.0。新表报告 NPU 平均 TTFT 1367.51 ms，但精度、分支、软件栈和批处理设置都改变了，不能把差值全归某一优化，也不能认定同一 BF16 workload 已复验达标。评论给的是可变分支名，未固定测量时 SHA。
+5 月与 6 月是另两轮不同条件的测量。5 月 15 日用 SGLang 0.5.10-post1，NPU 栈为 CANN 8.5.0、torch/torch_npu 2.9.1、sgl-kernel-npu 2026.04.15.rc4，operator profiling 的请求长度也跟完整 serving 基准不同；报告者据此提出的注意力、MoE、主机调度和内存管理优化方向属于作者判断。6 月 9 日切到 SGLang 0.5.12 相关 fork（仅给出可变分支名，未锁 SHA）：NPU 换成 CANN 9.0、torch 2.8.0、torch_npu 2.8.0.post4，精度改成 FP16 加在线量化，H20 仍跑 BF16 与 torch 2.11.0。NPU 平均 TTFT 降到 1367.51 ms，但精度、分支、软件栈和批处理同时变了，没法把差值归功于某一项改动，原 BF16 场景也未见复测。
 
-**后续代码进展也不能替代 flash 的同配置复测。** #27127 于 7 月 20 日合入 NPU 融合 QKV/RMSNorm/RoPE；#31772 于 7 月 21 日合入 NZ 权重转换后的内存修正；#21094 于 7 月 30 日合入向量化解码与跳过重复 attention 初始化。它们公开展示的模型测试主要是 LLaDA2.0/2.1-mini；合入代码可固定到 [e856eae](https://github.com/sgl-project/sglang/commit/e856eae921980e58a38975fac36b0eb07e55f9b5)、[c0ed009](https://github.com/sgl-project/sglang/commit/c0ed009f5b566be023661bd4e93065b8b4b8b31f)、[36afd44](https://github.com/sgl-project/sglang/commit/36afd442c7a96c4997f14fbc30058616581810b0)。#29433 的 flash 优化虽有分支性能报告，却在 8 月 27 日关闭未合入。#31586 仍开放，其 [1859d14 固定代码](https://github.com/sgl-project/sglang/blob/1859d14d5a424a733f42c676e2a4ec296c00d035/python/sglang/srt/dllm/config.py#L13-L22) 对多块 prefill 要求 FlashInfer，不能直接算 Ascend 方案。原 issue 在 8 月 9 日由机器人因不活跃关闭，不构成问题已修复的证据。
+**后续代码进展也不能替代 flash 的同配置复测。** #27127 于 7 月 20 日合入 NPU 融合 QKV/RMSNorm/RoPE；#31772 于 7 月 21 日合入 NZ 权重转换后的内存修正；#21094 于 7 月 30 日合入向量化解码与跳过重复 attention 初始化。它们公开展示的模型测试主要是 LLaDA2.0/2.1-mini；合入代码可固定到 [e856eae](https://github.com/sgl-project/sglang/commit/e856eae921980e58a38975fac36b0eb07e55f9b5)、[c0ed009](https://github.com/sgl-project/sglang/commit/c0ed009f5b566be023661bd4e93065b8b4b8b31f)、[36afd44](https://github.com/sgl-project/sglang/commit/36afd442c7a96c4997f14fbc30058616581810b0)。#29433 的 flash 优化虽有分支性能报告，却在 8 月 27 日关闭未合入。#31586 仍开放，其 [1859d14 固定代码](https://github.com/sgl-project/sglang/blob/1859d14d5a424a733f42c676e2a4ec296c00d035/python/sglang/srt/dllm/config.py#L13-L22) 对多块 prefill 要求 FlashInfer，不能直接算 Ascend 方案。8 月 9 日原 issue 因长期不活跃被机器人自动关闭，与问题修复无关。
 
 ### 华为基础生态单列
 
 基础适配栈是生态能够运行的前提，但不能将每个组件都当成一家独立企业的采纳案例：
 
-- **TorchNPU / Ascend Extension for PyTorch**：为 PyTorch 注册昇腾设备、算子、内存和分布式能力。官方 README 明确，自 2.5.1 起可自动注册，显式 `import torch_npu` 不再是必需条件，尽管仍推荐显式导入。因此，代码搜索必须补查依赖与设备注册，而不是只搜一行 import。[官方说明](https://github.com/Ascend/pytorch/blob/master/README.md)
-- **MindSpeed 及 LLM、RL、MM 组件**：提供昇腾训练加速和特定模型流程。本文在 Open-Sora-Plan、Haidass 等实际项目中分别记录它们的使用，避免把一个底座的多个入口算成多个独立使用者。MindSpeed-RL 当前 README 说明，自 2026 年 4 月起暂停新增功能集成，保留现有优化与问题响应，并引导最新方案参考 verl，选型时须注意维护方向。[MindSpeed](https://github.com/Ascend/MindSpeed)、[MindSpeed-LLM](https://github.com/Ascend/MindSpeed-LLM)、[MindSpeed-RL](https://github.com/Ascend/MindSpeed-RL)
+- TorchNPU / Ascend Extension for PyTorch：向 PyTorch 注册昇腾设备、算子、内存和分布式能力。官方 README 说明自 2.5.1 起可自动注册，显式 `import torch_npu` 变为可选（仍推荐）。因此，代码搜索必须补查依赖与设备注册，而不是只搜一行 import。[官方说明](https://github.com/Ascend/pytorch/blob/master/README.md)
+- **MindSpeed 及 LLM、RL、MM 组件**：提供昇腾训练加速和特定模型流程。本文在 Open-Sora-Plan、Haidass 等实际项目中分别记录它们的使用，避免把一个底座的多个入口算成多个独立使用者。注意维护动态：MindSpeed-RL 的 README 写明自 2026 年 4 月起暂停新增功能集成，保留现有优化与问题响应，并建议新方案参考 verl。[MindSpeed](https://github.com/Ascend/MindSpeed)、[MindSpeed-LLM](https://github.com/Ascend/MindSpeed-LLM)、[MindSpeed-RL](https://github.com/Ascend/MindSpeed-RL)
 - **TorchAir**：昇腾图编译路线，属于执行栈，而非一份模型已训练完成的证据。[项目](https://github.com/Ascend/torchair)
 - **MindSpore / MindFormers、MindIE 与 ModelZoo**：分别对应框架/大模型套件、推理与适配示例生态。[MindIE-LLM](https://github.com/Ascend/MindIE-LLM) 是其中的 LLM 推理引擎。一个模型出现在示例库，只能说明该版本提供了相应迁移或运行材料；原始作者使用什么训练硬件，仍应回到论文与报告核查。
 
-从代码结构看，昇腾支持已经出现在多家非华为组织维护的上游仓库中，且覆盖设备发现、分布式、attention、MoE、推理服务等实际路径。更准确的结论是**主流开源栈中存在可审计的昇腾实现**，而不是“这些框架的全部功能都已与 CUDA 完全等价”。
+看代码结构，昇腾支持已经落进多家非华为维护的上游仓，打通了设备发现、分布式、attention、MoE 与推理服务。更准确的结论是**主流开源栈中存在可审计的昇腾实现**，而不是“这些框架的全部功能都已与 CUDA 完全等价”。
 
 ## 四 不应混入强证据清单的材料
 
@@ -272,27 +274,27 @@ SGLang 的通用 NPU 后端已在前表收录，以下单列一个有运行日�
 
 ## 五 如何解读这张生态地图
 
-### 已有真实采用 但不能从条目数推市场份额
+### 真实采用已出现，但条目数不是市场份额
 
 公开材料同时出现厂商自研、联合研发、非华为主体的模型实验和开源上游适配，说明昇腾的使用并非局限在一个封闭模型栈。真正有分量的变化，是不同组织在不同阶段公开了可检查的硬件与软件配置。
 
 但这些记录不能直接推算装机量、收入、市场份额或集群利用率。一个模型家族可能发表多份报告，一个后端可能服务多个上层框架，一篇论文还可能复用同一集群。**论文数量、仓库数量、用户数量和芯片数量是四个不同统计单位。** 本文不将它们相加。
 
-### 软件链条比单个 import 更接近迁移难度
+### 迁移难度取决于整条软件栈，而非一行 import
 
 实际迁移通常跨越以下链条：设备运行时与内存、算子覆盖、自动微分、分布式通信、训练并行策略、权重格式与同步、推理调度，最后才是应用的质量和服务指标。
 
 Intern Lumina U2 的附录 D 是一个具体例子：除了导入迁移模块，还处理 grouped matmul、MoE 反向、attention mask 语义和内存约束。`transfer_to_npu` 可以减少机械式设备替换，却不能自动保证算子语义、性能与数值一致性。该报告也说明，已有 CUDA 字符串不一定意味着最终仍跑在 GPU。[适配细节](https://arxiv.org/html/2610.20818v1)
 
-相似地，llama.cpp 直接通过 CANN 使用昇腾，Paddle 采用自定义设备，MindSpore 有另一套执行栈。**以 `torch_npu` 为入口做搜索很有效，把它当唯一判据则会系统性漏检。**
+另一方面，llama.cpp 直调 CANN、Paddle 走自定义设备、MindSpore 自成体系。拿 `torch_npu` 当检索入口效率很高，拿它当唯一筛子一定会系统性漏掉大量项目。
 
-### 上游集成正在扩大 版本组合仍决定能否落地
+### 上游集成在扩面，落地卡在版本矩阵
 
-Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 等仓库已有实际代码，是比单一宣传页面更可审计的信号。但用户部署的是一个具体组合：芯片子型号、驱动、固件、CANN、框架、适配包、模型、精度和分布式策略。任一维度变化，都可能改变结论。
+Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 这些上游仓里有了真实代码，可审计性远高于宣传页。但用户部署的是一个具体组合：芯片子型号、驱动、固件、CANN、框架、适配包、模型、精度和分布式策略。任一维度变化，都可能改变结论。
 
-本轮看到的几个真实边界很有代表性：LlamaFactory 新旧版本的 QLoRA 说明不同；ms-swift 的 Liger/SGLang 集成范围不等于上游支持范围；LMDeploy 同版本不同页面对 A3 模型范围有不一致；llama.cpp 的 310P 与 910B 精度路径不同。它们说明“支持昇腾”需要拆成可执行的配置清单，而不是一个永久的勾选框。
+这次核查抓到的几个边界很有代表性：LlamaFactory 新旧版对 QLoRA 的口径不一样；ms-swift 的 Liger/SGLang 集成范围窄于这两个上游本身；LMDeploy 同一版的两份文档对 A3 模型范围写的不一致；llama.cpp 在 310P 和 910B 上走了不同精度路径。它们说明“支持昇腾”需要拆成可执行的配置清单，而不是一个永久的勾选框。
 
-### 性能比较必须保留原来的分母
+### 性能对比必须保留原始分母
 
 本次不制作一个跨论文的“昇腾对 GPU 加速倍数排行榜”，因为公开实验的比较对象并不统一：
 
@@ -302,13 +304,13 @@ Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 等仓�
 - DiC 在 910B 训练、A100 测吞吐；Attention Editing 同时包含 H800 与 910B 实验。
 - 算子微基准、训练每步时间、端到端生成速度、服务 goodput、能耗与总成本，不能互相代替。
 
-因此，引用性能数字时至少需要保留：模型和权重版本、精度、卡数、软件版本、输入输出长度、batch、延迟约束、比较基线，以及该数值是实测还是预测。缺一组关键条件，就应降低结论强度。
+引用任何性能数字，至少要把这些分母留全：模型与权重版本、精度、卡数、软件版本、输入输出长度、batch、延迟约束、基线对象、实测还是预测。缺一组关键条件，就应降低结论强度。
 
 ## 六 检索覆盖 方法与盲区
 
 ### 首版为什么漏了 SemBlock 和 SAID
 
-这两项是首版的真实漏收，应当补入。复核时，用项目全名与 `Ascend` 组合即可找到官方仓库；SemBlock 的 [2026 年 6 月 5 日 NPU 适配提交](https://github.com/TH-AI-Lab-PKU/SemBlock/commit/ff1c3fde209682741f7b6742b601befe10fc535c) 与 SAID [至少在 8 月 14 日已有的迁移指南](https://github.com/TH-AI-Lab-PKU/SAID/blob/a2d7f60dca8b5c1fb4d9defa9e5a9c296485cf5a/README.md)，都早于首版调查。没有证据支持把漏检归咎于“材料尚未发布”“搜索引擎封禁”或“完全无法索引”。
+这两项是首版的真实漏收。复核时，用项目全名与 `Ascend` 组合即可找到官方仓库；SemBlock 的 [2026 年 6 月 5 日 NPU 适配提交](https://github.com/TH-AI-Lab-PKU/SemBlock/commit/ff1c3fde209682741f7b6742b601befe10fc535c) 与 SAID [至少在 8 月 14 日已有的迁移指南](https://github.com/TH-AI-Lab-PKU/SAID/blob/a2d7f60dca8b5c1fb4d9defa9e5a9c296485cf5a/README.md)，都早于首版调查。没有证据支持把漏检归咎于“材料尚未发布”“搜索引擎封禁”或“完全无法索引”。
 
 可以确认的覆盖缺口是：首版主要围绕芯片词、已知大模型与主流框架展开，没有充分把扩散语言模型子领域、论文配套仓库和同团队相关项目串起来。SemBlock 和 SAID 的论文标题、摘要不突出昇腾，关键证据在仓库；前者的真实执行路径还封装在 `accelerator_utils.py` 中。SAID 则说明，仅在代码正文检索导入会漏掉写在 README 中、需要用户手工执行的适配方案。**论文实验平台与后续开源适配必须分别检索，再按证据类型记录。**
 
@@ -320,8 +322,8 @@ Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 等仓�
 
 本次不只追加两个名字，而是增加几条交叉检索路线：
 
-- **按子领域展开**：扩散语言模型、block decoding、KV 缓存与卸载、长上下文通信、量化、稀疏矩阵、图网络等，分别结合 Ascend、Atlas、CANN、HCCL 和 NPU 消歧词。
-- **论文与仓库双向核对**：从论文找到作者仓库，再看 README、环境依赖、设备抽象、实际算子、运行入口和测试；也从仓库反查论文，避免把 GPU 论文结果归到后加的昇腾路径。
+- 按子领域铺开：把扩散语言模型、block decoding、KV 缓存与卸载、长上下文通信、量化、稀疏矩阵、图网络逐一组合 Ascend、Atlas、CANN、HCCL 和 NPU 消歧词。
+- 论文与仓库双向互查：从论文摸到作者仓，核 README、依赖、设备抽象、算子、运行入口和测试；也从仓库反查论文，免得把 GPU 论文的数字安到后加的昇腾路径上。
 - **沿团队与依赖扩展**：同实验室项目、相关工作、论文引用和显式依赖用于发现候选；例如从推理框架继续检查通信与算子库，但不把同一底层库及其调用者相加当独立用户。
 - **不把型号缩窄成 910B**：保留 910C、950、Atlas 产品名以及型号未知的 Ascend，分别标注；没有明确映射就不猜 SKU。
 - **保留负面与未完成记录**：手工适配、未合并 PR、GPU benchmark、访问失败与仅被依赖提及，不能为了扩大数量升级成实机证据。
@@ -332,14 +334,14 @@ Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 等仓�
 
 ### 检索范围与仍然存在的盲区
 
-本次采用分主题、分来源的小批量查询，先用搜索引擎发现候选，再回到原始论文、会议附录、官方模型卡和仓库文件。代码检索不仅看 `import torch_npu`，还补查 `torch.npu`、`npu_fusion_attention`、HCCL、CANN、AscendC、ACLNN、NPU 后端目录、安装依赖及 CI 配置。对同一项目的镜像、fork 与上下游组件去重，不按搜索命中数量计数。
+检索按主题和来源分批推进：先借搜索引擎摸候选，再回一手论文、会议附录、官方模型卡和仓库文件。代码检索不仅看 `import torch_npu`，还补查 `torch.npu`、`npu_fusion_attention`、HCCL、CANN、AscendC、ACLNN、NPU 后端目录、安装依赖及 CI 配置。对同一项目的镜像、fork 与上下游组件去重，不按搜索命中数量计数。
 
 检索组合包括：
 
-- 硬件词：`Ascend`、`昇腾`、`Ascend 910`、`910B`、`910C`、`NPU`，以及 Atlas / CANN 上下文。
+- 硬件词：`Ascend`、`昇腾`、`Ascend 910`、`910B`、`910C`、`NPU`，配 Atlas / CANN 上下文。
 - 任务词：pretraining、fine-tuning、inference、serving、RL、GRPO、multimodal、diffusion、GNN、operator、compiler、scheduling、HPC。
-- 来源词与域名：arXiv、ACL Anthology、NeurIPS / ICLR / MLSys / USENIX 会议材料，GitHub、Hugging Face、ModelScope、Gitee / GitCode 及官方文档。
-- 反向追溯：从已发现论文的实验设置、项目 README、适配指南与运行示例，核对实际硬件与相关实现。
+- 来源与域名：arXiv、ACL Anthology、NeurIPS / ICLR / MLSys / USENIX 会议材料，GitHub、Hugging Face、ModelScope、Gitee / GitCode 及官方文档。
+- 反向追溯：顺着已发现论文的实验设置、README、适配指南和运行示例反查硬件与实现。
 - 分支与身份核查：跟踪仓库迁移、更名、官方专用分支与 release 分支；AReaL 的昇腾专用分支、FlagGems 的上游后端，是仅检查旧仓名或默认文件路径容易遗漏的例子。
 
 查询遵守工具限额与访问限制，没有使用代理轮换、验证码破解或高频爬取来绕过限制。检索过程中未把聚合站、自动摘要页或搜索结果的抓取日期直接当作原始发表日期；这些页面只用于发现线索，核心结论尽量回到一手材料。
@@ -350,7 +352,7 @@ Transformers、Accelerate、Diffusers、DeepSpeed、Ray、SGLang、Liger 等仓�
 
 ## 七 给读者的使用建议
 
-如果关心“真实采用”，优先看 FRAME、CodeGeeX、Spark-Prover-X1、Open-Sora-Plan、Intern Lumina U2 与 xLLM 的逐阶段硬件证据。如果准备迁移项目，优先检查自身使用的框架与推理后端在特定版本的矩阵，而不是照搬别人模型的配置。如果做性能或采购评估，应在同一质量、延迟和成本约束下重跑自己的工作负载。
+如果关心“真实采用”，优先看 FRAME、CodeGeeX、Spark-Prover-X1、Open-Sora-Plan、Intern Lumina U2 与 xLLM 的逐阶段硬件证据。如果准备迁移项目，优先检查自身使用的框架与推理后端在特定版本的矩阵，而不是照搬别人模型的配置。如果做性能对比或采购评估，建议在同一质量、延迟和成本约束下跑自己的真实工作负载。
 
 这张地图支持一个相对稳健的结论：**昇腾已经进入多个组织的真实训练与推理流程，开源软件支持也延伸到多个主流上游；它的成熟程度需要按任务、版本和硬件组合判断。** 继续扩大名单有价值，继续提高每条记录的证据质量更有价值。
 

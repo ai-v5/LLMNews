@@ -26,9 +26,12 @@ sources:
   - title: "Do language models accommodate their users? (EACL 2026)"
     url: "https://aclanthology.org/2026.eacl-long.34/"
 permalink: /en/2026/11/10/ai-language-comprehension/
-translated_on: "2026-12-03"
-source_sha256: "6a317b1386a36617448bdca54522bc198840f82250152f23fa787e696eed00a7"
+translated_on: '2026-12-26'
+source_sha256: 3f200963570d28540a047c44500421e3ac430b278f30d4f97d75edc952d6f3dc
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 ## Separate three questions first
 
@@ -40,7 +43,7 @@ A claim that adding parameters inevitably makes language harder to understand ex
 
 Our assessment:
 
-- **There is evidence for the phenomenon.** AI text can depart from common human usage in syntax, word combinations and information structure. A rise on a capability leaderboard need not improve communication.
+- **The phenomenon holds:** AI text drifts away from common human syntax, word combinations, and information structure. A rise on a capability leaderboard need not improve communication.
 - **Post-training is a plausible contributor with some causal evidence.** Instruction data, reward functions, register, context, system prompts and product settings all affect language.
 - **Size is not an established causal explanation.** The evidence better describes a gap between training objectives and communication goals than a monotonic law of parameter count.
 
@@ -65,7 +68,7 @@ These metrics are theoretically motivated **proxies for comprehension difficulty
 
 The authors studied 14 models, including proprietary frontier models, Kimi K2.5, GLM 5 and Llama and OLMo at different training stages. The three settings were chat, coding-agent tasks and argumentative essays. Coverage differed: 12 models for chat, 9 for code and 14 for essays.
 
-A simulated user drove conversations from 10 starting topics, usually capped at 12 turns. Coding tasks covered 5 public repositories. Essays used 7 PERSUADE prompts and 70 essays per model. Base models could not naturally follow the same chat and tool workflows, so appeared only in the essay comparison. The settings are not symmetric experimental replications. The samples totaled 120 chats, 1,428 responses, 45 coding sessions, 980 model essays and 2,934 student essays. Sonnet 4.6 played the simulated user.
+A simulated user drove conversations from 10 starting topics, usually capped at 12 turns. Coding tasks spanned 5 public repositories. Essays used 7 PERSUADE prompts with 70 essays per model. Base models could not naturally follow the same chat and tool workflows, so appeared only in the essay comparison. The settings are not symmetric experimental replications. The samples totaled 120 chats, 1,428 responses, 45 coding sessions, 980 model essays and 2,934 student essays. Sonnet 4.6 played the simulated user.
 
 The paper uses two controls:
 
@@ -76,28 +79,28 @@ The second control is clever. If the same point can be expressed in a more famil
 
 ### A general trend with substantial differences across versions and settings
 
-The main paper reports that most frontier models used more rare combinations, certain verb uses and omitted relativizers than their round-trip translations. Noun stacking and dependency length pointed in a similar direction in chat and code. Essay changes were smaller, and some metrics moved in different directions.
+The main paper reports that most frontier models used more rare combinations, certain verb uses and omitted relativizers than their round-trip translations. Noun stacking and dependency length moved the same way in chat and code. Essay changes were smaller, and some metrics moved in different directions.
 
 Two results are particularly informative:
 
-- Across OLMo Base, Instruct and Think, some departures grew markedly. The order implicates training stages and objectives, without isolating a single algorithm as the cause of every change.
+- Across OLMo Base, Instruct, and Think, several departures widened markedly. The order implicates training stages and objectives, without isolating a single algorithm as the cause of every change.
 - **Opus 5.5 scored lower than Opus 5 on 19 of 21 setting-by-metric comparisons, with nonoverlapping 95% confidence intervals on 8.** A newer generation need not become harder to understand.
 
 Appendix B.4 adds a detail easy to miss in the abstract. Noun-to-verb uses and inanimate subjects were not scored on human corpora in chat and code. Their n-gram reference corpora also served as the human corpora, so corresponding human baselines were not plotted. The evidence does not show that every model significantly exceeds humans on every metric in every setting.
 
-The experiments covered English only, with limited topics and repositories and no multiple-comparison adjustment across the many comparisons. Chinese modifier chains and noun stacks may be useful analogies. The paper did not measure them.
+All experiments used English only, across limited topics and repositories, with no multiple-comparison adjustment. Chinese modifier chains and noun stacks may be useful analogies. The paper did not measure them.
 
 Source: [main paper §3 and Appendices A and B](https://arxiv.org/html/2610.29162v1).
 
-## 2. The causal experiment: rewarding token savings changes grammar
+## 2. The causal experiment: rewarding token savings rewrites grammar
 
 Observing compressed language in reasoning models cannot by itself establish that reinforcement learning causes difficulty. The paper therefore adds a controlled intervention.
 
-Starting from Qwen2.5-1.5B-Instruct, the authors used GRPO to train a model to describe structured events in English. Each event allowed a correct long and short expression. They varied length penalties and KL regularization, testing whether the model favored the short form and whether the preference transferred to untrained constructions.
+Starting from Qwen2.5-1.5B-Instruct, the authors used GRPO to train a model to describe structured events in English. Each event permitted a correct long phrasing and a correct short one. Sweeping length penalty and KL regularization tested whether the model shifted toward short forms and whether that habit transferred to untrained constructions.
 
 The experiment did not reward ill-formed sentences. Both formulations satisfied the task's correctness requirement, isolating how an additional incentive to use fewer tokens changed the choice.
 
-Stronger length penalties increased preference for short forms. Without KL regularization, any positive length penalty pushed short-form preference above 98% for both trained constructions involving omission of *that*. The preference transferred to similar, untrained *that* constructions. **Far transfer was limited: among four distant construction types, it appeared only for possessives without KL regularization.**
+The result was blunt: stronger length penalties drove higher short-form preference. With KL regularization turned off, any positive length penalty pushed both trained *that*-omission constructions above 98% short-form preference. Closely related untrained *that* structures shifted as well. Far transfer stayed narrow: among four distant construction types, it appeared only on possessives without KL regularization.
 
 This supports a specific claim: **post-training can encode a preference for token efficiency into grammatical choices without explicitly asking for a different style**. It does not establish that:
 
@@ -110,14 +113,14 @@ KL regularization moderated the changes. Style therefore depends on the combinat
 
 Source: [main paper §4 and Appendix C](https://arxiv.org/html/2610.29162v1).
 
-## 3. Long answers can still be too densely packed
+## 3. Why long answers and overly dense prose coexist
 
 Difficult AI writing need not be short. An answer can have abundant headings, disclaimers and closing summaries while cramming its critical sentence with undefined nouns.
 
 Distinguish at least three quantities:
 
-- **Total length:** words or tokens in the full answer.
-- **Local density:** concepts per sentence and how many relationships the writer leaves implicit.
+- **Total length:** Words or tokens across the whole reply.
+- **Local density:** Concepts packed into one sentence and relationships left implicit.
 - **Reading cost:** total time spent finding the conclusion, parsing relationships, supplying missing background and checking conditions.
 
 A preference for long answers under RLHF is therefore compatible with grammatical compression under other training pressures. These may arise at different training stages or act at different levels of the same output. A hard word cap can leave more abbreviations, noun strings and missing steps.
@@ -140,13 +143,13 @@ Second, a related finding cited in the background is that probability distributi
 
 Third, a base model's closeness to human corpora on some statistics does not automatically make it a better chat product. A base model may struggle to follow instructions, maintain a role or finish a task. A direct product recommendation would ignore costs in capability and controllability.
 
-A more plausible hypothesis is that scale expands expressive and reasoning capacity, while post-training and product objectives determine what those capabilities optimize. If the system optimizes only verifiable correctness, preference score or speed, reader effort may get less attention. Same-base ablations and human experiments are needed before treating that explanation as a general law.
+A tighter working hypothesis is that scale expands expressive and reasoning capacity while post-training and product objectives aim it. If the system optimizes only verifiable correctness, preference score or speed, reader effort may get less attention. Same-base ablations and human experiments are needed before treating that explanation as a general law.
 
-## 5. Related research does not point uniformly toward less readable, more capable models
+## 5. Related research breaks any simple link between capability and density
 
-### Investigate the register change from instruction training
+### Instruction training alone shifts register
 
-In *Do LLMs write like humans?*, Reinhart and colleagues compared Llama 3 base and instruction variants and the GPT-4o family. Instruction models used present-participial clauses about 2–5 times as often as humans and nominalizations about 1.5–2 times as often. Base models were closer to human text on these statistics. The 8B and 70B models in the same family had similar styles. That scale difference did not produce radically different prose.
+Reinhart and colleagues (*Do LLMs write like humans?*) compared Llama 3 base and instruct variants alongside the GPT-4o family. Instruction models used present-participial clauses about 2–5 times as often as humans and nominalizations about 1.5–2 times as often. Base models were closer to human text on these statistics. The 8B and 70B models in the same family had similar styles. That scale difference did not produce radically different prose.
 
 This complements the main paper. Divergence extends beyond the latest reasoning models and also involves convergence on a register after instruction training. These statistics describe style rather than human comprehension scores. Instruction tuning includes multiple data and optimization steps, preventing precise attribution to RLHF or a particular reward term. [Original paper, 2025 v2](https://arxiv.org/html/2410.16107v2)
 
@@ -154,9 +157,9 @@ This complements the main paper. Divergence extends beyond the latest reasoning 
 
 Park and colleagues' ACL 2024 paper directly examines length bias in DPO and proposes length regularization that maintains or improves quality after controlling length. Preference scores can absorb surface features such as length and format. This fits the compression hypothesis: one objective rewards longer answers while another rewards token efficiency in individual reasoning steps, potentially producing long answers with locally crowded prose. [Paper and abstract](https://aclanthology.org/2024.findings-acl.297/)
 
-### A human comprehension experiment finds that AI can clarify science
+### A human comprehension counterexample: AI can make science clearer
 
-In a PNAS Nexus study, Markowitz used GPT-4 to simplify scientific abstracts. In Study 3, readers of the simplified GPT abstracts better understood and retold the science than readers of more complex PNAS abstracts. This counters the idea that AI text is inherently hard to understand and suggests that task instructions and audience goals can materially change results.
+Markowitz used GPT-4 to simplify scientific abstracts for *PNAS Nexus*. In Study 3, readers of the simplified GPT abstracts better understood and retold the science than readers of more complex PNAS abstracts. This counters the idea that AI text is inherently hard to understand and suggests that task instructions and audience goals can materially change results.
 
 It is not a general result about current reasoning models or a guarantee that all AI abstracts are accurate. We verified the direction of the experiment from the public abstract. We did not reproduce it as part of this model comparison. [2024 abstract](https://pubmed.ncbi.nlm.nih.gov/39290437/)
 
@@ -168,15 +171,15 @@ The finding constrains any rewriting strategy: preserve conditions, populations 
 
 ### Natural conversation includes accommodation, with limits
 
-An EACL 2026 study across 16 models and 3 dialogue corpora found that models converge on conversational style, sometimes more strongly than humans. Instruction models and larger models generally showed weaker convergence than their corresponding base or smaller models. This reveals systematic differences in accommodation, without establishing that more convergence makes better conversation. Excessive imitation can also be inappropriate. [Original abstract](https://aclanthology.org/2026.eacl-long.34/)
+An EACL 2026 study (public abstract) across 16 models and 3 dialogue corpora found that models converge toward conversational style, sometimes harder than humans do. Instruction models and larger models generally showed weaker convergence than their corresponding base or smaller models. This reveals systematic differences in accommodation, without establishing that more convergence makes better conversation. Excessive imitation can also be inappropriate. [Original abstract](https://aclanthology.org/2026.eacl-long.34/)
 
 Together these findings support a multifactor explanation. **Training changes style, rewards may diverge from comprehension, prompts and audience can change outcomes, and fluency and fidelity must both be tested.** They do not jointly establish a law of parameter count.
 
-## 6. Direct evidence for Fable 5.2 and Opus 5.5
+## 6. Direct evidence on Fable 5.2 and Opus 5.5
 
 The main paper studied **Fable 5, not Fable 5.2**. Transferring its ranking to 5.2 would extrapolate across versions.
 
-The official Fable/Mythos 5.2 system card published November 9, 2026 provides a related signal on conversational feel. In the automated behavioral audit in §6.4.7 and Figure 6.4.7.A, Mythos 5.2's warmth score was 6.45 against 6.66 for Opus 5.5. Mythos also scored higher on intellectual depth and lower on condescending tone. **This looks like a trade-off across dimensions, rather than an across-the-board deterioration in personality.**
+The closest direct signal comes from the official Fable/Mythos 5.2 System Card published November 9, 2026. In the automated behavioral audit in §6.4.7 and Figure 6.4.7.A, Mythos 5.2's warmth score was 6.45 against 6.66 for Opus 5.5. Mythos also scored higher on intellectual depth and lower on condescending tone. **This looks like a trade-off across dimensions, rather than an across-the-board deterioration in personality.**
 
 Keep three qualifications. The figure labels Mythos 5.2. Fable and Mythos are different safeguard configurations of the same underlying model. The scores come from an automated behavioral audit, not a double-blind human chat preference experiment with Fable 5.2 and Opus 5.5. They motivate measuring differences in warmth, but cannot establish a particular user's experience on a particular task or reveal the training recipe.
 
@@ -184,7 +187,7 @@ The official Fable 5.2 prompting guide also says that rigid writing rules can fr
 
 Sources: [system card, pages 119–121](https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf#page=119), [official prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2).
 
-## 7. Measuring conversational quality takes at least four scorecards
+## 7. Breaking conversational feel into four scorecards
 
 This is our proposed evaluation framework. The papers above did not conduct this experiment.
 
@@ -200,7 +203,7 @@ For a fair, small and interpretable comparison of Fable 5.2 and Opus 5.5:
 1. Choose technical explanations, design discussions, everyday questions and corrective follow-ups. Include both novice and knowledgeable readers in each category.
 2. Fix tasks, context, tool results and system prompt. Record exact model ID and effort. Analyze new and long sessions separately.
 3. Compare both natural response lengths and approximately matched lengths. The former captures the product experience. The latter reduces length confounding.
-4. Hide model names, randomize order, have human readers score independently and ask comprehension questions. Preference alone is insufficient.
+4. Hide model names, randomize order, collect independent human ratings, and include comprehension questions. Preference alone is insufficient.
 5. Score warmth, clarity, accuracy, initiative and appropriateness of detail separately. Report distributions and confidence intervals beyond a single aggregate.
 6. Test the default prompt, a few clarity requirements and hard length rules separately. If a gap appears under only one prompt, investigate the model–prompt interaction first.
 
@@ -212,13 +215,13 @@ We favor optimizing communication quality as a separate objective instead of exp
 
 **Training.** Express the same content at different densities for different reader backgrounds and evaluate whether readers understand it correctly. Rewarding brevity or the appearance of completeness alone misses that outcome. Linguistic proxies can detect anomalies, but using them as hard rewards risks penalizing technical terms, effective omissions and vivid expressions alike.
 
-**Evaluation.** Combine human comprehension tasks with correctness. Check whether shortening drops a condition, conversational phrasing distorts meaning, or accommodation suppresses necessary corrections. Comprehensibility is distinct from pleasing the reader.
+**Evaluation.** Pair human comprehension tasks with correctness checks. Check whether shortening drops a condition, conversational phrasing distorts meaning, or accommodation suppresses necessary corrections. Comprehensibility is distinct from pleasing the reader.
 
-**Product.** Separate internal model reasoning from delivery to people. A system can retain dense working state internally and reorganize background, conclusions and next steps for the user. The last rewrite still needs to check facts, values and qualifications, or smoother language can conceal errors.
+**Product.** Separate internal reasoning from human-facing delivery. Let the system keep dense working state inside, then reorganize background, conclusions, and next steps on the way out. The last rewrite still needs to check facts, values and qualifications, or smoother language can conceal errors.
 
-**Prompting.** Specify who the readers are, what they know and what they need to do instead of piling up rules about concision and sentence length. One testable starting point is to answer directly, then give reasons, define a new term briefly on first use, name the actor, action and conditions, avoid packing new concepts into an invented noun, and put secondary details after necessary qualifications. This is a starting point for testing, with no guarantee across models.
+**Prompting.** Specify who the readers are, what they know and what they need to do instead of piling up rules about concision and sentence length. A testable starting point: answer first, then give reasons; briefly define new terms on first use; name the actor, action, and conditions; avoid packing multiple new concepts into invented nouns; keep essential qualifications up front and push secondary details later. This is a starting point for testing, with no guarantee across models.
 
-From a systems perspective, optimize the **total cost of completing a task correctly**. Count inference, waiting, reading, clarification and rework caused by misunderstanding. Saving a few dozen output tokens at the cost of minutes of human interpretation can be a poor trade.
+From a systems perspective, optimize **total cost to complete the task accurately**—inference compute, waiting, reading, clarification turns, and rework from misunderstandings. Saving a few dozen output tokens while making an engineer burn extra minutes parsing the answer is a bad trade.
 
 ## Conclusion
 

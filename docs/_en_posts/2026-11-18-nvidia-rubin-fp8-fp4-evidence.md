@@ -7,15 +7,18 @@ label: "Chips and training/inference systems"
 tags: [NVIDIA, Rubin, FP8, FP4, NVFP4, MLPerf, Low precision]
 demo: false
 permalink: /en/2026/11/18/nvidia-rubin-fp8-fp4-evidence/
-translated_on: "2026-12-03"
-source_sha256: "9b661d1f04f64f84c44742159440c41751a70c03b7135fd673a875d9915c1e5b"
+translated_on: '2026-12-26'
+source_sha256: 1e8d4b686a6eb1bbeb6a09431f0abb40bce1607cda25efc6dd35a696ce440a45
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **Rubin has shown that FP8 can accelerate thousand-GPU training and FP4 can help real inference stacks. What remains unproven is the net speedup at equal quality from switching the same large MoE training run on Rubin from MXFP8 to NVFP4.** Peak rates, kernel A/B tests, quality and end-to-end results answer distinct questions. The review covers publicly verifiable material through November 18, 2026.
 
 ## 1. What R200, VR200 and 50 PFLOPS refer to
 
-NVIDIA’s formal specification calls the device a **Rubin GPU**. Its benchmark table explicitly uses **VR200-288GB**. Deployment provider [Verda](https://verda.com/blog/nvidia-vr200-r200-early-deployments) uses R200 for an HGX Rubin NVL8 deployment in its headline and VR200 NVL72 for the Vera Rubin rack. Check the actual systems before assigning separate chip-level times to train to those abbreviations. Rubin’s CUDA compute capability is **10.7 / SM107**, distinct from SM110. Each GPU package has two compute dies. A Vera Rubin Superchip has two GPUs and one CPU. NVL72 has 72 GPUs and 36 CPUs. Each column below is per GPU in an NVL72 system, rather than per die or Superchip.
+NVIDIA’s formal specification calls the device a **Rubin GPU**. Its benchmark table explicitly uses **VR200-288GB**. Deployment provider [Verda](https://verda.com/blog/nvidia-vr200-r200-early-deployments) uses R200 in its headline for HGX Rubin NVL8 and VR200 NVL72 for the Vera Rubin rack. Check the deployed system configuration before assigning two separate chip-level Time-to-Train figures based on abbreviations. Rubin’s CUDA compute capability is **10.7 / SM107**, distinct from SM110. Each GPU package has two compute dies. A Vera Rubin Superchip has two GPUs and one CPU. NVL72 has 72 GPUs and 36 CPUs. Each column below is per GPU in an NVL72 system, rather than per die or Superchip.
 
 | Official peak rate / bandwidth per GPU | GB200 NVL72 | GB300 NVL72 | Vera Rubin NVL72 | Rubin / GB300 |
 |:--|--:|--:|--:|--:|
@@ -45,7 +48,7 @@ Format references: [OCP MX specification](https://www.opencompute.org/documents/
 The [NVIDIA architecture description](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/) and [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) document three more specific Rubin changes:
 
 - **Wider K-dimension MMA.** Supported paths process more K elements per instruction. Benefits can come from issue, movement and loop overhead as well as peak TFLOPS.
-- **The 3-bit LUT stores indices.** This is distinct from general FP3 arithmetic. The `.decompress::lut::b` form of `tcgen05.mma` restores operand B to E4M3 using an on-chip LUT. PTX restricts B’s type, layout and architecture target. The vendor’s claim of near-MXFP8 accuracy does not guarantee quality across every model and layer. Certain NVFP4 instructions also support UE5M3 scaling, separate from the conventional E4M3 recipe and LUT compression.
+- **The 3-bit LUT stores indices.** This is distinct from general FP3 arithmetic. The `.decompress::lut::b` form of `tcgen05.mma` restores operand B to E4M3 using an on-chip LUT. PTX restricts B’s type, layout and architecture target. The vendor’s claim of near-MXFP8 accuracy does not guarantee quality across every model and layer. Specific NVFP4 instructions also add UE5M3 scaling—a distinct path from both the standard E4M3 recipe and LUT compression.
 - **Attention intermediates can be sparse.** The architecture example computes dense QK, compresses intermediates to 2:4, then performs the corresponding softmax and sparse PV. FP4 does not automatically confer sparsity. Dynamic compression has potential accuracy and execution costs.
 
 ## 3. Kernels measured on SM107
@@ -62,7 +65,7 @@ Sources: [vLLM forward profiling with real weights and tokens](https://vllm.ai/b
 
 [CUTLASS 4.8](https://docs.nvidia.com/cutlass/4.8.0/overview.html) includes SM107 dense FP8 and block-scaled FP8/FP4 tests and CuTe examples, while Rubin’s new interfaces remain in preview. **Public evidence supports specific kernels, shapes and software versions. It does not provide a general SM107 FP8/FP4 GEMM utilization rate or establish that every FP4 operator runs 2.33× faster than on GB300.** Missing measurements include a cross-chip large-matrix sweep at fixed M/N/K, scale, accumulator type, clock and power cap, and a small-M grouped GEMM sweep with real expert-load distributions.
 
-## 4. Training: the strongest Rubin evidence is FP8, while the best-tested FP4 recipes come mainly from Blackwell
+## 4. Training: Rubin shines on FP8; FP4 recipes come mostly from Blackwell
 
 | Evidence | Scale, precision and comparison | Interpretation |
 |:--|:--|:--|
@@ -76,7 +79,7 @@ Training sources: [original MLCommons v6.1 submissions](https://github.com/mlcom
 
 NVFP4 training usually means selectively lowering precision for GEMMs, activations or communication. Master weights, accumulation and optimizer states need not be 4-bit. Small-block scaling, Hadamard transforms, 2D weight scaling, stochastic gradient rounding and higher-precision fallbacks each have costs. **Prioritize GPU-hours to equal quality under the same evaluation precision over throughput at equal token counts.** Our earlier [thousand-GPU MLPerf analysis](https://ai-v5.github.io/LLMNews/en/2026/11/17/mlperf-61-deepseek-mfu-qwen-rl/) normalized against FP8 peaks and found nominal MFU of about 17.8% for Rubin and 31.7% for GB300. Rubin still leads in absolute throughput. Useful throughput rose about 1.96× while FP8 peak rose 3.50×, and mixed operators and communication still take time.
 
-## 5. A revealing FP4 inference ablation: compare FP8 and FP4 MLA on the same Rubin at the same budget
+## 5. FP4 inference ablation: FP8 vs. FP4 MLA on the same Rubin budget
 
 [NVIDIA’s NVFP4-MLA paper, v1](https://arxiv.org/html/2611.18972v1) offers a more direct comparison than a cross-generation leaderboard. On the same Rubin platform and TensorRT-LLM runtime, it compares the specified FP8 MLA with residual-compensated NVFP4 MLA. Beyond KV compression followed by FP8 dequantization, 16×16 blocks for NoPE latents let QK and PV share low-precision data and scales. An NVFP4 residual handles RoPE outlier channels. Online quantization of Q and softmax scores puts both BMMs on native FP4.
 
@@ -90,7 +93,7 @@ NVFP4 training usually means selectively lowering precision for GEMMs, activatio
 Three conclusions follow:
 
 1. **FP4 does not preserve accuracy by default.** Uncompensated Kimi-K3 lost about 16.5 percentage points on the nine-task mean. Compensation restored the average, leaving individual long-context tasks and tool success to verify. Kimi-K3 retained FP8 in two MLA layers. The 1.52× applies only to MLA KV, **excluding recurrent state from 69 KDA layers**. The model here is distinct from Kimi K3.1 Pro.
-2. **A kernel maximum differs from a system speedup.** On the same Rubin, attention-kernel gains vary with KV length, batch, split-KV and MTP. Bandwidth, tiles and data paths change alongside arithmetic width, so 2.82× is consistent with a 2× dense peak ratio. In the paper, DeepSeek-R1 MTP=3 raises FP8 MLA arithmetic intensity from 484 to 1934 FLOP/B, above the 911 FLOP/B ridge point calculated from 17.5 PFLOPS / 19.2 TB/s. This explains why simply storing KV more compactly while still using FP8 MMA is insufficient here.
+2. **A kernel maximum differs from a system speedup.** On the same Rubin, attention-kernel gains vary with KV length, batch, split-KV and MTP. Bandwidth, tiles, and data paths change alongside bit width, reconciling the 2.82× point speedup with the 2× dense peak ratio. In the paper, DeepSeek-R1 MTP=3 raises FP8 MLA arithmetic intensity from 484 to 1934 FLOP/B, above the 911 FLOP/B ridge point calculated from 17.5 PFLOPS / 19.2 TB/s. This explains why simply storing KV more compactly while still using FP8 MMA is insufficient here.
 3. **The large TTFT drop comes from avoiding repeated prefill.** Both groups receive the same KV capacity, allowing FP4 to retain more history. At the representative DeepSeek-R1 point, prefix hit rate rises from **77.0% to 87.1%**. This is a gain under cache pressure. It cannot imply a 3.5× faster single-token operator or transfer to workloads whose caches already fit. This is an author-run experiment, separate from an MLCommons-certified precision ablation.
 
 Inspect reduced weight precision in the same way. In [NVIDIA Model Optimizer’s Qwen3.6-35B-A3B experiment](https://nvidia.github.io/Model-Optimizer/announcements/20260916-qwen36-w4a4-qad.html), W4A16 with dequantization was slower than BF16 for 10 of 12 shapes. Native W4A4 FP4 was faster on nine, reaching 1.30×. On MMMU-Pro the same case scored **74.6** for BF16, **73.4** for PTQ and **73.9** after 500 QAD steps. After QAD, average SciCode output length grew about 91% with no change in score. This does not compare Rubin hardware, but it illustrates a deployment pitfall: **smaller weight files, faster kernels and lower cost to finish the same task require separate evidence.**
@@ -108,11 +111,11 @@ The table compares NVIDIA submissions with equal GPU counts in MLPerf Inference 
 | Qwen3-VL-235B Server | queries/s | 1,210.5 | 2,323.3 | **1.92×** |
 | Qwen3-VL-235B Interactive | queries/s | 349.3 | 1,306.6 | **3.74×** |
 
-Both R1 generations declare FP4 weights. The [Rubin R1 configuration notes](https://github.com/mlcommons/inference_results_v6.1/blob/main/closed/NVIDIA/src/configs/VR200-NVL72_VR200-288GB_aarch64x72_TRT/deepseek-r1/README.md) point to an NVFP4 checkpoint, disaggregated P/D and disabled prefix reuse. They omit complete server engine/scheduler settings and cannot establish precision for each kernel or KV. Both Qwen generations point to a checkpoint explicitly named NVFP4 and FP8-KV, while a coarse measurements field says BF16. Neither establishes a single precision for the entire graph. This table establishes **generational performance of low-precision inference systems**. The experiment does not isolate a switch from GB300 FP8 to Rubin FP4.
+Both R1 generations declare FP4 weights. The [Rubin R1 configuration notes](https://github.com/mlcommons/inference_results_v6.1/blob/main/closed/NVIDIA/src/configs/VR200-NVL72_VR200-288GB_aarch64x72_TRT/deepseek-r1/README.md) point to an NVFP4 checkpoint, disaggregated P/D and disabled prefix reuse. They omit complete server engine/scheduler settings and cannot establish precision for each kernel or KV. Both Qwen submissions reference checkpoint names containing NVFP4 and FP8-KV, whereas a coarse measurements field lists BF16. Neither establishes a single precision for the entire graph. This table establishes **generational performance of low-precision inference systems**. The experiment does not isolate a switch from GB300 FP8 to Rubin FP4.
 
 **The 58× and 10× claims do not generalize to everyday workloads.** vLLM’s [AgentX 58×](https://vllm.ai/blog/2026-11-12-deepseek-v41-flash-vera-rubin) is a system operating point compared at a specified interaction speed. Throughput counts cached input, uncached input and output. In the more detailed [MLPerf Endpoints comparison](https://developer.nvidia.com/blog/nvidia-vera-rubin-nvl72-leads-agentic-inference-performance-on-mlperf-endpoints-v1-0/), Kimi K3 achieves about 11.1× TPS per provisioned kW at a minimum of 50 tok/s/user, but concurrency is 1024 vs 48 and GPU count 32 vs 48. At fixed concurrency 1024, interaction rates are about 50.4 vs 16.8 tok/s/user, and the TPS/provisioned-kW ratio is about **1.77×**. The Rubin Endpoints points are provisional and the GB300 baseline verified. Provisioned power differs from a meter reading. **Align quality, SLO, context and counting units before comparing resources required to complete tasks.**
 
-## 7. Competitive assessment and acceptance tests
+## 7. Competitive read and acceptance checklist
 
 **Against GB300,** Rubin’s advantage extends beyond a higher 4-bit number. The largest well-established training gain comes from the overall MXFP8 path. In inference, FP4 combines with faster HBM/interconnect, layouts, sparsity, fusion and KV capacity to determine usable throughput. Common mistakes are to read **35 PFLOPS** as actual FP4 full-graph compute, **50 PFLOPS** as general dense throughput, or equal FP4 accuracy as evidence that throughput multipliers transfer.
 
@@ -120,8 +123,8 @@ Both R1 generations declare FP4 weights. The [Rubin R1 configuration notes](http
 
 For selection, run the inexpensive checks first, then decide whether to expand testing:
 
-- **Hardware/operators.** Fix three shape groups: dense, grouped and low-M decode. Record W/A/scale/accumulator/output, sparsity, observed clocks, power limit and single-/cross-die memory layout. Measure quantization, reordering, GEMM and EP communication separately. Distinguish useful FLOPs from executed FLOPs so padding and recomputation do not inflate useful throughput.
-- **Training.** Run three baselines on the same Rubin software: BF16, MXFP8, and NVFP4 forward plus MXFP8 backward. Inspect layerwise loss, gradients and routing tails before multiseed matched-quality comparisons. Record tokens/s, GPU·h to target loss/capability, low-precision coverage, communication bytes and failed reruns. For RL, separate rollout, actor and evaluation wall times.
+- **Hardware / operators:** Fix dense, grouped, and low-M decode shape sets. Record W/A/scale/accumulator/output, sparsity, observed clocks, power limit, and single- vs. cross-die memory placement. Time quantization, reordering, GEMM, and EP communication separately. Distinguish useful FLOPs from executed FLOPs so padding and recomputation do not inflate useful throughput.
+- **Training:** Run three baselines on the exact same Rubin software build: BF16, MXFP8, and NVFP4 forward plus MXFP8 backward. Inspect layerwise loss, gradients and routing tails before multiseed matched-quality comparisons. Record tokens/s, GPU·h to target loss/capability, low-precision coverage, communication bytes and failed reruns. For RL, separate rollout, actor and evaluation wall times.
 - **Inference.** Fix model version, dataset, concurrency, context, P/D ratio and power mode. Test at least an FP8 baseline, W4 only and W4A4/native FP4 attention. Prioritize output tok/s, p90 TTFT, p99 TPOT, prefix hit rate and measured joules/successful task. Report cached-input TPS separately. Exclude points failing quality thresholds from the Pareto curve.
 
 **Overall: FP8 training is a strong current baseline. FP4 inference has strong competitive evidence for calibrated models using native kernels. Large-scale FP4 training merits testing, but Rubin’s 35 PFLOPS cannot yet support an equal-quality delivery commitment.** The most valuable next public result would use the same MoE and training recipe on Rubin, changing precision alone and disclosing both time to target quality and the fraction of operators falling back.

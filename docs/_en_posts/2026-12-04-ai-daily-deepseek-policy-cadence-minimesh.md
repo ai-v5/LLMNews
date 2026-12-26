@@ -7,8 +7,8 @@ label: "AI Daily"
 tags: ["AI news", "Inference", "Open models"]
 demo: false
 permalink: /en/2026/12/04/ai-daily-deepseek-policy-cadence-minimesh/
-translated_on: "2026-12-04"
-source_sha256: "775da249483dc30a2a7790cedfee31f9d02ca588e854ac8d238d3da4c6f63566"
+translated_on: '2026-12-26'
+source_sha256: 2d3da62e57a07a32a9a894998441c66885004db980930fcb661e2e76f0996620
 sources:
   - title: "DeepSeek systemic risk management policy summary"
     url: "https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf"
@@ -26,36 +26,38 @@ sources:
     url: "https://arxiv.org/html/2612.04294v1"
   - title: "MiniMesh v1"
     url: "https://arxiv.org/html/2612.03838v1"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-**Cutoff: December 4, 2026, 05:30 Beijing time.** Preprints are dated by their public arXiv listing, distinct from submission. For the two industry items, the official document date and the in-window reporting time are identified separately.
+**Cutoff: December 4, 2026, 05:30 Beijing time.** Preprint dates follow public arXiv listings, not submissions; for the two industry items, document dates and in-window reports are separate.
 
-## 1. DeepSeek explains when it might withhold model weights
+## 1. DeepSeek sets an open-weight release condition
 
-The [policy summary](https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf) is dated December 2026 without a precise release time; [The Wall Street Journal reported on it on December 3 at 17:24 UTC](https://www.wsj.com/tech/ai/deepseek-could-limit-its-most-powerful-models-citing-cyberattacks-7ba7c756). DeepSeek separates its release decisions by deployment channel. For models at or above its frontier reference set in a risk domain, an open-weight release requires a red-line analysis with an internally documented margin of safety. **This is a release condition, not an announcement that a particular model will be closed.**
+DeepSeek separates release decisions by deployment channel. Its [policy summary](https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf), dated December 2026 with no precise release time, was covered when [The Wall Street Journal reported on it on December 3 at 17:24 UTC](https://www.wsj.com/tech/ai/deepseek-could-limit-its-most-powerful-models-citing-cyberattacks-7ba7c756). An open-weight release for a model at or above its frontier reference set in a risk domain must pass a red-line analysis and have an internally documented safety margin. **The rule sets a release condition; it names no specific model for closure.**
 
-Hosted access and downloadable weights may lead to different decisions for the same model. Restrictions on a hosted service can be changed after launch, while weights are hard to recall. The summary provides neither future model evaluations nor a list of releases affected by the rule.
+Hosted restrictions can change after launch; downloadable weights are hard to recall, so the same model may get different access decisions. The summary leaves future model evaluations and affected releases unspecified.
 
-## 2. Grok Build retains access to OpenAI models
+## 2. Grok Build keeps OpenAI model access
 
-[OpenAI updated its statement on December 2](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/); [Reuters reported on December 3 at 00:04 UTC](https://www.reuters.com/business/media-telecom/openai-spacex-reach-deal-bring-openai-models-grok-build-2026-12-03/). A new agreement keeps OpenAI models available in Grok Build, formerly Cursor, and is intended to expand access to Astra for more developers and businesses. OpenAI says the deal strengthens protections around model and output use. It did not disclose the full terms, eligible customers, or a rollout date.
+A new agreement keeps OpenAI models available in Grok Build (formerly Cursor), aims to expand Astra access for developers and businesses, and strengthens protections around model and output use, according to OpenAI. [OpenAI updated its statement on December 2](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/); [Reuters reported on December 3 at 00:04 UTC](https://www.reuters.com/business/media-telecom/openai-spacex-reach-deal-bring-openai-models-grok-build-2026-12-03/). Full terms, eligible customers and the rollout date remain undisclosed.
 
-For teams, the earlier cutoff plan no longer forces immediate migration. Available models and quotas still depend on product and contract terms.
+The previous cutoff plan therefore no longer forces teams to migrate immediately. Actual model availability and quotas depend on their product and contract terms.
 
-## 3. Lightning CP: Move long-context traffic into the attention kernel
+## 3. Lightning CP overlaps attention with tile transfers
 
-[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). In the [paper’s](https://arxiv.org/html/2612.04363v1) FlashAttention-4 implementation, a communication warp writes blocks over NVLink directly into the layout the receiving GPU needs, letting other warps compute as tiles arrive. Across four shape families on eight B200s, the kernel speedup was 1.39× geometric mean versus the fastest baseline for each shape. LLM prefill Transformer forward latency fell by 4%–17%.
+[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). In the [paper’s](https://arxiv.org/html/2612.04363v1) FlashAttention-4 implementation, a dedicated communication warp writes blocks over NVLink in the receiving GPU's required layout while other warps start computing on the tiles already delivered. Across four shape families on eight B200s, this lifted kernel speed to a 1.39× geometric mean over each shape's fastest baseline and reduced LLM prefill Transformer forward latency by 4%–17%.
 
-The useful design lesson is to schedule transfers by tile and dependency instead of comparing standalone collective bandwidth alone. The results do not cover cross-node traffic, backward passes, or serving tail latency.
+That suggests a design priority: schedule communication around individual tiles and their dependencies alongside computation, rather than judging a design solely on standalone collective bandwidth. The tests cover neither cross-node transfers, backward passes, nor serving tail latency.
 
-## 4. Cadence puts a per-request budget on speculative decoding
+## 4. Cadence accounts for verification cost request by request
 
-[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). [Cadence](https://arxiv.org/html/2612.04294v1) tracks the output tokens and shared step time for each request in a batch against an autoregressive reference. Good progress on one request does not offset extra verification time borne by another. Using one H200, Qwen3-32B and EAGLE-3 in the high-load phase of a decode experiment at 33.8 arrivals/s on average, Cadence achieves 1.30× the autoregressive throughput and 1.26× SGLang’s default speculation throughput. Compared with default speculation, the share judged to have regressed by the paper’s definition fell from 31.4% to 0.53%.
+[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). [Cadence](https://arxiv.org/html/2612.04294v1) gives each request in a batch its own accounting for generated tokens and shared step time against an autoregressive reference, so a fast-progressing request cannot absorb a different request's extra verification cost. On one H200 running Qwen3-32B with EAGLE-3 and averaging 33.8 arrivals/s in a high-load decode phase, the experiment reached 1.30× autoregressive throughput and 1.26× SGLang's default speculative throughput. By the paper's definition, regressions fell from 31.4% to 0.53% versus default speculation.
 
-Mean acceptance length cannot tell you which requests are waiting. The authors separately report about 1.04× over ordinary decoding for queued iterations in a workload with substantial prefill. Real deployment evaluation needs SLO-qualified throughput and end-to-end tail latency.
+Average acceptance length hides individual wait times. The authors separately report roughly 1.04× ordinary decoding for queued iterations when prefill occupies substantial time; deployment decisions still need SLO-qualified throughput and end-to-end tail latency.
 
-## 5. MiniMesh measures forwarding, GPU clocks, and routing before choosing parallelism
+## 5. MiniMesh identifies forwarding and clock bottlenecks
 
-[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). In the [seven-M4-Mac-mini study](https://arxiv.org/html/2612.03838v1), single-hop Thunderbolt 4 traffic reached 11.01 Gbps, but macOS software forwarding across hops measured only 186–424 Mbps. Combining direct neighbor links, speculative verification, and decode-only GPU keep-warm took an 8-bit 27B model from roughly 3.55 to 9.35 tok/s versus stock distributed MLX in the short-request test. That is a combined result, not the gain from changing the interconnect alone.
+[Public on December 3, v1](https://arxiv.org/list/cs.DC/recent). The [seven-M4-Mac-mini study](https://arxiv.org/html/2612.03838v1) measured 11.01 Gbps over single-hop Thunderbolt 4, while software forwarding in macOS across hops managed just 186–424 Mbps. By combining direct-neighbor links, speculative verification and decode-only GPU keep-warm, the study lifted an 8-bit 27B model from approximately 3.55 to 9.35 tok/s over stock distributed MLX on short requests. That combined gain leaves the interconnect's individual effect unmeasured.
 
-Measure the bottleneck before selecting a topology: gaps between pipeline stages can also lower GPU clocks. The energy measurements are GPU-reported, with no wall-plug or separate DRAM power.
+Pipeline gaps can also lower GPU clocks, so measure the real bottleneck before committing to a topology. The study uses GPU-reported energy rather than wall-plug readings or separate DRAM power.

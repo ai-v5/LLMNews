@@ -16,9 +16,12 @@ sources:
     url: "https://github.com/macrogrants/checkpoint-forensics"
   - title: "checkpoint-forensics-repro"
     url: "https://github.com/peterjliu/checkpoint-forensics-repro"
-translated_on: "2026-12-03"
-source_sha256: "03d3a3113e9e6f8887129989e067ca80c348f46ad90086b9046ae76b16e66d32"
+translated_on: '2026-12-26'
+source_sha256: 148e615cd431774f699a8c6a3c41598f495cbe279ae61c25113fbcf23b45704c
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 The reporting cutoff was **05:36 Beijing time on November 14, 2026 (21:36 UTC on November 13)**. The preceding 24-hour window yielded three substantive changes with verifiable original publication times.
 
@@ -26,21 +29,21 @@ The reporting cutoff was **05:36 Beijing time on November 14, 2026 (21:36 UTC on
 
 **What happened.** inclusionAI released Duo. The project aims to move beyond turn-taking in which the user finishes before the model answers. Duo continuously receives sound and images while deciding whether to respond, and supports interruptions during conversations.
 
-The release goes beyond a demo. Its repository lists Duo 1.0 base, distilled, and quantized weights, and 1.2 base weights. The main branch provides the offline research workflow, with separate vLLM-Omni and SGLang-Omni streaming deployment branches. Its first commit was **November 13 at 09:13:02 UTC, or 17:13:02 Beijing time**. The README changelog also specifies November 13. [Original repository](https://github.com/inclusionAI/Duo)
+The release goes beyond a demo. The repo lists Duo 1.0 base, distilled, and quantized weights alongside Duo 1.2 base weights. The main branch holds the offline research pipeline, paired with separate streaming deployment branches for vLLM-Omni and SGLang-Omni. Its first commit was **November 13 at 09:13:02 UTC, or 17:13:02 Beijing time**. The README changelog also specifies November 13. [Original repository](https://github.com/inclusionAI/Duo)
 
-**Why it matters.** Natural audio and video interaction depends on timing as well as response speed. A model must decide when to speak, when to keep listening, and how new input should affect what it says next while speaking. Duo assigns interaction intent to Intent and media generation to Realization, using a shared timeline to constrain information flow. This builds toward a continuously interactive system beyond attaching speech synthesis to a chatbot.
+**Why it matters.** Natural audio and video interaction depends on timing as well as response speed. A model must decide when to speak, when to keep listening, and how new input should affect what it says next while speaking. Duo assigns interaction intent to Intent and media generation to Realization, using a shared timeline to constrain information flow. That gets closer to a continuously running interactive system than bolting speech synthesis onto a chatbot.
 
-**Limits.** The team calls the current version a research preview. The offline reference workflow still passes through ASR text, and the README lists more direct visual interaction for a future version. Public deployment branches do not establish low latency across all hardware and concurrency levels. We did not measure latency or successful interruptions.
+**Limits.** The team calls the current version a research preview. Its offline reference workflow still routes through an ASR text stage, and the README puts more direct visual interaction in a later version. Public deployment branches do not establish low latency across all hardware and concurrency levels. We did not measure latency or successful interruptions.
 
 ## 2. ggml 1.0 brings performance improvements and compatibility changes
 
 **What happened.** ggml released **v1.0.0** on GitHub at **08:34:21 UTC on November 13, or 16:34:21 Beijing time**.
 
-The release gathers improvements across backends, including few-row quantized matrix multiplication and fused computations on CUDA, fused MoE routing on Metal, prefill FlashAttention on Vulkan, and work on SYCL, OpenCL, WebGPU, and Hexagon. The core scheduler also avoids uploading inputs never actually read. [Official release notes](https://github.com/ggml-org/ggml/releases/tag/v1.0.0)
+The release pulls together improvements across several backend paths: few-row quantized matrix multiplication and fused computations on CUDA, fused MoE routing on Metal, prefill FlashAttention on Vulkan, plus updates for SYCL, OpenCL, WebGPU, and Hexagon. The core scheduler also avoids uploading inputs never actually read. [Official release notes](https://github.com/ggml-org/ggml/releases/tag/v1.0.0)
 
 **Why it matters.** Local inference often speeds up by moving fewer bytes, launching fewer small operations, and selecting an appropriate implementation on each device. ggml packages those details in a reusable low-level library.
 
-**Upgrade notes.** The release removes obsolete public APIs and the old `DIAG_MASK` operation, and updates the RPC protocol to reject incompatible peers. Projects depending on old interfaces, maintaining their own backends, or using remote inference nodes should check interfaces and both endpoint versions. Gains vary by model. The release packages work merged over time, so the listed changes did not all originate today.
+This release removes deprecated public APIs and the old `DIAG_MASK` operation, and changes the RPC protocol to reject incompatible peers. Projects depending on old interfaces, maintaining their own backends, or using remote inference nodes should check interfaces and both endpoint versions. Gains vary by model. The release packages work merged over time, so the listed changes did not all originate today.
 
 ## 3. Two public codebases make model-weight forensics open to inspection
 
@@ -49,9 +52,9 @@ The release gathers improvements across backends, including few-row quantized ma
 - Authors' repository, first commit: **November 13, 05:52:03 UTC, 13:52:03 Beijing time**.
 - Independent reproduction, first commit: **November 12, 23:20:02 UTC, November 13, 07:20:02 Beijing time**.
 
-The authors provide sampled weight rows from several models, pinned versions and hash checks, CPU replay, and GPU inspection scripts. The independent work uses CPU simulation of the arrangement of random values in tensors and reports several layout matches and partial seed searches. [Authors' code](https://github.com/macrogrants/checkpoint-forensics) · [Independent reproduction](https://github.com/peterjliu/checkpoint-forensics-repro)
+The authors ship sampled weight rows from several models, pinned revisions with hash checks, plus CPU replay and GPU inspection scripts. The independent work uses CPU simulation of the arrangement of random values in tensors and reports several layout matches and partial seed searches. [Authors' code](https://github.com/macrogrants/checkpoint-forensics) · [Independent reproduction](https://github.com/peterjliu/checkpoint-forensics-repro)
 
-**The method in brief.** Some weights may retain random values from initialization. The values and their positions in a tensor can test compatibility with a particular initialization implementation.
+The core idea is straightforward: some model weights may still preserve random values from initialization. Both the values themselves and their positions inside a tensor can be checked against a particular initialization implementation.
 
 **Why it matters.** Public code turns the debate into specific questions. Where did the samples come from? Is the version pinned? Does the match survive a different seed? Could another layout explain it? These tests are more informative than a high correlation coefficient alone.
 

@@ -21,19 +21,22 @@ sources:
     url: "https://github.com/menjiantong/verl/blob/3ac4ced8090379900b6d5af90794d4285185d279/examples/ascend_extras/grpo_trainer/run_deepseek_v4_1_flash_fsdp_turbo.sh"
   - title: "Hugging Face：SSH 主机密钥轮换"
     url: "https://huggingface.co/blog/ssh-post-quantum"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 观察窗口：北京时间 2026 年 12 月 8 日 05:31 至 12 月 9 日 05:31。来源日期按发布方显示；仅公开日期的资料不写具体时刻。
 
 ## 先看这三件事
 
 - **看模型：**Google 把 Nano Banana 3 推到搜索入口。生成和改图不再需要先打开独立工具。
-- **看系统：**AWS 把执行隔离、工具权限和凭证拆成三层；NVIDIA 则公布了 Perplexity 的端侧和云端分别跑什么。
-- **看训练：**verl 提交了 64 颗昇腾芯片跑 DeepSeek-V4.1-Flash 的 GRPO 配方。跑完 100 步和中断后能接着跑，是两项不同的验收。
+- 系统边界：AWS 把智能体的执行隔离、工具授权和凭证托管拆成三层；NVIDIA 也摊开了 Perplexity 的端云分工，明确哪些留在本地、哪些走云端。
+- 训练配方：verl 社区放出 64 颗昇腾芯片跑 DeepSeek-V4.1-Flash 的 GRPO 脚本。跑完 100 步和中断后能接着跑，是两项不同的验收。
 
-## 1. Google 在 Search 推出 Nano Banana 3
+## 1. Google 在 Search 推送 Nano Banana 3
 
-**发生了什么：**Google 12 月 8 日宣布开始在 Search 推送 Nano Banana 3。搜索框和 AI Mode 可上传图片继续编辑，Google Lens 也有创建入口。Google 称新版改善指令遵循、角色一致性，以及对现实物体的处理，并支持透明背景。范围是 AI Mode 支持的地区和语言，需登录且年满 18 岁。
+**发生了什么：**Google 12 月 8 日宣布开始在 Search 推送 Nano Banana 3。搜索框和 AI Mode 现在可以直接上传图片继续编辑，Google Lens 也加上了创建入口。Google 称新版改善指令遵循、角色一致性，以及对现实物体的处理，并支持透明背景。范围是 AI Mode 支持的地区和语言，需登录且年满 18 岁。
 
 **为什么重要：**改图离用户已有的搜索和拍照动作更近了。对做产品的人，值得测的是改动指定区域后，原图里不该变的人脸、文字和布局能否保住。发布页用的是官方对照示例，还不能据此判断普遍成功率。
 
@@ -49,15 +52,15 @@ sources:
 
 ## 3. NVIDIA 公开 Perplexity Computer 的端云分工
 
-**发生了什么：**NVIDIA 12 月 8 日写道，Perplexity 的核心搜索、在线索引和 API 使用云端 NVIDIA GPU，推理栈采用 Dynamo、FlashInfer 和定制 CuTeDSL 算子。DGX Spark 上的 Portable Computer 支持 Nemotron 3.5 Bolt 做本地任务编排，也支持本地 ASR；需要更广研究时可以启用云端模型。
+NVIDIA 在 12 月 8 日介绍，Perplexity 的核心搜索、在线索引和 API 仍跑在云端 NVIDIA GPU 上，推理栈用了 Dynamo、FlashInfer 和定制 CuTeDSL 算子。端侧这边，DGX Spark 上的 Portable Computer 支持用 Nemotron 3.5 Bolt 做本地任务编排，并支持本地 ASR；需要更广的研究时，可以启用云端模型。
 
-**为什么重要：**“本地智能体”可以只把特定路径留在本地，查外部资料或调用云模型是另一条路径。部署验收应逐项核对代码、文档内容和工具调用最终去哪。NVIDIA 的文章给出了采用案例，但没有给出同负载下的本地时延、吞吐或总成本对照。
+**为什么重要：**“本地智能体”可以只把特定路径留在本地，查外部资料或调用云模型是另一条路径。部署验收建议逐项追踪代码、文档内容和工具调用的最终去向。NVIDIA 的文章给出了采用案例，但没有给出同负载下的本地时延、吞吐或总成本对照。
 
 来源：[NVIDIA，12 月 8 日](https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/)。
 
-## 4. Ai2 发布 SPECTER3，让论文和专利检索有更细的基线
+## 4. Ai2 发布 SPECTER3，补强论文与专利检索基线
 
-**发生了什么：**Ai2 12 月 8 日发布四个科学检索嵌入模型，规模从 2.7 亿到 40 亿参数，并发布 SPECTER-Bench。作者评测中，SPECTER3-base 在 54 组测试的候选排序平均 nDCG@10 为 0.828，SPECTER2 为 0.721；在另一个全候选池检索口径的 48 组测试中，Recall@100 为 82.4% 和 67.1%。
+Ai2 在 12 月 8 日发布了四个科学检索嵌入模型（参数量覆盖 2.7 亿到 40 亿），并同步推出 SPECTER-Bench。作者评测中，SPECTER3-base 在 54 组测试的候选排序平均 nDCG@10 为 0.828，SPECTER2 为 0.721；在另一个全候选池检索口径的 48 组测试中，Recall@100 为 82.4% 和 67.1%。
 
 **为什么重要：**科研助手要先把证据找对，才谈得上回答。引文邻近只是一个信号，能否找到回答问题的段落、支撑专利比对的先前技术，属于不同任务。两项指标也不能混用：一个看短清单排得好不好，一个看全池检索有没有漏掉相关材料。这是作者基准上的结果，换语料仍要复测。
 
@@ -65,7 +68,7 @@ sources:
 
 ## 5. verl 社区展示 DeepSeek-V4.1-Flash 的 64 卡 GRPO 短跑
 
-**发生了什么：**12 月 8 日提交的公开 PR 报告，DeepSeek-V4.1-Flash 在昇腾 910 上跑了 100 步 GRPO，DAPO-Math-17K、训练批量 64、回复上限 6,144 token。固定版本脚本显示 4 台 × 16 颗，训练和采样共置；两边各 64 个逻辑 rank 不等于 128 颗物理芯片。此配方使用 BF16，训练侧文本路径采用打包 TND 和 KV AllGather CP4。
+12 月 8 日提交的公开 PR 显示，DeepSeek-V4.1-Flash 在昇腾 910 上跑完了 100 步 GRPO，使用 DAPO-Math-17K、训练批量 64、回复长度上限 6,144 token。固定版本脚本显示 4 台 × 16 颗，训练和采样共置；两边各 64 个逻辑 rank 不等于 128 颗物理芯片。配方采用 BF16，训练侧文本路径启用打包 TND 和 KV AllGather CP4。
 
 **为什么重要：**能看到具体输入长度、节点数和显存取舍，比只有“支持某模型”的列表更有用。但该配方关闭训练检查点，主机上的 Adam 状态尚不能恢复；PR 仍未合并，也没有公开绝对步时。长跑前先验收杀进程后能否从检查点恢复，别把短跑当作生产就绪。
 
@@ -73,7 +76,7 @@ sources:
 
 ## 6. Hugging Face 公布 SSH 主机密钥轮换
 
-**发生了什么：**Hugging Face 12 月 8 日公告，计划在 **12 月 9 日 17:00 北京时间（09:00 UTC）**轮换 hf.co、ssh.hf.space、ssh.hf.jobs 的 SSH 主机密钥，新密钥组包含抗量子密钥。公告同时说明，仍受支持的常规用户密钥无需仅因主机密钥轮换而换掉。
+在 CI 中固定了服务端密钥、或靠 SSH 拉权重的团队，切换时会碰到远端身份不匹配。Hugging Face 在 12 月 8 日公告，计划于 **12 月 9 日 17:00 北京时间（09:00 UTC）**轮换 hf.co、ssh.hf.space、ssh.hf.jobs 的 SSH 主机密钥，新密钥组加入了抗量子密钥。公告同时明确，仍在支持范围内的常规用户密钥不必仅因这次主机密钥轮换而更换。
 
 **为什么重要：**用 SSH 拉权重或在 CI 中固定了服务端密钥的团队，可能在切换时看到远端身份不匹配。先按官方公告核对并更新受信任的指纹，保留严格校验；没有在用 SSH 的流水线不受这次 SSH 切换直接影响。
 

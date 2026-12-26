@@ -21,19 +21,22 @@ sources:
     url: "https://www.ft.com/content/41bf5c6a-9735-4f1a-a8e3-2bcccad58ba0"
   - title: "Piper Sandler：OnePWR 交易记录"
     url: "https://www.pipersandler.com/investment-banking-transactions/onepwr-solutions-20260901"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-本期检索窗口为 **北京时间 2026 年 11 月 8 日 05:31 至 11 月 9 日 05:31**，信息截至窗口结束。核查覆盖模型、智能体、芯片与推理系统、开源和产业应用；仅保留五条有明确增量的动态，不用旧闻补足数量。GitHub 版本时间以下述 API 的 `published_at` 为准，不混用提交或标签时间。
 
-## 1. LiteLLM 1.108.3 LTS：修复大体积 MCP 返回和重复审核
+本期检索窗口为 **北京时间 2026 年 11 月 8 日 05:31 至 11 月 9 日 05:31**，信息截至窗口结束。筛查涵盖模型、智能体、芯片与推理系统、开源及产业应用，只留了五条有实质增量的动态，没有拿旧闻凑数。GitHub 版本时间以下述 API 的 `published_at` 为准，不混用提交或标签时间。
 
-**事实。** [官方发布说明](https://github.com/BerriAI/litellm/releases/tag/v1.108.3)列出三项修复：MCP 工具结果超过 1 MiB 时可能出现 SSE 流提前结束；模型级 `post_call` guardrails 对同一响应检查两次、重复调用审核提供方；Bedrock 部署把 `api_base` 设为空字符串时请求报错。MCP 问题被注明自 v1.103.0 起存在。本版是在昨日 1.108.2 之后新增的 LTS 补丁。
+## 1. LiteLLM 1.108.3 LTS：修掉大体积 MCP 返回截断和重复审核
 
-**发布时间。** 北京时间 11 月 8 日 06:29:58（UTC 11 月 7 日 22:29:58）；[版本 API](https://api.github.com/repos/BerriAI/litellm/releases/tags/v1.108.3)标记为非预发布版。
+如果你的智能体经由 LiteLLM 网关回传大体积工具结果，建议优先回归这个补丁。[官方发布说明](https://github.com/BerriAI/litellm/releases/tag/v1.108.3)列了三项修复：MCP 工具结果超过 1 MiB 时，SSE 流可能提前结束，这个问题自 v1.103.0 起就存在；模型级 `post_call` guardrails 会把同一份响应检查两次，导致审核提供方被重复调用；Bedrock 部署将 `api_base` 设为空字符串时请求会报错。
+
+这是紧接昨日 1.108.2 的 LTS 补丁，发布于北京时间 11 月 8 日 06:29:58（UTC 11 月 7 日 22:29:58），[版本 API](https://api.github.com/repos/BerriAI/litellm/releases/tags/v1.108.3) 标为正式版。修掉重复审核能省掉多余请求，实际费用和延迟降多少取决于具体部署。
 
 **分析与边界。** 使用网关传输较大工具结果的智能体应用值得优先回归测试；重复审核修复可能减少无效请求，但实际费用和延迟变化取决于部署。以上是维护者说明，本站未运行升级测试，也不将修复等同于模型能力提升。
 
-## 2. llama.cpp b12208：让 Top-K 并列候选的选择更可复现
+## 2. llama.cpp b12208：让 Top-K 并列候选选择更可复现
 
 **事实。** [b12208 发布记录](https://github.com/ggml-org/llama.cpp/releases/tag/b12208)收录 CUDA/Metal radix Top-K 确定性更新（[PR #31084](https://github.com/ggml-org/llama.cpp/pull/31084)）。维护者指出，Metal 原先以原子计数器收集候选，阈值处存在并列值时，顺序乃至入选子集会受到线程调度影响；修改采用确定性的排名与写入机制，并启用 Metal 后端的确定性自检。
 
@@ -41,7 +44,7 @@ sources:
 
 **分析与边界。** 这是推理基础算子的可复现性改进，有助于定位并列值引起的运行差异；不能推出整套模型生成已完全确定，也不是全后端、全形状的性能承诺。PR 还明确指出，CUDA 在 CCCL 3.4.3 及以上版本的单行或双行输入仍走 DeviceTopK，并列选择仍可能不确定。相关 PR 讨论与发布记录包含不同硬件上的性能回退与后续调整，本站没有复测，因此不引用单一加速百分比。
 
-## 3. FT 披露 Anthropic 发电设备交易：新的是报道，不是签约日期
+## 3. FT 披露 Anthropic 发电设备交易：新的是报道，不是签约
 
 **报道事实。** 《金融时报》11 月 8 日报道，Anthropic 在 9 月底以约 **34 亿美元**取得 OnePWR Solutions 的 **1.7 GW 燃气发电机采购承诺**；[路透社同日报道](https://www.reuters.com/business/energy/anthropic-secures-34-billion-generator-deal-ai-data-centers-ft-reports-2026-11-08/)也将消息归因于 FT，未独立核实该报道。本期将其作为新披露报道收录，不写成今日新签合同或已投运电源。
 
@@ -51,9 +54,9 @@ sources:
 
 **分析。** 若报道属实，算力扩张的竞争进一步涉及供电设备交付，而不止芯片数量。设备采购承诺不等于可用电力，实际部署仍取决于工程、许可、燃料和交付条件。
 
-## 4. Open WebUI 0.13.1 / 0.13.2：桌面智能体入口与 HTTP 兼容性补丁
+## 4. Open WebUI 0.13.1 / 0.13.2：桌面智能体入口与 HTTP 补丁
 
-**事实。** [官方版本说明](https://github.com/open-webui/open-webui/releases/tag/v0.13.1)引入面向 macOS、Windows 和 Linux 的 Tether 桌面伴侣，将本机文件、仓库和工具连接到 Open WebUI。在提供智能体的 Open Terminal 上，Claude Code、Codex、Pi 等可以出现在模型选择器中。版本还增加默认关闭的自动工具权限模式：审核模型评估工具请求，无法完成审核时请求批准。
+**事实。** [官方版本说明](https://github.com/open-webui/open-webui/releases/tag/v0.13.1)引入面向 macOS、Windows 和 Linux 的 Tether 桌面伴侣，将本机文件、仓库和工具连接到 Open WebUI。在提供智能体的 Open Terminal 上，Claude Code、Codex、Pi 等可以出现在模型选择器中。版本还加了默认关闭的自动工具权限模式：由审核模型评估工具请求，无法完成审核时转为请求用户批准。
 
 **发布时间。** 北京时间 11 月 8 日 19:07:53（UTC 11:07:53），[版本 API](https://api.github.com/repos/open-webui/open-webui/releases/tags/v0.13.1)标记为非预发布版。
 

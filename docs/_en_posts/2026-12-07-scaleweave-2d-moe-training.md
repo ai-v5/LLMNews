@@ -12,29 +12,32 @@ sources:
   - title: "SMART-Sharding v1"
     url: "https://arxiv.org/html/2612.02689v1"
 permalink: /en/2026/12/07/scaleweave-2d-moe-training/
-translated_on: "2026-12-07"
-source_sha256: "65492ac6575f9f0e9b8944786e7adce517f3aa595f312cba631b9cb5ee2fab5f"
+translated_on: '2026-12-26'
+source_sha256: 7b9b321b623f7c5dd3ad41a66159eaa87940ed1bd1eccdb49dfd5b997ba3eabf
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 ## The result that matters
 
-On the same 48 devices and workload, changing the logical mesh from 1×48 to 24×2 reduced step time by **20.9%**. This is the most useful control in ScaleWeave. MoE token traffic need not share one large collective group: one group can route tokens while another assembles the expert weight shards. This does **not** make 24×2 universally optimal, or imply that a smaller EP group allows a smaller scale-up domain.
+On the same 48 devices and workload, changing the logical mesh from 1×48 to 24×2 reduced step time by **20.9%**. That is the single most telling control in ScaleWeave. MoE token traffic need not share one large collective group: one group can route tokens while another assembles the expert weight shards. This does **not** make 24×2 universally optimal, or imply that a smaller EP group allows a smaller scale-up domain.
 
 This analysis uses [ScaleWeave v1, submitted December 3](https://arxiv.org/abs/2612.04762v1). The authors tested up to 64 CloudMatrix Ascend NPUs with model configurations of roughly 7B–32B, using Megatron, MindSpeed-LLM and CANN 8.3.RC1. These are author measurements, not a replication here; a public implementation was not verified. The focus is the mechanism, the comparisons, and how to turn it into a testable option.
 
 ## Two communication paths: move tokens and assemble weights
 
-In ordinary expert parallelism (EP), different devices hold different experts. The router picks destinations for tokens, All-to-All dispatches them, and expert outputs travel back. If some experts are especially popular, the busiest device delays the group. Sharding expert weights across more devices introduces a different cost: the shards may have to be assembled just before computation.
+In ordinary expert parallelism (EP), different devices hold different experts. The router picks a target, All-to-All ships tokens out, and outputs travel back after compute. If some experts are especially popular, the busiest device delays the group. Sharding expert weights across more devices introduces a different cost: the shards may have to be assembled just before computation.
 
-ScaleWeave's basic IAS dataflow keeps intermediate activations local and arranges devices as a logical rectangle. In a 2×3 example, a row contains three devices and a column contains two:
+ScaleWeave's baseline dataflow, IAS (keeping intermediate activations local), arranges devices as a logical rectangle. In a 2×3 example, a row contains three devices and a column contains two:
 
 ![Logical 2 by 3 mesh, red vertical arrows move token activations and blue horizontal arrows gather weights]({{ '/assets/en/scaleweave-ias-flow.svg' | relative_url }})
 
-Each expert belongs to a row and its weights are sharded across that row. Once routes are known, tokens move within their column to the expert's row. The receiving device assembles the required weights within its row, computes, and returns the output within the column. For instance, a token on [0,1] routed to B goes to [1,1]; it does not have to be sent to every device on the second row. This is the [IAS path in §IV](https://arxiv.org/html/2612.04762v1#S4), not the order for all dataflows or a full model backward diagram.
+Each expert belongs to a row, with its weights sharded across that row. Once routes are decided, tokens move down their column to the target expert row. The receiving device assembles the required weights within its row, computes, and returns the output within the column. For instance, a token on [0,1] routed to B goes to [1,1]; it does not have to be sent to every device on the second row. This is the [IAS path in §IV](https://arxiv.org/html/2612.04762v1#S4), not the order for all dataflows or a full model backward diagram.
 
-The trade is some **weight communication and temporary memory** for differently sized activation groups. Next-layer weight gathers can begin before the current activation dependency clears. They are not free when they compete for the same physical links. Different layouts between attention and MoE add a separate activation reshuffle. Logical rows and columns do not imply physical multi-plane or multi-rail wiring, or guarantee dedicated bandwidth in either direction.
+That trades some weight traffic and temporary memory for a differently sized activation group. Next-layer weight gathers can begin before the current activation dependency clears. They are not free when they compete for the same physical links. Different layouts between attention and MoE add a separate activation reshuffle. Logical rows and columns do not imply physical multi-plane or multi-rail wiring, or guarantee dedicated bandwidth in either direction.
 
-## Why the best mesh depends on the workload
+## Why no single mesh wins every workload
 
 IAS keeps expert intermediate activations where they are computed. The paper describes two alternatives: NAS reshuffles activations, assembles partial experts differently, then reduces the intermediate activations; ES leaves expert parameters in place and moves activations instead. With a small batch, moving fewer weights may matter more because activations are small. Larger batches, wider hidden states or skewed routes can make activation transfers and stragglers more expensive. The paper screens mesh shapes and dataflows using communication and layout conversion costs before passing candidates to a global planner; it does not prescribe one EP size for every layer.
 
@@ -45,7 +48,7 @@ IAS keeps expert intermediate activations where they are computed. The paper des
 | Sparse strong scaling: up to 40.6% lower step time than 1D EP | A fixed workload that fit on the four-device starting point | The same benefit when a larger model only fits on a large mesh |
 | Hidden width 4,096: rebalancing cuts step time by 10.6%, but can hurt at smaller widths | An extra transfer can pay for itself when routing skew is expensive enough | That this percentage can be added to other ablations |
 
-[See §V for setup, Figures 12–16, and ablations](https://arxiv.org/html/2612.04762v1#S5). The authors also report an exposed communication share of 16.7% for the 2D approach, versus 24.8% for 1D EP and 52.5% for 1D TP, in a 64-device Qwen3 breakdown. Each uses its own step time as the denominator; these shares are not absolute latency or byte reductions.
+[See §V for setup, Figures 12–16, and ablations](https://arxiv.org/html/2612.04762v1#S5). The authors also break down exposed communication share on a 64-device Qwen3 run: 16.7% for the 2D layout, 24.8% for 1D EP, and 52.5% for 1D TP. Each uses its own step time as the denominator; these shares are not absolute latency or byte reductions.
 
 ## What this means for large scale-up domains
 

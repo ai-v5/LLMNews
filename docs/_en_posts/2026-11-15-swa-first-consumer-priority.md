@@ -14,25 +14,28 @@ sources:
     url: "https://github.com/vllm-project/vllm-ascend/pull/21172"
   - title: "End-to-end checks for the reviewed revision of #21896"
     url: "https://github.com/vllm-project/vllm-ascend/actions/runs/43632639357"
-translated_on: "2026-12-03"
-source_sha256: "7959855b08e4753b0cbd17540a26a2a446b8f01dca2d0843796c6efec3d2ab2e"
+translated_on: '2026-12-26'
+source_sha256: cd8bc278327dd35c433a8f81f84efe8518047d91338249130eb97f57f611e563
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-vLLM-Ascend published [#21896](https://github.com/vllm-project/vllm-ascend/pull/21896) at **03:32 Beijing time on November 15**. **Keeping an auxiliary stream busy does little for the main stream if the two small tasks that the graph consumes first are still at the back of the queue.** In the author's eight-card A3 comparison, moving those tasks forward reduced time per output token (TPOT) at concurrency one by a further **1.35%** relative to phase ordering. The upstream proposal was still under review.
+
+vLLM-Ascend published [#21896](https://github.com/vllm-project/vllm-ascend/pull/21896) at **03:32 Beijing time on November 15**. **Keeping an auxiliary stream busy does little for the main stream if the two small tasks that the graph consumes first are still at the back of the queue.** In the author's eight-card A3 comparison, moving those tasks forward reduced time per output token (TPOT) at concurrency one by a further **1.35%** relative to phase ordering. The proposal is still under review and unmerged.
 
 We checked material published over the preceding 24 hours through **05:30 Beijing time on November 15, 2026**. The revision examined was `46d97647`. Performance figures come from the author and were not independently reproduced.
 
 ## Why does work still queue on an auxiliary stream?
 
-Each decode step needs attention metadata, including the history positions visible to the sliding window and the cache slot for the current token's K/V. DeepSeek-V4.1-Flash previously prepared these inputs before replaying the target full graph on its non-packed-cache path. Once the producers enter the target graph's auxiliary stream, the main stream can start first-layer projections in parallel. That still leaves the execution order on the auxiliary stream open.
+Every decode step has to prepare attention metadata: which historical positions the sliding window reads, and which cache slot holds the current token's K/V. On DeepSeek-V4.1-Flash's non-packed-cache path, that data used to be prepared before the target full graph replayed. Moving the producers onto the target graph's auxiliary stream let the main stream kick off first-layer projections in parallel, yet left the execution order inside the auxiliary stream unaligned with consumer order.
 
-Phase ordering queues a series of `PREPARE` tasks before attention metadata and other work. The first layer's ordinary sliding-window metadata only needs ready query positions, sequence lengths and window bounds. It has no dependency on that compressed-cache preparation. The first-layer KV write has its own slot mapping. **Moving only sliding-window metadata leaves the KV write waiting. Moving only the slot can leave attention waiting for metadata.**
+Phase ordering runs a batch of `PREPARE` tasks before getting to attention metadata and other work. The first layer's ordinary sliding-window metadata only needs query positions, sequence lengths and window bounds that are already ready; it has no dependency on that compressed-cache preparation. The first-layer KV write also has its own slot mapping. That leaves two chains stalled: move sliding-window metadata forward by itself and the KV write still waits; move only the slot forward and attention can still stall on metadata. Both have to move up before the first layer can proceed.
 
 ## Changing submission order while preserving synchronization
 
 The proposal submits SWA metadata as soon as its inputs are ready, then submits the SWA slot actually consumed by the first target layer. Ordinary tasks follow the existing phase rules. If the earliest target layer does not use SWA, scheduling respects that layer. The draft path is outside the reorder.
 
-There are two independent conditions. **Writing KV requires a ready slot. Attention requires both ready window metadata and a completed KV write.** The implementation still records wait events by phase and cache group. C2 compression waits for its slot and compressed length, and buffer reuse follows the existing events. The reduction comes from time consumers spend queuing on the critical path. Automatic enablement covers native non-packed cache, `FULL_DECODE_ONLY` and `PCP=DCP=1`. Prefill and other layouts require separate evidence. [Implementation and tests](https://github.com/vllm-project/vllm-ascend/pull/21896)
+There are two independent conditions. **Writing KV requires a ready slot. Attention requires both ready window metadata and a completed KV write.** The implementation still records wait events by phase and cache group. The C2 compressed path still waits for its slot and compressed length, and buffer reuse remains guarded by the original events. The reduction comes from time consumers spend queuing on the critical path. Automatic enablement covers native non-packed cache, `FULL_DECODE_ONLY` and `PCP=DCP=1`. Prefill and other cache layouts need separate validation. [Implementation and tests](https://github.com/vllm-project/vllm-ascend/pull/21896)
 
 ## Which number matters, 488 microseconds or 1.35%?
 
@@ -46,6 +49,6 @@ The first two comparisons use different controls. **Neither adding nor directly 
 
 ## How to apply this in a performance investigation
 
-Locate the **first actual consumer** in the graph and follow event edges back to its producers. When the first layer stalls, record how much earlier the consumer runs and how much earlier the step ends. Compare moving work into the graph and changing its order separately under matching settings. Check event reuse, empty-token cases, draft isolation and different first-layer types. This distinguishes elapsed time saved from time moved elsewhere.
+Locate the **first actual consumer** in the graph and follow event edges back to its producers. When the first layer stalls, record two numbers: how much earlier the consumer fires, and how much earlier the whole step ends. Compare moving work into the graph and changing its order separately under matching settings. Check event reuse, empty-token cases, draft isolation and different first-layer types. This distinguishes elapsed time saved from time moved elsewhere.
 
 At the time of review, #21896 remained unmerged. Two CPU unit-test suites passed in the [upstream end-to-end checks](https://github.com/vllm-project/vllm-ascend/actions/runs/43632639357). Device jobs were skipped because a required maintainer label was missing, and the overall gate did not pass. The author's device experiments and upstream CI provide separate evidence.

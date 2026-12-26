@@ -20,17 +20,20 @@ sources:
   - title: "MMLU-Pro benchmark"
     url: "https://github.com/TIGER-AI-Lab/MMLU-Pro"
 permalink: /en/2026/12/07/qwen4-lora-precision-and-math-regression/
-translated_on: "2026-12-07"
-source_sha256: "2051b828af4c29306242e1410b582992f599ad6e7751fdc4e653f9666ff9b84b"
+translated_on: '2026-12-26'
+source_sha256: 69065b30314b3eec4fd882fc0c23145817f136c9a2b3f52b94d7712d7e2d5278
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-LoRA training for Qwen4-35B-A3B ran on eight Ascend 950DT devices, and the training loss fell. Then came the same 600 math problems. The native FP8 base answered **288** correctly. The fine-tuned model answered **199**. The obvious question was whether switching from BF16 training to native FP8 serving had erased the gains.
+
+LoRA training for Qwen4-35B-A3B ran cleanly on eight Ascend 950DT devices, and the loss marched down. Then came the same 600 math problems. The native FP8 base answered **288** correctly. The fine-tuned model answered **199**. The obvious question was whether switching from BF16 training to native FP8 serving had erased the gains.
 
 Answering it meant separating several operations. On-disk weights, training computation and parameter updates, rounding during export, and the kernels used at inference each have a precision of their own. We also had to see whether the grader was missing valid answers or the model was actually solving problems incorrectly.
 
 ## Where do FP8, BF16, and FP32 fit?
 
-Start with the official checkpoint. Each **128 × 128** block in an ordinary FP8 matrix shares a scale. Suppose two blocks both store the number `2`. With scales of `0.1` and `0.01`, those entries represent `0.2` and `0.02`. Re-expressing `2` in BF16 does not tell you which value it represents. Qwen4's PLE n-gram table is also stored in FP8, with one global scale for the entire table. Each layout needs its own loading rule. [Official checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/4d35041fcd017a5608bd83bb65388757919d029c)
+Start with the official checkpoint layout. Each **128 × 128** block in an ordinary FP8 matrix shares a scale. Suppose two blocks both store the number `2`. With scales of `0.1` and `0.01`, those entries represent `0.2` and `0.02`. Re-expressing `2` in BF16 does not tell you which value it represents. Qwen4's PLE n-gram table is also stored in FP8, except one global scale covers the entire table. Each layout needs its own loading rule. [Official checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/4d35041fcd017a5608bd83bb65388757919d029c)
 
 We chose precision operation by operation.
 
@@ -43,13 +46,13 @@ We chose precision operation by operation.
 
 The design uses a property of this checkpoint. The 80 selected attention projections were already BF16: two in each of 30 gated recurrent attention (GDN) layers and two in each of 10 sparse-attention layers. At each projection, two small matrices, A and B, compute a correction to the original output. Training updates these 160 small matrices, so FP32 can be concentrated where updates actually happen. The table describes tensor and training-interface precision. Internal accumulation depends on the kernel implementation. [LoRA paper](https://arxiv.org/abs/2106.09685) [Training and export implementation](https://gitcode.com/Ascend/torchtitan-ascend/merge_requests/381)
 
-We verified both ends separately. With a fixed 67-token input, the training entry point matched an independently dequantized Transformers reference, with zero maximum logit difference and identical FP32 loss. After export, **31,616 original FP8 weight tensors and 31,489 scale tensors were byte-for-byte identical**, and serving logs confirmed native FP8. There was one memory issue along the way. Ordinary FSDP2 temporarily gathered the PLE table before the forward pass, and a real-weight run failed while requesting about 38 GiB. We kept rows on their owning devices and exchanged lookup requests and results. The eight-device lookup check matched exactly, and the full model then passed a 2,048-token forward and backward test. [Training and export recipe](https://github.com/ai-v5/LLMDeploy/pull/57)
+We verified both ends separately. With a fixed 67-token input, the training entry point matched an independently dequantized Transformers reference, with zero maximum logit difference and identical FP32 loss. After export, **31,616 original FP8 weight tensors and 31,489 scale tensors were byte-for-byte identical**, and serving logs confirmed native FP8. We also hit a memory snag along the way. Standard FSDP2 temporarily gathered the full PLE table before forward, and a real-weight run failed requesting roughly 38 GiB. We kept rows on their owning devices and exchanged lookup requests and results. The eight-device lookup check matched exactly, and the full model then passed a 2,048-token forward and backward test. [Training and export recipe](https://github.com/ai-v5/LLMDeploy/pull/57)
 
 ## Leave LoRA unmerged and find where accuracy starts falling
 
-The two initial math experiments each had their own baseline. The BF16 path went from **291/600 to 188/600**. The native FP8 path went from **288/600 to 199/600**. Both declines were large. Totals alone still left training, merging, and output or grading behavior entangled.
+The two initial math runs each had their own baseline: the BF16 path fell from 291/600 to 188/600, and the native FP8 path fell from 288/600 to 199/600. Both cratered about the same. Totals alone leave training, merging, generation, and grading tangled together.
 
-We ran a smaller comparison using **the same step-250 adapter** from the native FP8 experiment. With LoRA unmerged, the model computes the original output `Wx` and separately adds the adapter output `sB(Ax)`. Merging instead forms `W + sBA` and writes it back in BF16 for inference. These expressions agree in exact arithmetic. A small delta can round away when written back next to a larger weight. Comparing the two modes on the same base reveals whether the big regression had already happened before the merge.
+We ran a smaller comparison using **the same step-250 adapter** from the native FP8 experiment. With LoRA unmerged, the model computes the original output `Wx` and separately adds the adapter output `sB(Ax)`. Merged, it forms `W + sBA` and rounds back to BF16 before inference. These expressions agree in exact arithmetic. A small delta can round away when written back next to a larger weight. Comparing the two modes on the same base reveals whether the big regression had already happened before the merge.
 
 On the same machine and serving image, we fixed the questions, prompt token IDs, greedy decoding, the 2,048-token generation limit, and integer scoring. We sampled 32 problems each from SmallMath levels 3 and 4. These 64 items came from the previous evaluation and served as a diagnostic panel.
 
@@ -74,7 +77,7 @@ We held the base, 2,000 training examples, initialization, and LoRA placements f
 | 100 | 2/28 | 13/28 |
 | 250 | 2/28 | 4/28 |
 
-At step 100, the lower learning rate answered 11 more questions. Continuing that run to step 250 took it from 13 correct back down to four. The original training configuration also achieved a lower training loss and worse held-out scores. Training loss measures how well the model fits the target tokens. Performance on unseen problems comes from testing those problems.
+At step 100, the lower learning rate answered 11 more questions. Continuing that run to step 250 took it from 13 correct back down to four. In the original setup, the run with lower training loss scored worse on held-out problems. Training loss measures how well the model fits the target tokens. Performance on unseen problems comes from testing those problems.
 
 We exported the `1e-5` step-100 checkpoint to native FP8 and retested all of SmallMath. It reached **279/600**, 80 above the original step-250 result and nine below the base. On level 3 it recovered from 30 to 68 correct, versus 69 for the base. On level 4 it recovered from one to 16, versus 23 for the base. The full comparison changed both the learning rate and the stopping point. The independent effect of changing the training data remains unmeasured.
 
@@ -85,6 +88,6 @@ For the final experiment we chose a task with a clear held-out evaluation: decid
 | SemEval syllogistic validity | 137/191 (71.73%) | **176/191 (92.15%)** | **+20.42 percentage points** |
 | MMLU-Pro | 8,182/12,032 (68.00%) | 8,242/12,032 (68.50%) | +0.50 percentage points |
 
-On SemEval, **48 answers became correct and nine became wrong**. Restricting the comparison to the 181 items that both models answered in a parseable format still left a net gain of 31. The table reports accuracy on the official test set. The competition's ranking also accounts for content bias. The smaller MMLU-Pro change did not meet the 5% significance threshold in the overall paired test. [Public recipe and final evaluation](https://github.com/ai-v5/LLMDeploy/pull/57)
+On SemEval, **48 answers became correct and nine became wrong**. Even restricted to the 181 items both models answered in a parseable format, the net gain holds at +31. The table reports accuracy on the official test set. The competition's ranking also accounts for content bias. The smaller MMLU-Pro change did not meet the 5% significance threshold in the overall paired test. [Public recipe and final evaluation](https://github.com/ai-v5/LLMDeploy/pull/57)
 
-Freezing the base, using BF16 for the main computation, and updating LoRA in FP32 carried the syllogism gains into native FP8 serving. The math experiment shows why even a byte-verified merge needs held-out evaluation during training. When a similar regression appears, running the same adapter unmerged is often a faster way to locate it than rebuilding the quantized checkpoint with new settings.
+Freezing the base, running main compute in BF16, and updating LoRA in FP32 carries syllogism gains straight into native FP8 serving. The math experiment shows why even a byte-verified merge needs held-out evaluation during training. When a similar regression appears, running the same adapter unmerged is often a faster way to locate it than rebuilding the quantized checkpoint with new settings.

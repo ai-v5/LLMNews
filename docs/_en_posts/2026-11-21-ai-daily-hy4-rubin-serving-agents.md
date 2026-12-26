@@ -18,9 +18,12 @@ sources:
     url: "https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.3"
   - title: "OpenAI MedChemBench announcement"
     url: "https://openai.com/index/introducing-medchembench/"
-translated_on: "2026-12-03"
-source_sha256: "f1c42a14d51930cfc3bb0cd95ccffd3cafab4ed1cf3267c8f3fa1f5300228ce6"
+translated_on: '2026-12-26'
+source_sha256: 222ace67f470a22d23ef851d51c9244a8de9aeb988eb8ee162c893fa49b5e3b1
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 This edition covers the 24 hours ending **05:32 Beijing time on November 21, 2026**. We retained five developments and excluded older model releases and refreshed news aggregation pages. For GitHub releases we use Release `published_at`, keeping earlier commit dates distinct from publication.
 
@@ -30,13 +33,13 @@ The main development is that **competition among large models increasingly hinge
 
 **Public development date: November 20, Beijing time. The three official weight repository revisions we checked were updated at 11:05:49, 11:05:53, and 11:05:54 that day. These are revision timestamps, not independently verified launch times. The addition is the full-version weights, distinct from the existing API and Hy4 flash.**
 
-Tencent released **Hy4, Hy4-FP8, and Hy4-base**. The model card describes a language backbone with 770B total parameters and 49B activated per token, plus a vision encoder and a 3.3B DFly2 draft model. Base is pretrained and cannot directly replace the instruction-chat version. The models use the **Tencent Hy License**. Open weights do not imply Apache 2.0. [Official model card](https://huggingface.co/tencent/Hy4) · [FP8 weights](https://huggingface.co/tencent/Hy4-FP8) · [Base weights](https://huggingface.co/tencent/Hy4-base)
+Tencent released **Hy4, Hy4-FP8, and Hy4-base**. For sizing, the language backbone has 770B total parameters with 49B active per token, paired with a vision encoder and a 3.3B DFly2 draft model. Base is pretrained and cannot directly replace the instruction-chat version. The models use the **Tencent Hy License**. Open weights do not imply Apache 2.0. [Official model card](https://huggingface.co/tencent/Hy4) · [FP8 weights](https://huggingface.co/tencent/Hy4-FP8) · [Base weights](https://huggingface.co/tencent/Hy4-base)
 
-The most interesting engineering detail is that **DFly2 reuses the main model’s corresponding layer KV and sparse indices**. In the official description, each draft layer uses about 2K positions selected by the indexer, with no separate draft KV. In disaggregated PD, the draft model does not participate in prefill. This provides a subject for studying the incremental cost of long-context speculative decoding. It is an architectural design. The current SGLang DFly2 deployment path does not support P/D or context parallelism, and KV must use BF16. FP8 weights do not imply FP8 KV support. [SGLang deployment notes](https://docs.sglang.io/cookbook/autoregressive/Tencent/Hy4) · [DFly2 and deployment notes](https://huggingface.co/tencent/Hy4#dfly2-for-speculative-decoding)
+The standout design choice is that DFly2 reuses the main model's corresponding layer KV and sparse indices. In the official description, each draft layer uses about 2K positions selected by the indexer, with no separate draft KV. In disaggregated PD, the draft model does not participate in prefill. This provides a subject for studying the incremental cost of long-context speculative decoding. It is an architectural design. The current SGLang DFly2 deployment path does not support P/D or context parallelism, and KV must use BF16. FP8 weights do not imply FP8 KV support. [SGLang deployment notes](https://docs.sglang.io/cookbook/autoregressive/Tencent/Hy4) · [DFly2 and deployment notes](https://huggingface.co/tencent/Hy4#dfly2-for-speculative-decoding)
 
 **Our assessment.** On matched hardware, input/output lengths, and concurrency, compare BF16 and FP8 with drafting on and off. Report accuracy, acceptance rate, per-request latency, and per-card throughput. The 49B active parameter count helps estimate computation, but capacity must account for 770B total weights. Reusing KV leaves draft weights and execution costs. We did not run these weights and cannot present model-card design claims as an independent benchmark.
 
-## 2. TensorRT-LLM 1.3 makes Rubin support public and introduces a backend migration
+## 2. TensorRT-LLM 1.3: Rubin preview arrives as the legacy backend exits
 
 **Released at 10:45 Beijing time on November 20, version v1.3.0.**
 
@@ -48,7 +51,7 @@ Migration is equally consequential. The release **removes the TensorRT backend a
 
 **Our assessment.** This major release warrants a separate regression branch before replacing a production environment. The official notes still list known issues in some NVFP4, disaggregated PD, and FP8 KV configurations. Evaluate quality, stability, configuration consistency after migration, and performance together. Rubin support remains a preview.
 
-## 3. Codex CLI 0.171 puts remote execution and subagent visibility in one workbench
+## 3. Codex CLI 0.171: remote execution and subagent state share one workbench
 
 **Released at 08:44:47 Beijing time on November 20, stable version rust-v0.171.0.**
 
@@ -58,17 +61,17 @@ Several state fixes matter more than the visual changes. Switching or resuming s
 
 **Our assessment.** Evaluating multi-agent tools requires tracing who changed what, which thread owns an input, and whether old task events can contaminate current work, alongside counting concurrent workers. This version supplies a fuller control and observation surface. It does not show that more agents automatically increase correctness. Remote environments still require independent access configuration and enforceable security boundaries.
 
-## 4. Hermes Agent 0.23.3 explicitly manages cache lifetimes for long-running agents
+## 4. Hermes Agent 0.23.3: prompt-cache lifetime becomes an explicit mechanism
 
 **Published on GitHub at 08:34:38 Beijing time on November 20. The release text says November 19. These reflect different date conventions. We converted the verifiable UTC publication timestamp.**
 
-The project packages many changes since its previous release as stable and says fully organized notes will follow in v0.24.0. The current notes list prompt-cache lifecycle management, including warming the cache during long tool calls, compacting idle sessions before the one-hour cache expires, and choosing `cache_ttl` automatically by default. They also mention archiving tool results removed during compaction and enabling proactive tool-result pruning by default. [Official release](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.3)
+The project packages many changes since its previous release as stable and says fully organized notes will follow in v0.24.0. The most notable engineering piece is explicit prompt-cache lifetime management: cache warming during long tool calls, compacting idle sessions before the one-hour cache expires, and defaulting `cache_ttl` to automatic selection. They also mention archiving tool results removed during compaction and enabling proactive tool-result pruning by default. [Official release](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.3)
 
-**Our assessment.** Agent cost depends on tool waits, idle intervals, cache hits, and context compaction as well as model price. Warming consumes resources and compaction can lose task information. Lower default cost remains to be demonstrated. Compare cost per successful task, fraction of tokens served from cache, resumption latency, and accurate retrieval of archived information.
+Long-running agent spend depends on model pricing, tool waits, idle gaps, cache hits, and context compaction together. Warming consumes resources and compaction can lose task information. Lower default cost remains to be demonstrated. I would compare four metrics: cost per successful task, fraction of tokens served from cache, resumption latency, and retrieval accuracy for archived details.
 
 The notes also distinguish delivery channels. CLI, Store, container, and installer desktop versions may receive different updates at different times. A GitHub tag does not establish that an installed desktop app already has every capability.
 
-## 5. OpenAI’s MedChemBench breaks medicinal chemistry reasoning into scorable steps
+## 5. OpenAI releases MedChemBench: four scorable stages for medicinal chemistry reasoning
 
 **Announced November 20. The original announcement gives a date, and we do not infer a precise time.**
 
@@ -76,8 +79,8 @@ The [OpenAI announcement](https://openai.com/index/introducing-medchembench/) di
 
 **Our assessment.** Separating structure recognition from property prediction helps identify failures in reading a figure, explaining an existing experiment, or predicting a new result. Questions drawn from public literature cannot prove equal effectiveness on future unseen experiments or replace prospective validation.
 
-## Today’s assessment
+## Today's assessment
 
-In priority order, **look first at the Hy4 weights and TensorRT-LLM 1.3, then at the two agent runtime updates**. The former provide a new model and execution paths. The latter address long-lived state, caching, and remote control.
+In priority order, I would look at the Hy4 weights and TensorRT-LLM 1.3 first, then move to the two agent runtime updates. The former provide a new model and execution paths. The latter address long-lived state, caching, and remote control.
 
 The common verification principle is that **downloadability does not establish efficient deployment, precision support does not establish use of matching peak arithmetic, and concurrency does not establish reliable task completion.** Evaluate cost, throughput, latency, and recovery at a fixed quality target.

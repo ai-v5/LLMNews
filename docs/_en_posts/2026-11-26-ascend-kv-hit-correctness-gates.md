@@ -2,7 +2,7 @@
 layout: post
 title: "Why can a model answer incorrectly after a KV cache hit? Three correctness checks in vLLM-Ascend"
 date: 2026-11-26T05:30:00+08:00
-last_modified_at: "2026-11-26"
+last_modified_at: '2026-12-26'
 summary: "Three independent fixes cover grouped prefix restoration in AscendStore, PP segment reordering in Mooncake and sliding-window replay under PCP. An acceptance matrix counts hits toward goodput only when they yield correct results."
 section: explainer
 label: "Inference systems and cache correctness"
@@ -18,9 +18,11 @@ sources:
   - title: "Independent A2 validation of PCP and explanation of padding"
     url: "https://github.com/vllm-project/vllm-ascend/pull/22453#issuecomment-7011095432"
 permalink: /en/2026/11/26/ascend-kv-hit-correctness-gates/
-translated_on: "2026-12-03"
-source_sha256: "e64b02c8bab8ad45017097a6deec9893c2a489ac115730d77335eeab7aa24dc3"
+translated_on: '2026-12-26'
+source_sha256: c36e8660c6e774c164d02030e9c561e4d766b4b198008a994acc1e017009ae99
+editorial_version: v2
 ---
+
 
 A cache can report a hit, a connector can receive bytes and HTTP can return 200, yet the model may answer incorrectly or generate no useful tokens. **A hit identifies a candidate. Correct reuse requires restoring the same logical prefix, converting it into a layout the receiver can read, and consuming it under the correct parallel execution plan.**
 
@@ -34,13 +36,13 @@ In the 24 hours through **November 26 at 05:30 Beijing time**, three independent
 
 Our [earlier continuous-prefix offload analysis]({{ '/en/2026/11/23/vllm-kv-contiguous-prefix-offload/' | relative_url }}) examined how to **retain more reusable contiguous prefix**. Here the question is how to prove a discovered prefix **can be correctly consumed by later computation**.
 
-## 1. A logical match position, a physical page and a restorable state are different things
+## Gate 1: Logical match position, physical page, and restorable state are three different things
 
-In a model combining attention and Mamba-like recurrent state, attention can read K/V covering a logical prefix from physical pages. Recurrent state also needs a corresponding checkpoint. A long attention hit cannot authorize the whole request to resume there if another group's state can only be recovered at an earlier position.
+Attention can read K/V for a logical prefix straight out of physical pages, while recurrent state needs a matching checkpoint. Recurrent state also needs a corresponding checkpoint. A long attention hit cannot authorize the whole request to resume there if another group's state can only be recovered at an earlier position.
 
-The bulk path in [AscendStore #21167](https://github.com/vllm-project/vllm-ascend/pull/21167) uses exact storage hash keys and the core cache manager to find a prefix recoverable across groups, accounting for the prefix already hit in local HBM and speculative replay. The load path includes each group's end key. Attention restores physical pages and Mamba restores an exact checkpoint. Checkpoint blocks remain pinned until bulk save completes to prevent premature release. For roles requiring EAGLE replay, all Mamba groups follow the scheduler's common checkpoint boundary.
+[AscendStore #21167](https://github.com/vllm-project/vllm-ascend/pull/21167) uses exact storage hash keys with the core cache manager on the bulk path to find the common prefix recoverable across all groups, factoring in local HBM hits and speculative replay. The load path includes each group's end key. Attention restores physical pages and Mamba restores an exact checkpoint. Checkpoint blocks remain pinned until bulk save completes to prevent premature release. On roles that need EAGLE replay, every Mamba group aligns to the scheduler's shared checkpoint boundary.
 
-In `--prefix-match-unit 64`, **64 is the logical matching granularity**. Transfer size need not be exactly 64 tokens. Matching inside a page neither splits the physical page nor guarantees that recurrent state exists at every position.
+So the 64 in `--prefix-match-unit 64` sets logical matching granularity. Transfer size need not be exactly 64 tokens. Matching inside a page neither splits the physical page nor guarantees that recurrent state exists at every position.
 
 | Qwen3.5-35B-A3B, MRv2, MTP, APC, PMU=64 | Verified HBM-only / external-only restore positions | 64-token continuations across both paths | Positions matching cold exactly |
 | --- | --- | --- | --- |
@@ -51,18 +53,18 @@ These are author-reported checks on specific requests. **Agreement between the t
 
 ## 2. Bytes must reach the layout that Decode reads
 
-When P (prefill) and D (decode) shard KV heads differently, received bytes can remain in transfer layout and require reordering. [Mooncake #18476](https://github.com/vllm-project/vllm-ascend/pull/18476) fixed two independent receiver-side problems:
+When P (prefill) and D (decode) shard KV heads differently, bytes arrive at Decode in transfer layout and need reordering before attention runs. [Mooncake #18476](https://github.com/vllm-project/vllm-ascend/pull/18476) fixed two independent receiver-side bugs:
 
-- **Select the right group.** Intersect the registered transfer group names and indices with the current layer set. Parsing only layer numbers can blend a single-tensor index cache into a two-tensor K/V group or miss renumbered draft cache.
-- **Collect every segment.** For a request and CP shard, different PP stages on P contribute different layers. The old code overwrote pending reorder descriptors, potentially keeping only the final segment. The new code accumulates descriptors under a lock, waits for all pulls to finish, consumes them once and retains cleanup on failure. An HTTP success cannot replace verification. Bytes may arrive while wrongly ordered layers still corrupt the output.
+- **Pick the right group.** Intersect registered transfer group names and indices with the current layer set. Parsing layer numbers alone can mix a single-tensor index cache into a two-tensor K/V group or drop a renumbered draft cache.
+- **Collect every segment.** For a given request and CP shard, different P PP stages contribute different layers. The old code overwrote pending reorder descriptors, potentially keeping only the final segment. The fix accumulates descriptors under a lock, waits until all pulls complete, consumes them once, and keeps cleanup on failure. An HTTP success cannot replace verification. Bytes may arrive while wrongly ordered layers still corrupt the output.
 
-The public reproduction uses **P TP4/PP4 → D TP2/PP1**, with DP16 on D. **PP4→PP1 alone need not trigger KV-head reordering**. The TP/head layouts differed here. In one A3 functional test on November 18, the author saw 12/20 correct requests with only group selection fixed, rising to 20/20 with segment accumulation. Four of four paired cold-cache P/D and local-prefill checks were correct. After the November 25 rebase, 34 targeted CPU regressions covered all 24 registration orders for PP4. That was a CPU regression run, without a new NPU performance measurement. This small sample establishes the ability to detect the error, without projecting a 40-percentage-point production good-request gain.
+The public reproduction uses **P TP4/PP4 → D TP2/PP1**, with DP16 on D. **PP4→PP1 alone need not trigger KV-head reordering**. The TP/head layouts differed here. In one A3 functional test on November 18, the author saw 12/20 correct requests with only group selection fixed, rising to 20/20 with segment accumulation. Four of four paired cold-cache P/D and local-prefill checks were correct. After the November 25 rebase, 34 targeted CPU regressions passed (covering all 24 PP4 registration orders). That was a CPU regression run, without a new NPU performance measurement. This small sample establishes the ability to detect the error, without projecting a 40-percentage-point production good-request gain.
 
-## 3. After restoring the pages, all PCP ranks need the same valid replay plan
+## Gate 3: Every PCP rank must run the same valid replay plan
 
-DeepSeek-V4.1-Flash's bounded sliding-window replay reexecutes only part of the history. With prefix cache and `--swa-bounded-replay` enabled, the author saw EOS-only responses on some warm hits at PCP (prefill context parallelism) greater than 1. Cold requests and comparable PCP1 requests did not trigger this fault. [PCP #22453](https://github.com/vllm-project/vllm-ascend/pull/22453)
+Bounded sliding-window replay in DeepSeek-V4.1-Flash recomputes only part of the history. With prefix cache and `--swa-bounded-replay` enabled, the author saw EOS-only responses on some warm hits at PCP (prefill context parallelism) greater than 1. Cold requests and comparable PCP1 requests did not trigger this fault. [PCP #22453](https://github.com/vllm-project/vllm-ascend/pull/22453)
 
-The cause was **comparing 128 globally retained rows with a rank-local padded width around 30 rows**. The comparison mixed scopes, wrongly excluding PCP8 hits from compact replay. Middle layers then used replay boundaries from the ordinary path. The fix uses a global condition to choose compact replay for cached requests that actually need trimming. Cold requests still take the path only when it saves rows. Every rank uses the same global decision.
+The cause was **comparing 128 globally retained rows with a rank-local padded width around 30 rows**. The comparison mixed scopes, wrongly excluding PCP8 hits from compact replay. Middle layers then used replay boundaries from the ordinary path. The fix uses a global condition to choose compact replay for cached requests that actually need trimming. Cold requests still take the path only when it saves rows. Every rank follows that same global choice.
 
 | Hardware validation | Result | Limits |
 | --- | --- | --- |
@@ -71,7 +73,7 @@ The cause was **comparing 128 globally retained rows with a rank-local padded wi
 
 **A correctness fix may also carry performance cost.** Current compact PCP replay pads each rank to the globally retained width. In the reviewer's example, middle layers 21–39 changed from about 30 rows/rank on the old erroneous path to about 128 rows/rank. The roughly 4.27× figure describes nominal shape in this example, without establishing useful FLOPs, full-step time or end-to-end latency ratios. A possible optimization would pad to the maximum local retained width across ranks rather than the sum of global rows. It requires measuring the additional collective, graph shape adaptation and position mapping costs. This merge did not implement it. [Reviewer's scope notes](https://github.com/vllm-project/vllm-ascend/pull/22453#issuecomment-7011095432)
 
-## Deployment acceptance: Count a hit toward goodput after checking correctness
+## Launch acceptance: Lock down correctness before counting goodput
 
 The three PRs do not constitute a joint benchmark. They suggest dividing tests by data lifecycle, **changing one variable at a time** and preserving the same denominator of attempted requests in each mode.
 
@@ -82,6 +84,6 @@ The three PRs do not constitute a joint benchmark. They suggest dividing tests b
 | Replay consumption | PCP1 versus PCP8. Pin the same warm request to the engine holding the cache. Enable bounded replay and MTP individually. | Window positions, owners, valid/padded row counts for each rank, raw token IDs, finish reason and task outcome |
 | End-to-end acceptance | Fix weights, dtype, sampling, input/arrival pattern and seed. Use deterministic comparisons where supported and task criteria otherwise. | Total attempts, verified hits, valid/invalid and timeout counts for each mode. EOS-only cannot count as success. |
 
-Use **accepted-request goodput = requests with correct content that meet the specified TTFT/end-to-end latency SLO ÷ the same wall-clock interval**. Show p95/p99 for valid requests alongside invalid, error and timeout counts over all requests. Removing failures before describing the low latency of survivors overstates service capability. Hit rate, transferred bytes and HTTP success remain useful, respectively establishing candidacy, transfer and a protocol response.
+Use one primary metric: **accepted-request goodput = requests returning correct content within the target TTFT/end-to-end latency SLO ÷ the same wall-clock window**. Show p95/p99 for valid requests alongside invalid, error and timeout counts over all requests. Removing failures before describing the low latency of survivors overstates service capability. Hit rate, transferred bytes and HTTP success remain useful, respectively establishing candidacy, transfer and a protocol response.
 
 The verification sequence can be logged directly: **candidate hit → same logical prefix → consumable destination layout → consistent replay on every rank → correct result**. Success at one stage does not prove the next. Distinguishing them locates delays and errors and reveals the value of an actual hit.

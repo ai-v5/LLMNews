@@ -7,26 +7,29 @@ label: "Inference systems"
 tags: [Inference, Speculative decoding, Prefix caching, Scheduling]
 demo: false
 permalink: /en/2026/12/18/mamba-prefix-decode-graph-cliff/
-translated_on: "2026-12-18"
-source_sha256: "6d7c46664e0c58d8ed218d67d30ebd202fb5275bcff4a8bae4059a517de22daa"
+translated_on: '2026-12-26'
+source_sha256: 636e4311e6ef257f3613aff31fdfb81f66f61f7be56d02244dcfea6207d5f862
 sources:
   - title: "vLLM Ascend #26599: measurements and merge"
     url: "https://github.com/vllm-project/vllm-ascend/pull/26599"
   - title: "Scheduler change and unit tests"
     url: "https://github.com/vllm-project/vllm-ascend/pull/26599/files"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-**The fix recovers graph replay; it does not improve draft acceptance.** A newly admitted Decode request has only the last real prompt token left to process. MTP3 would normally pad it with three invalid rows. Mamba checkpoint alignment can trim those rows. The old scheduler collapsed the request to one row, then batched it with ordinary four-row requests. For that step, the entire data-parallel (DP) group could abandon the recorded execution graph and submit operations eagerly. [vLLM Ascend #26599](https://github.com/vllm-project/vllm-ascend/pull/26599) merged to main on December 17. It preserves the four-row shape without turning padding into real tokens.
+
+**The fix recovers graph replay; it does not improve draft acceptance.** A newly admitted Decode request has only the last real prompt token left to process. MTP3 would normally pad it with three invalid rows. Mamba checkpoint alignment can trim those rows. The old scheduler then collapsed the request to a single row and batched it alongside ordinary four-row requests. For that step, the entire data-parallel (DP) group could abandon the recorded execution graph and submit operations eagerly. [vLLM Ascend #26599](https://github.com/vllm-project/vllm-ascend/pull/26599) merged to main on December 17. It preserves the four-row shape without turning padding into real tokens.
 
 **Benchmarking only at 16K, 32K and 128K is not enough.** Sweep a few tokens on either side and mix arrivals into a batch already generating output. Two warm-prefix requests around 128K can follow different execution paths.
 
 ## How can one length affect the group?
 
-Prefix reuse in a hybrid model involves more than reusing Attention KV history. The Mamba recurrent component also needs reusable state checkpoints so future requests can continue from the same position. When block alignment is required, the scheduler cuts the scheduled window at a chosen position. If verification padding is included in that window and crosses the boundary, the cut can leave the real tail and only some of its padding.
+For a hybrid model, prefix caching is more than reusing Attention KV history. The Mamba recurrent component also has to store state at reusable boundaries so later requests can pick up from that position. When block alignment is required, the scheduler cuts the step at a fixed position. If speculative verification padding is counted inside the window being cut, a window that crosses the boundary can end up with the real tail plus only part of its padding.
 
 ![The final real prompt token and three dummy rows flow through Mamba alignment, shape selection and DP coordination]({{ '/assets/en/mamba-prefix-decode-graph-cliff.svg' | relative_url }})
 
-Take 512-token blocks and a boundary at 131,072. R denotes the real token and P an invalid row:
+Take 512-token blocks and a boundary at 131,072. R is the last real token; P is an invalid row:
 
 | Actual input tokens | Four-row window; bar marks boundary | After alignment | Old schedule | Fixed |
 |---:|---|---:|---:|---:|
@@ -35,13 +38,13 @@ Take 512-token blocks and a boundary at 131,072. R denotes the real token and P 
 | 131,072 | R ｜ P P P | 1 row | 1 row | 4 rows |
 | 131,124 | R P P P, no crossing | 4 rows | 4 rows | 4 rows |
 
-Discarding all padding avoided a verification/sampler row-count mismatch, but changed the batch shape. The fix requires that the full padded width was already admitted before the Mamba split and that the split reduced it to a positive count. It also requires a computed prefix, prompt-only progress, no encoder inputs and no mandatory shared-prefix checkpoint exactly at the prompt end. It does not relax an earlier chunk limit. The unit test checks that restored rows still carry the invalid placeholder `-1`. [Final diff and tests](https://github.com/vllm-project/vllm-ascend/pull/26599/files)
+Discarding all padding avoided a verification/sampler row-count mismatch, but changed the batch shape. The fix requires that the full padded width was already admitted before the Mamba split and that the split reduced it to a positive count. It also requires a computed prefix, prompt-only progress, no encoder inputs and no mandatory shared-prefix checkpoint exactly at the prompt end. It does not relax an earlier chunk limit. The unit test asserts directly that the restored rows are still `-1` dummy rows. [Final diff and tests](https://github.com/vllm-project/vllm-ascend/pull/26599/files)
 
 DP does not mean that all eight devices generate one request together. The setup has four Decode DP ranks, each using two tensor-parallel (TP) devices. The ranks coordinate execution mode, so a nonuniform batch on one rank can send that group step to eager. An ordinary decode step crossing a block is not enough: the failure requires new admission, a remaining real tail, speculative padding, a Mamba cut and the graph-shape constraint. Unlike the [earlier DFlash2 host-wait fix](/LLMNews/en/2026/12/13/a5-dflash2-device-lengths/), this occurs at admission, before draft acceptance.
 
 ## Where does the 90.51% come from?
 
-The author ran Qwen3.8-Next on A3 with disaggregated prefill/decode, Decode DP4/TP2/PP1, MTP3, prefix caching and `FULL_DECODE_ONLY`. AISBench launched 512 requests per run at concurrency 128 with 1,024 output tokens configured. Both caches were reset per run; reported throughput covers the stable portion of the repeated-prefix workload. **Actual length includes 52 chat-template tokens.** Performance builds were bare main `fdc6fdf55` versus patch `2999d7773`, paired with vLLM `ebf0f0c00`; these are not fresh measurements of the final merge or a release build.
+The author ran Qwen3.8-Next on A3 with disaggregated prefill/decode, Decode DP4/TP2/PP1, MTP3, prefix caching and `FULL_DECODE_ONLY`. AISBench sent 512 requests per run at concurrency 128 with output set to 1,024 tokens. Both caches were reset per run; reported throughput covers the stable portion of the repeated-prefix workload. **Actual length includes 52 chat-template tokens.** Performance builds were bare main `fdc6fdf55` versus patch `2999d7773`, paired with vLLM `ebf0f0c00`; these are not fresh measurements of the final merge or a release build.
 
 | Actual input tokens | Aggregate output tok/s, old → fixed | Change | Measurement scope |
 |---:|---:|---:|---|
@@ -56,9 +59,9 @@ The 131,070 calculation is `5845.09 ÷ 3068.14 − 1 ≈ 90.51%`. Separate four-
 
 ## How to turn this into an acceptance test
 
-1. **Test behavior before speed.** Pin model, template revision, sampling and output budget. Sweep actual boundary B−4 through B+4 and add distant controls. Log actual prompt length, real and placeholder rows and checkpoint position. Compare cold and warm prefixes; check outputs and state recovery on matched inputs.
-2. **Mix traffic.** Start with ordinary decoding, then admit just a few boundary-length requests. Log each DP step's local candidate and coordinated mode, replay and fallback per device, and the stage that actually slowed. Interleave both versions, report repetitions and spread, and avoid putting all trigger measurements on one host in one run order.
-3. **Measure useful service output.** Count completions across the full run and join first-token latency, generation latency and output correctness on the same request. Report qualified completions per device-hour. Rank the issue by exposed time on the critical path, not just the share of requests with a trigger length.
+1. **Compare behavior first, speed second.** Pin the model, template revision, sampling config and output budget. Sweep actual boundary B−4 through B+4 and add distant controls. Log actual input length, real and dummy rows per request, and checkpoint position. Test cold caches and warm prefixes separately, and check outputs and state recovery on identical inputs.
+2. **Mix traffic.** Start with ordinary decoding, then admit just a few boundary-length requests. For every DP step, log the local candidate mode, the coordinated mode, replay and fallback on each device, and which stage actually slowed down. Interleave both versions, report repetitions and spread, and avoid putting all trigger measurements on one host in one run order.
+3. **Compute service value last.** Use requests completed over the full run as the denominator, and look at first-token latency, generation latency and output correctness for the same request together. Also report qualified completions per device-hour. Rank the issue by exposed time on the critical path, not just the share of requests with a trigger length.
 
 For illustration, if the affected work consumes 10% of baseline wall time and runs 1.9 times as fast, with the rest unchanged and no overlap, total speedup is only `1/(0.9+0.1/1.9)≈1.05×`. This is not a fit to the benchmark or a production queue. For fleet sizing, measure exposed time in your traffic rather than applying a near-2× result from one input length to the whole cluster.
 

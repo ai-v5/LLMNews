@@ -7,8 +7,8 @@ label: "Inference systems"
 tags: [vLLM, HiSparse, KV Cache, Tensor Parallelism]
 demo: false
 permalink: /en/2026/12/24/hisparse-kv-registration/
-translated_on: "2026-12-24"
-source_sha256: "2d3f45964d8b40c179ff29dd649062efaac06bb5a125f62fe2bcaa163014c624"
+translated_on: '2026-12-26'
+source_sha256: cce1bb428f8e2b5012ad3bb4d248718fc3ab150ed4eacb247a98fcc231ecd461
 sources:
   - title: "vLLM-Ascend #27370: merge, tests and limitations"
     url: "https://github.com/vllm-project/vllm-ascend/pull/27370"
@@ -16,44 +16,46 @@ sources:
     url: "https://github.com/vllm-project/vllm-ascend/commit/a618326e8eaf0b10411bf951ab8c924a26998efb"
   - title: "Q1 2027 KV cache management RFC"
     url: "https://github.com/vllm-project/vllm-ascend/issues/27704"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-**The takeaway: disaggregated prefill and decode must agree on where each KV block lives, not just on its values.** vLLM-Ascend [#27370](https://github.com/vllm-project/vllm-ascend/pull/27370), merged December 23 at 11:13 Beijing time, adds limited interoperability between TP4 and TP2 in Qwen3.8-Flash-Next's HiSparse path. The revealing part is that even when both sides have the same TP size, certain page configurations can prevent Decode from starting if the Indexer's kernel view is used instead of its transport registration view.
+Disaggregated serving works only when the receiving process knows where each KV block belongs. Merged December 23 at 11:13 Beijing time, vLLM-Ascend [#27370](https://github.com/vllm-project/vllm-ascend/pull/27370) adds limited TP4/TP2 interoperability to Qwen3.8-Flash-Next's HiSparse path. Some page layouts can prevent Decode startup even when TP sizes match: the transport registered the Indexer's kernel view.
 
-This is not another throughput improvement story. If Prefill and Decode are to use different compute-to-capacity ratios, their logical KV positions, storage and transport metadata must first agree. Sources checked through December 24 at 05:29 Beijing time. This is an analysis of merged code and contributor-reported tests, not an independent hardware rerun.
+This change concerns functionality before throughput. To plan different compute-to-capacity ratios for Prefill and Decode, start by aligning logical positions, physical storage and transport metadata. Our sources, checked through December 24 at 05:29 Beijing time, consist of merged code and contributor-reported tests; independent hardware reproduction remains outstanding.
 
-## 1. Three different concepts should not all be called a block
+## 1. A block has three distinct granularities
 
-- **Logical KV block:** the runtime allocates and identifies cache blocks according to request token positions and records which blocks are still valid.
-- **Kernel view:** the tensor shape and strides used by sparse attention. For instance, the device-side Indexer reads historical information to select the relevant entries in Main KV.
-- **Physical management view:** the actual blocks and address relationships managed by the cache allocator. Transport endpoints need this contract to place incoming data into the appropriate storage blocks.
+- **Logical KV block:** the runtime allocates and identifies cache blocks by request token position and tracks which are still valid.
+- **Kernel view:** sparse attention consumes a tensor shape and strides; the device-side Indexer reads historical information to select the relevant Main KV entries.
+- **Physical management view:** the allocator manages actual storage blocks and address relationships, providing the contract transport endpoints use to place incoming data.
 
-All three describe the same data, but they need not use the same granularity. A hybrid model also has to accommodate allocation and alignment for attention history and Mamba-like recurrent state. A kernel may compute correctly as long as it follows its own tensor view. When external KV is handed over to a different process, however, transport registration must describe the allocator's units. A kernel view's shape alone does not specify the transfer unit.
+The same bytes can have different granularities, and hybrid models must handle both attention history and Mamba-like recurrent state allocation and alignment. Correct kernel computation requires the appropriate elements in its tensor view; external KV handoffs require registration in the allocator's units, which the kernel tensor shape alone cannot specify.
 
-Consider the TP2 case recorded in the PR. The address strides in the two views are 32 KiB and 2 MiB. Dividing 2 MiB by 32 KiB gives 64. **That is a ratio of address strides, not 64 times the data transferred or 64 times the HBM capacity.** Strides account for the spacing between valid blocks in the layout; the useful payload length must be calculated separately.
+In the PR's TP2 case the views had address strides of 32 KiB and 2 MiB; dividing 2 MiB by 32 KiB gives 64. That ratio describes address spacing, which includes any space between valid blocks, leaving 64 times the data transferred or 64 times the HBM capacity unsubstantiated without calculating useful payload separately.
 
 ![Kernel view versus physical management view]({{ '/assets/en/hisparse-kv-registration.svg' | relative_url }})
 
-The diagram is a conceptual layout, not a physical chip address map. Its arrows emphasize ownership: the operator reads its intended view and the transport registers the physical management view. The merged implementation retains device layer-binding checks, keeps the original manager view for the Indexer, and uses the runtime-bound views for other device groups. This does not disable validation, rewrite the RDMA/MemFabric transport or fix the problem by making an entire contiguous copy of the KV cache.
+The diagram is a conceptual layout; it leaves the actual physical chip address map unspecified. Its arrows clarify ownership: the operator reads its view, whereas transport registers the physical management view. The merged code preserves the device layer-binding checks, registers the original manager view for the Indexer and uses runtime-bound views elsewhere, leaving validation and RDMA/MemFabric intact without creating a whole contiguous KV copy.
 
-## 2. Why can a TP4 P instance also hand off to TP2 D?
+## 2. Head replicas let TP4 P and TP2 D exchange KV
 
-Tensor parallelism (TP) can distribute attention heads among ranks. When there are fewer KV heads than TP ranks, replicas may exist. The tested layouts have one KV head per rank; at TP4 each of the two distinct heads has two copies.
+Tensor parallelism (TP) distributes attention heads across ranks; KV may be replicated when their head count is smaller than the number of ranks. Both tested layouts have one KV head per rank, with two copies of each of the two heads at TP4.
 
 | Configuration | Conceptual KV contents |
 |---|---|
 | TP2 | Two ranks, one distinct head each |
 | TP4 | Four ranks, each head appears twice |
 
-Going from TP4 to TP2 can select a matching source replica. Going the other way, each destination replica needs its corresponding head. Neither requires joining multiple distinct KV heads into one new tensor. This example describes data correspondence, not actual rank numbering.
+TP4 to TP2 can pick the matching source replica, while the reverse path sends each destination replica its corresponding head. Both paths avoid joining distinct heads into a new tensor; this example of data correspondence leaves actual rank numbering to the runtime.
 
-For Pull, the update relaxes matching TP size but checks an integer ratio, compatible KV head layout, context parallelism and Host page size. Existing Mooncake scheduling and the Push writer have not been rewritten. This is not a general resharder for arbitrary TP, head counts or HBM layouts: TP1 and multi-head transfers are outside the reported support.
+Pull now accepts an integer TP ratio with compatible KV heads, and still checks context parallelism and Host page size. Mooncake's scheduler and the Push writer remain intact. Broad resharding across arbitrary TP, head counts or HBM layouts is unestablished; reported support excludes TP1 and multi-head transfers.
 
-This matters for capacity planning. Demonstrating functional TP4-to-TP2 transfer is a prerequisite for asking whether different P/D ratios are more cost-effective or handle more concurrent requests. It does not yet imply half the KV traffic or half the hardware. Replicas, hierarchical caches, scheduling windows, concurrency and queue lengths all affect resource use.
+Functional TP4-to-TP2 transfers finally make it possible to ask whether independently sizing P and D resource pools improves costs or concurrent-request capacity. Actual hardware and KV traffic requirements still need measurement before anyone could estimate a reduction by half: the amount consumed depends on replicas, hierarchical caches, scheduling windows, concurrency and queue lengths.
 
-## 3. How the experiment separates the layout problem from TP
+## 3. A controlled experiment isolates the Indexer layout
 
-The contributor reports a comparison more informative than simply showing the patched system works: leave the unequal-TP Pull change in place, but remove only the Indexer management-view change. That isolates the question of whether the mapping between TP ranks itself is causing the problem.
+Rather than simply show patch success, the contributor removed only the Indexer management-view change and retained unequal-TP Pull to isolate the role of TP rank mapping.
 
 | Code and page-sizing condition | P/D configuration | Contributor-reported outcome |
 |---|---|---|
@@ -61,22 +63,22 @@ The contributor reports a comparison more informative than simply showing the pa
 | Without the Indexer-view change, automatic block sizing | TP2→TP2, TP4→TP2 and TP2→TP4; both transports | 48/48 combined |
 | Same control, fixed 512-token blocks | Same six combinations | All six failed at Decode registration |
 
-An automatic size does not necessarily mean 512. The contributor reports that the examined QSA configuration initially selected 128 tokens, then adjusted to 1,664 at TP2 and 896 at TP4 for Mamba page alignment. These are effective sizes for a specific configuration, not recommended parameters for every deployment. Under automatic sizing the views happened to share the same block counts and strides, masking the problem. Failure under matching TP at the fixed size indicates that unequal TP is not the sole cause.
+Automatic sizing need not produce 512: according to the contributor, the examined QSA configuration initially picked 128 tokens, then adjusted to 1,664 for TP2 and 896 for TP4 to align Mamba pages. These are effective page sizes for this test configuration; they offer no sizing recommendation for other deployments. With automatic sizing both the block counts and strides of these views happened to agree, masking the problem. Because the fixed-size experiment also failed with matched TP, the evidence rules out unequal TP as the sole explanation for failure.
 
-The full-patch hardware trial used one Ascend 950DT host, Qwen3.8-Flash-Next W4A8-MXFP, BF16 KV, DP1, EP enabled, MemFabric, PCP/DCP=1 on both endpoints and PP=1 on Decode. MTP and prefix caching were disabled. Each group had four sequential and four concurrent passkey requests. The contributor reports matching answers and output token IDs against a reference, 16 associated Pull READs and 16 Push callbacks, and no proxy prefill recomputation. A separate reported test suite passed 1,062 tests with three warnings.
+The complete patch ran on one Ascend 950DT host: Qwen3.8-Flash-Next W4A8-MXFP, BF16 KV, DP1, EP enabled, MemFabric, PCP/DCP=1 at both endpoints and Decode PP=1, with MTP and prefix caching disabled. Each group exercised four sequential and four concurrent passkey requests. The contributor reports matching answers and generated token IDs against a reference, 16 associated Pull READs and 16 Push callbacks without the proxy recomputing Prefill; a separate suite passed 1,062 tests with three warnings.
 
-This is functional evidence for layout interoperability, not equivalence across arbitrary tasks. The image used a Core residency change and a Host pool compatibility adjustment outside this PR. The Pull cases also logged peer-shutdown cleanup errors after responding. Exit status 0 is not evidence that cleanup was error-free. Throughput, TTFT, TPOT and cross-host performance were not measured.
+The reported results support a narrow functional claim of layout interoperability in the given test configuration; the passkey task and related cases leave equivalence across arbitrary tasks an open question. The image incorporates a Core residency change and Host pool compatibility adjustment beyond the PR; Pull also logged peer-shutdown cleanup errors after responding although the process exited with status 0. The trials did not measure throughput, TTFT, TPOT or cross-host performance.
 
-## 4. What tests could inform a decision about P/D capacity ratios?
+## 4. P/D planning needs measured correctness and goodput
 
-This is not the question of how many link bytes a Prefill cache hit can save (see the [earlier layerwise Push explainer]({{ '/en/2026/12/03/mooncake-hisparse-layerwise-push/' | relative_url }})), nor the problem of removing a local reorder after all-gather (see the [DCP explainer]({{ '/en/2026/12/20/dcp-packed-kv-index-remap/' | relative_url }})).
+The [earlier layerwise Push explainer]({{ '/en/2026/12/03/mooncake-hisparse-layerwise-push/' | relative_url }}) tackles link traffic saved by Prefill cache hits, and the [DCP explainer]({{ '/en/2026/12/20/dcp-packed-kv-index-remap/' | relative_url }}) covers eliminating local reorder after all-gather. Here the focus is the handoff contract itself.
 
-Before making a deployment decision, consider three acceptance stages:
+Before deployment, test three stages:
 
-1. **Layout contract:** record the requested and actual allocation granularities separately; check physical layouts, components, head replicas and kernel views at the layer level. Cover automatic and explicit sizes. Check data consistency and rejection of unsupported layouts, not merely successful process startup.
-2. **End-to-end function:** compare P/D output against an independent Decode reference on controlled inputs, track whether external KV transfer actually happens or silently falls back to recomputation, and check release and shutdown separately. Then expand to different lengths, concurrency and real tasks; validate prefix hits, MTP and other features separately when adding them.
-3. **Performance at matched quality:** compare equal and unequal TP deployments with the same model, precision, effective KV capacity and request trace. Track P and D accelerator use, network bytes, waiting, correct completions and goodput satisfying both TTFT and TPOT targets. Reducing Decode work or relaxing accuracy must not be mistaken for an improvement.
+1. **Layout contract:** record requested and actual allocation granularities separately and verify physical layouts, components, head replicas and kernel views layer by layer under automatic and explicit sizes. Successful startup is only the beginning; check data consistency and reject unsupported layouts.
+2. **End-to-end function:** compare P/D output on controlled inputs against independent Decode, track actual external transfer or silent recomputation, and check release and shutdown separately. Expand to different lengths, concurrency and real tasks, validating new features such as prefix hits and MTP individually.
+3. **Performance at matched quality:** hold the model, precision, usable KV capacity and request trace constant for equal and unequal TP. Measure P and D accelerator use separately, network bytes, waits, correct completions and goodput under both TTFT and TPOT targets; reducing Decode work or accuracy invalidates the comparison.
 
-The public [Q1 2027 KV management RFC](https://github.com/vllm-project/vllm-ascend/issues/27704) proposes a unified approach to non-contiguous KV layouts and avoiding implicit contiguous copies that spike HBM usage. It shows that maintainers are treating allocation, tensor views and transport contracts as distinct engineering issues. It is still a roadmap proposal, not evidence that the proposed capabilities have shipped.
+The public [Q1 2027 KV management RFC](https://github.com/vllm-project/vllm-ascend/issues/27704) proposes unifying non-contiguous KV layouts and avoiding implicit contiguous copies that increase peak HBM. The proposal itself has no shipped capability to demonstrate yet, but it reinforces the distinction maintainers have begun to draw between separate engineering problems: allocation, tensor views and the transport contract.
 
-The broader lesson: as P/D resource pools decouple further and use different TP sizes or accelerator types, the transport interface should describe model-independent physical layout and semantics. Kernel views can adapt; the handoff contract needs to be stable, checkable and regression-tested. First exchange data correctly, then consider saturating the link.
+As P/D resource pools become more independent, a deployment with different TP sizes or even different accelerator types needs a transport interface grounded in model-independent physical storage and semantics. There should be room for each operator to choose the best view of its tensor data, while a stable, checkable, regression-tested handoff contract keeps the peers in agreement. Saturating the link should be the next step, after exchanging the right data.

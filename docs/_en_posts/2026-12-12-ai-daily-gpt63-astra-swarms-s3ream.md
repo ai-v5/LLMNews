@@ -7,8 +7,8 @@ label: "AI News"
 tags: [Models, Agents, Training, Data engineering]
 demo: false
 permalink: /en/2026/12/12/ai-daily-gpt63-astra-swarms-s3ream/
-translated_on: "2026-12-12"
-source_sha256: "6a4a351f1db431f595cce429795c72195d26d4b5436ea3c1bcb9c55de68b011c"
+translated_on: '2026-12-26'
+source_sha256: 8fbca0481ddd0a1b4727b43edeb923a11132b0eaa0c2d97c7ef078eab79947ca
 sources:
   - title: "OpenAI: Introducing GPT‑6.3 Astra"
     url: "https://openai.com/index/introducing-gpt-6-3-astra/"
@@ -24,15 +24,18 @@ sources:
     url: "https://github.com/verl-project/verl/pull/9184"
   - title: "Codex CLI 0.177.0: Official release notes"
     url: "https://github.com/openai/codex/releases/tag/rust-v0.177.0"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Verification window: December 11 at 05:36 to December 12 at 05:36 Beijing time (UTC+8). Announcements that provide only a date retain the original site's date. GitHub release and PR times are shown in Beijing time.
 
 ## 1. GPT‑6.3 Astra adds native audio-video understanding and a mode for longer jobs
 
-**OpenAI released the model on December 11.** Rollout started for Plus, Pro, Business, Edu, and Enterprise users in ChatGPT and Codex. The API model ID is `gpt-6.3-astra`. Announcement and availability are separate: the API specification explicitly says Responses can take direct audio and use the video understanding tool for uploaded footage. That does not make audio and video inputs identical across endpoints. The model lists **1.05 million** context tokens, with **922,000** maximum input and **128,000** maximum output tokens. Standard text API prices per million tokens remain **$8 input, $0.40 cached input, and $40 output**.
+**OpenAI released it on December 11.** The model is rolling out in stages to Plus, Pro, Business, Edu, and Enterprise users in ChatGPT and Codex. The API model ID is `gpt-6.3-astra`. Announcement and availability are separate: the API specification explicitly says Responses can take direct audio and use the video understanding tool for uploaded footage. That does not make audio and video inputs identical across endpoints. The model lists **1.05 million** context tokens, with **922,000** maximum input and **128,000** maximum output tokens. Standard text API prices per million tokens remain **$8 input, $0.40 cached input, and $40 output**.
 
-**Why it matters:** Codex and the Responses API add Persistent mode, which gives the model longer to iterate on one task. On OpenAI's internal KernelGen 1P evaluation, Persistent scored **76.5%** versus **60.8%** at fixed max effort. This is a score difference on that test, not a speedup or a guarantee that routine work can run unattended for a day. Long-job trials should report final pass rate, wall-clock time, call costs, and manual interventions together.
+**Why it matters:** Codex and the Responses API gain a Persistent mode that lets the model spend longer iterating on a single task. On OpenAI's internal KernelGen 1P comparison, Persistent scored **76.5%** against **60.8%** at fixed max effort. This is a score difference on that test, not a speedup or a guarantee that routine work can run unattended for a day. Long-job trials should report final pass rate, wall-clock time, call costs, and manual interventions together.
 
 ## 2. Anthropic revises automated R&D risk; Model 7 remains internal
 
@@ -46,9 +49,9 @@ Verification window: December 11 at 05:36 to December 12 at 05:36 Beijing time (
 
 **Why it matters:** If one agent can read everything, first test a longer solo run and independent sampling. If permissions, input budgets, or tool windows leave evidence scattered, test a protocol for exchanging the evidence itself. Compare generation budgets, the longest dependency chain, and the cost of selecting the final answer.
 
-## 4. Hugging Face reports a 1,017 TiB checkpoint transfer in 5 hours 40 minutes
+## 4. Hugging Face: 1,017 TiB of checkpoints copied across clouds in 5 hours 40 minutes
 
-**Hugging Face introduced hf-s3ream on December 11.** It breaks a copy from Amazon S3 to HF Buckets across multiple HF Jobs without routing the data through the operator's computer. In a single contributor-reported test with a cold destination, **11.7 million files totaling 1,017 TiB** took **5 hours 40 minutes** from planner start to finish. Concurrent copy jobs increased from **16 to 64**, averaging about **50 GiB/s** in aggregate. The reported figure of **less than $1/TiB** covers HF Jobs only. AWS data transfer, requests, and destination storage are billed separately.
+**Hugging Face introduced hf-s3ream on December 11.** It breaks a copy from Amazon S3 to HF Buckets across multiple HF Jobs without routing the data through the operator's computer. In a single contributor-reported test with a cold destination, **11.7 million files totaling 1,017 TiB** took **5 hours 40 minutes** from planner start to finish. Concurrent copy jobs went from **16** to **64**, with average aggregate throughput of about **50 GiB/s**. The reported figure of **less than $1/TiB** covers HF Jobs only. AWS data transfer, requests, and destination storage are billed separately.
 
 **Why it matters:** For small files, destination registration rate can matter more than network bandwidth. The tool chiefly checks file and byte counts and looks for name and size differences when needed; it does not checksum each file. Before switching production readers to migrated training material or checkpoints, independently verify a content manifest or hashes and test restore.
 
@@ -58,8 +61,8 @@ Verification window: December 11 at 05:36 to December 12 at 05:36 Beijing time (
 
 **Why it matters:** A changing rejection-sampling or padding fraction can also change gradient scale. Record nominal batch size, valid sequences, and valid tokens separately before comparing gradients. This is not a released fix, and the PR does not establish convergence or acceleration in production.
 
-## 6. Codex CLI 0.177.0 keeps live output when switching work items
+## 6. Codex CLI 0.177.0: live output survives switching work items
 
-**GitHub marked the stable release on December 11 at 08:32.** The terminal UI retains live output and editor state when switching among conversations, side chats, or Command Center tasks. Cloud's `/plugins` can search installed ChatGPT plugins for the account and autocomplete references to them. The release notes also extend the project-instruction loading limit to **five minutes**.
+**GitHub marked the stable release on December 11 at 08:32.** The new terminal UI keeps live output and editor state when you switch between conversations, side chats, and Command Center work items. Cloud's `/plugins` can search the ChatGPT plugins installed on the account and reference them with autocomplete. The release notes also extend the project-instruction loading limit to **five minutes**.
 
 **Why it matters:** For parallel development, keeping view state between tasks is more useful than another keystroke. The release notes support claims about interface state and loading behavior, not remote-process recovery or a larger model context window.

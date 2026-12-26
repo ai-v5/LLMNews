@@ -1,7 +1,7 @@
 ---
 title: "全球 Top 30 大模型：有多大，有多强？"
 date: 2026-12-02T15:00:00+08:00
-last_modified_at: "2026-12-02"
+last_modified_at: '2026-12-26'
 summary: "有公开参数就用公开参数；没有参数的闭源模型，先按 Kimi K3.1 Pro 的总参/$ 的 0.8 倍统一估算。30 款模型逐行说明数字从哪里来，再用两张图对照总参、激活与 AA 得分，最后补充财报和 B200 报价。"
 section: explainer
 label: "模型与推理"
@@ -16,37 +16,38 @@ sources:
     url: "https://platform.kimi.ai/"
   - title: "Anthropic 424B4 IPO 招股书"
     url: "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+editorial_version: v2
 ---
 
-两款模型都卖 **40 美元／百万输出 token**，就一定一样大吗？Claude Fable 5.2 和 GPT‑6.2 Astra 刚好同价。按本文的统一算法，两款都算出 **8.96T**。这个巧合正好说明了估算的边界：**同价会算出同一个数，但不代表两家的模型真有一样多的参数。**
+**40 美元／百万输出 token** 这项报价，让 Claude Fable 5.2 和 GPT‑6.2 Astra 按本文算法都得出 **8.96T**。这只是统一价格估算的结果：即使报价一样，两家的真实模型参数仍可能相差很大。
 
-> **这篇文章怎么看：**厂商公开的参数直接用；没公开的，按统一规则估算，或者单列其他线索。图和表都分清了这些来源。估算是条件假设，不是厂商披露、实测或置信区间。API 售价也不是厂商的推理成本。
+> 厂商公开的参数优先采用；没有公开数字的模型，按一致的假设估算，另有线索则单列，图表都区分证据来源。估算是条件假设，有别于披露值、实测和置信区间；API 售价也有别于厂商推理成本。
 
 <a id="一08-怎么用为什么不能把它当真值"></a>
 
-## 一、参数没公开，怎么估？
+## 一、以公开模型标尺推算总参和激活
 
-先分清两个数。**总参**是模型一共有多少权重，关系到部署时要准备多少空间存这些权重。**激活参数**是模型处理一个 token（模型读写文字的基本单位）时用到多少权重，更接近每步的计算量。拿工具箱打比方，一个是箱里有多少工具，一个是做这件活儿拿出了多少工具。
+**总参**关系到部署所需储存空间，统计模型有多少权重。**激活参数**更接近每步计算量，统计处理一个 token（模型读写文字的基本单位）时动用多少权重。好比工具箱有多少工具、做具体的活儿拿出多少工具，两者要分别计算。
 
-**先算总参。** 拿有公开规格的 [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) 做标尺：总参 **2.8T**、激活 **104B**，[标准输出价](https://platform.kimi.ai/)每百万 token **10 美元**。这里 1T = 1,000B。对于没有参数、但有可比报价的闭源模型，先按报价的倍数放大或缩小，再打八折：
+公开规格的 [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) 可作为标尺：总参 **2.8T**、激活 **104B**，[标准输出价](https://platform.kimi.ai/)每百万 token **10 美元**（1T = 1,000B）。闭源模型的参数未披露、报价可比时，按报价之比缩放，再打八折：
 
 **总参估算 = 2.8T ×（该模型输出单价 ÷ 10 美元）× 0.8。**
 
-比如 Gemini 4 Neon 收 **15 美元**，是 Kimi 的 1.5 倍，打完折就是 **3.36T**。Fable 和 Astra 都收 **40 美元**，是四倍，打完折都是 **8.96T**。八折的作用是让各家的估算用同一把尺子：假设它们每美元对应的总参只有 Kimi 的八成。**这 20% 不是从厂商财报或真实参数倒算出来的。**
+Gemini 4 Neon 收 **15 美元**，即 Kimi 的 1.5 倍，打折后估成 **3.36T**；Fable 和 Astra 的单价都是 **40 美元**，为四倍，打折后也都是 **8.96T**。八折意味着每美元对应的总参假设为 Kimi 的八成，让所有待估模型用统一标尺。**这 20% 是人为设定**，财报或真实参数均未提供这一校准系数。
 
-**再估激活。** 对没有激活数据的假设行，参考表中 12 个有官方数字或公开配置的模型。它们每个 token 用到的参数占总参 **2.86%–6.36%**，中位数约 **4.63%**。估算时先用 4.63% 得到主值，再用样本的最小、最大比例算出表里的括号范围。这个范围只反映**激活比例**怎么变，总参仍固定在那一行的数字；它不是对闭源模型的实测区间。
+估算激活则参考表中 12 个有官方数字或公开配置的模型，每 token 激活比例介于总参的 **2.86%–6.36%**，中位数约 **4.63%**。以 4.63% 得主值，样本最小与最大比例给出括号里的范围。这里变的是**激活比例**，行内总参固定，绝非闭源模型的实测波动区间。
 
-最后用有答案的模型试试这把尺子。[Qwen4‑Max](https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max) 按价只会算出 **1.01T**，官方是 **2.4T**；[Amazon Ergo](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) 会算成 **0.67T**，官方是 **1.1T**。更直观的是，[DeepSeek 1017](https://api-docs.deepseek.com/quick_start/pricing/) 同一个 552B 模型，输出价从高峰 **$1.20** 降到低峰 **$0.60**，总参/$ 就从 **1.64×** 变成 **3.29×**。所以有公开参数就优先用公开参数；比值低也不能单独证明参数估小了。
+用已知模型检验规则，[Qwen4‑Max](https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max) 从价格只能估出 **1.01T**，官方披露 **2.4T**；[Amazon Ergo](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) 算出 **0.67T**，官方 **1.1T**。而 [DeepSeek 1017](https://api-docs.deepseek.com/quick_start/pricing/) 的 552B 模型没有变。输出价高峰 **$1.20**、低峰 **$0.60** 就使总参/$ 从 **1.64×** 变到 **3.29×**。显然，真实参数有披露就直接用；仅凭这个比值低，无法判断参数是否低估。
 
 <a id="三top-30-总表每一行都写清钱和参数怎么来的"></a>
 
-## 二、Top 30 总表：每一行都写清钱和参数怎么来的
+## 二、Top 30 总表标明每个数字的证据来源
 
-名单取自 **2026 年 12 月 2 日（北京时间）的 [Artificial Analysis v5.0.2](https://artificialanalysis.ai/leaderboards/models)**。每个模型版本只算一次，Max、Xhigh 和 High 这些不同推理档不重复计数。Claude 有些设置可能回退到别的模型，那些行的 AA 分数对应整个被评测的服务，参数栏仍只指表里写的主模型。
+我们取 **2026 年 12 月 2 日（北京时间）的 [Artificial Analysis v5.0.2](https://artificialanalysis.ai/leaderboards/models)**，每个模型版本只列一行。Max、Xhigh、High 推理档并不单独计数。Claude 某些设置可能回退至别的模型。该行的 AA 分数指整项受测服务，参数却只对应表内主模型。
 
-读表时先看「数字怎么来」：**A** 是官方数字，**A/B** 是按公开配置推算，**B** 是间接规格或从旧版本沿用，**H** 是本文的假设，**D/H** 是总参有公开引述、激活仍靠估算。报价选短上下文（输入不超过 32k token）下的标准同步文本输出，每百万计费输出 token 报多少美元；有峰谷价的取高峰。另外两款没有可比报价，留空，不把订阅费或零价塞进公式。
+看「数字怎么来」一列：**A** 为官方数字，**A/B** 按公开配置推算，**B** 为间接规格或沿用旧版数据，**H** 是本文假设，**D/H** 指总参有公开引述而激活仍需估算。报价统一取短上下文（输入不超过 32k token）的标准同步文本输出。按百万个计费输出 token 的美元售价取值。峰谷价取高峰。两款模型无可比报价，直接留空，订阅费和零价都不纳入公式。
 
-最后两列都是和 Kimi 比：**总参/$** 比的是「总参 ÷ 输出单价」，**激活/$** 把分子换成激活参数。它们是两种参数与售价的比值，不是 GPU 利用率，也不是做完一件事的账单。用同一套公式的行会整齐地出现 **0.80×** 和约 **1.00×**；这是算法本身带来的，不是查到了相同的实际效率。
+以 Kimi 为基准，最后两列分别对应**总参/$**（总参除以输出单价）和**激活/$**（用激活参数做分子），只比较参数数目与售价，GPU 利用率及整件任务的账单须另计。通用公式的各行整齐地显示 **0.80×** 与约 **1.00×**，原因在设定的算法本身，尚需实测来比较各家实际效率。
 
 | # | 模型 | AA | 总参 B | 激活 B | 数字怎么来 | 输出 $/百万 | 总参/$ | 激活/$ |
 |---:|---|---:|---:|---:|---|---:|---:|---:|
@@ -81,41 +82,41 @@ sources:
 | 29 | [JoyAI‑VL‑Preview](https://artificialanalysis.ai/models/joyai-vl) | 28 | 284 | 13 | B · 间接 | — | — | — |
 | 30 | [GPT‑6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | 28 | 112 | 5.2（3.2–7.1） | H · 0.8× 假设 | [0.5](https://developers.openai.com/api/docs/pricing) | 0.80× | 1.00× |
 
-[下载 CSV：参数、来源与估算口径]({{ '/assets/frontier-top30-model-parameters.csv' | relative_url }})。表里短上下文条件不同于 AA 的实际任务，也不含缓存、批量折扣、快速档或工具费。和 Luna 同为 AA 显示 28 分的第 31 行 [GLM‑5.3‑Flash Max](https://huggingface.co/zai-org/GLM-5.3-Flash) 是官方 **320B/18B**，按[参考输出价 $0.50](https://artificialanalysis.ai/models/glm-5-3-flash)为 **2.29×/3.46×**，单独列出，不计入前 30 的分母。
+[下载 CSV：参数、来源与估算口径]({{ '/assets/frontier-top30-model-parameters.csv' | relative_url }})。实际 AA 任务与表内短上下文条件有差异。表价还排除了缓存、批量折扣、快速档和工具费。和 Luna 同显示 AA 28 分的第 31 行 [GLM‑5.3‑Flash Max](https://huggingface.co/zai-org/GLM-5.3-Flash)，官方参数为 **320B/18B**，按[参考输出价 $0.50](https://artificialanalysis.ai/models/glm-5-3-flash)计算得 **2.29×/3.46×**，单独列出，前 30 的分母不含它。
 
 <a id="参数与-aa-得分"></a>
 
-### 两张图：大模型就一定得分高吗？
+### 散点图将模型规模和得分摆在同一张尺上
 
-上表方便查单个模型，两张图方便横着比。每张图各有 30 个点，**点旁数字就是表里的序号**。纵轴都是 AA 智能得分；横轴用对数刻度，往右移动同样的距离，代表参数乘上同样的倍数。圆点是官方数字或公开配置推算，方点是间接规格或引述，菱形是假设估算。图里用的是表中的主值，不把假设画成实测。
+表格便于查找某一型号，跨模型比较看下面两图：各有 30 个点，**点旁数字为表中序号**。纵轴统一为 AA 智能得分。横轴采用对数刻度。同样的水平距离指参数翻同样的倍数。圆点来自官方或公开配置推算，方点来自间接规格或引述，菱形系假设。都按表的主值落点，假设点独立标识，有别于实测。
 
 ![Top 30 总参数对 AA 智能得分散点图，横轴为总参数，纵轴为 AA 得分]({{ '/assets/frontier-top30-total-vs-aa.svg' | relative_url }})
 
-拿总参图看，**Kimi K3.1 Pro（12 号）**是 2.8T、47 分。**Gemini 4 Argon（10 号）**和 **Muse Wonder（13 号）**都按价格算出 4.48T，但 AA 分别是 51 和 44。同一个横坐标是算式给的，不能据此说这两款真实大小一样。
+总参图中 **Kimi K3.1 Pro（12 号）**为 2.8T、47 分。**Gemini 4 Argon（10 号）**和 **Muse Wonder（13 号）**均按售价估成 4.48T，AA 却为 51 和 44。横坐标相同只反映计算规则，真实大小尚待证实。
 
 ![Top 30 激活参数对 AA 智能得分散点图，横轴为每 token 激活参数，纵轴为 AA 得分]({{ '/assets/frontier-top30-active-vs-aa.svg' | relative_url }})
 
-总参图对比的是模型里一共有多少权重；换成激活图，就看每一步通常要动用多少。**Hy4（20 号）**和 **Grok 4.7（19 号）**都是 35 分，但前者的 49B 是官方值，后者的 97.3B 是按比例估的。这个例子值得追查，但不能凭图说 Grok 每步真的要做两倍的计算。AA 得分也会受测试时的推理档位等因素影响，不能把散点图当成「加参数就涨分」的证据。
+总参画出全部权重，激活图关注每步通常使用的权重。以 **Hy4（20 号）**和 **Grok 4.7（19 号）**为例，同为 35 分，前者的 49B 有官方披露，Grok 的 97.3B 靠比例估计。这个差距值得追查，尚不足以确定 Grok 每步确实需要两倍计算量。AA 还受测试推理档位等影响，散点相关性无法证实加参数本身能提高分数。
 
-### 有几行，为什么不能直接画等号？
+### 同家族、不同存储口径与间接规格都需单独核对
 
-- **Google 的同家族不等于同参数。** [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/) 官方确认稀疏 MoE；Carbon 基于 Argon，Neon 和 Hydrogen 的架构资料指向 Carbon。它们可能沿用结构，也可能有权重差异，模型卡没有定量回答。表中 Carbon 和 Argon 同价算成同参，Neon 更便宜算成更小，**这些都只是规则的输出**。
-- **两种不走通用规则的闭源例外。** Grok 4.7 先用更贴近型号的 **2.1T 引述**：Musk [2026-07-28 X 原帖](https://x.com/elonmusk/status/2082123925283041545)这次无法直读，[同期转引](https://www.webull.ca/news-detail/15305609313608704)给出数值，[官方发布](https://spacexsi.com/news/grok-4-7)只确认底座比 4.6 大。它的激活仍是类比。Muse Wonder Full 没公开同口径的按 token 价，以同厂 [Muse Spark Open](https://research.meta.ai/blog/muse-spark-open) 的 816B 乘 3 作一个 **2.45T** 的展示工作点；1.5–5 倍只是容量场景，用于说明不确定性，不是证据。JoyAI 的 284B/13B 来自 AA 页面，Step 5 的 600B/27B 则从 [Step 5 Preview](https://www.stepfun.com/step-5-preview/) 继承，两者都不是按价推的官方确参。
-- **总参里的“装箱口径”不统一。** DeepSeek 表里用 552B 主干；加上 196B Engram 靠近 **748B** 的存储口径，主干路径仍是 Prefill 8B、Decode 16B。[Qwen3.8 Flash Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) 的 **125B** 外还有 51B n‑gram 和 4B MTP。它们占存储，但不能按普通线性层去算每个 token。Hy4 的 770B 主干不含视觉塔和 3.3B DFly2。
-- **GLM‑5.3 的 753B 和 40B 不是直接相减。** [公开配置](https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json)给出 75 个目标模型 MoE 层，每层 256 选 8，专家三块矩阵合计约 37.75M 参数。未被选到的合计约 **702.13B**；[权重索引](https://huggingface.co/zai-org/GLM-5.3/blob/main/model.safetensors.index.json)还显示额外 MTP 层，单算其中专家矩阵约 **9.7B**。从约 753B 的封装中扣这些部分，目标激活回到 **约 40B**。能复核数量级，不意味着每一份量化封装都恰好一样。
+- [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/) 的官方架构是稀疏 MoE，Carbon 基于 Argon，而 Neon、Hydrogen 的架构材料指向 Carbon；它们可能采用相同结构，也可能有权重差别，模型卡缺少定量回答。按售价 Carbon 和 Argon 估出相同参数、Neon 更便宜估出更小，这是**规则的输出**，仍须规格证据。
+- Grok 4.7 采用更接近型号的 **2.1T 引述**：Musk 的 [2026-07-28 X 原帖](https://x.com/elonmusk/status/2082123925283041545)这次无法直读，[同期转引](https://www.webull.ca/news-detail/15305609313608704)载有数值，[官方发布](https://spacexsi.com/news/grok-4-7)仅确认底座大于 4.6，激活仍来自类比。Muse Wonder Full 同样不走通用公式，缺少可比的每 token 价格，取同厂 [Muse Spark Open](https://research.meta.ai/blog/muse-spark-open) 的 816B 乘 3，作 **2.45T** 展示工作点。1.5–5 倍为解释不确定性的容量场景，并无独立证据支持。JoyAI 284B/13B 来自 AA。Step 5 的 600B/27B 沿用 [Step 5 Preview](https://www.stepfun.com/step-5-preview/)；这两种间接取值都不能作为按价推算的官方确参。
+- 存储口径各家不同。DeepSeek 表中 552B 指主干，加上 196B Engram 的存储接近 **748B**，主干每 token 激活仍按 Prefill 8B、Decode 16B。[Qwen3.8 Flash Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) 的 **125B** 之外还有 51B n‑gram、4B MTP。它们占用存储，无法按普通线性层计入每 token 计算。Hy4 的 770B 主干不含视觉塔和 3.3B DFly2。
+- GLM‑5.3 从 753B 封装回到 40B 激活，需要结合 [公开配置](https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json) 看：75 个目标模型 MoE 层，每层 256 选 8，单个专家的三块矩阵合计约 37.75M 参数，所以未选专家约 **702.13B**。[权重索引](https://huggingface.co/zai-org/GLM-5.3/blob/main/model.safetensors.index.json) 还列出额外 MTP 层，其中专家矩阵约 **9.7B**，合起来从约 753B 封装扣除，目标激活就是 **约 40B**。可复算到这个数量级，具体量化封装仍会有差异。
 
 <a id="21-财报与-b200-价格把-08--1-当成上探情景"></a>
 <a id="21-财报与-b200-价格把-08x--1x-当成上探情景"></a>
 
 <a id="二财报和-b200钱够不够和模型到底多大不是一回事"></a>
 
-## 三、财报和 B200：钱够不够，和模型到底多大，不是一回事
+## 三、从财报和 B200 报价看投资可行性
 
-前面算出了几个可供讨论的规模，但厂商有没有能力做这么大的投入，是另一道题。财报告诉我们公司有多大的资金和业务盘子，B200 报价给的是租硬件的参考。两者都不能替我们看到模型权重。
+规模估算得到的是可讨论的工作点；厂商有没有能力投那么多钱，须另算资源账。财报反映资金与业务盘子，B200 租价是硬件参考，两类数字都看不到真实权重。
 
-[Anthropic 的 IPO 招股书](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm)披露，2026 年上半年确认收入约 **163 亿美元**，前三季度约 **332 亿美元**，其中 Q3 约 **170 亿美元**。10 月底的 **810 亿美元**是把当时的收入速度折成年，**不是该年度已经确认的收入**。同期上半年，[MiniMax](https://www.hkexnews.hk/listedco/listconews/sehk/2026/0930/2026093002173.pdf) 为 **1.166 亿美元**，[智谱](https://www.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092401583.pdf) 为 **9.54 亿元人民币**。用 [12 月 2 日人民币中间价 6.7079](https://www.chinamoney.com.cn/english/bmkcpr/?tab=2) 粗折，Anthropic 约为这两家各自的 **140 倍、115 倍**。这是几家公司同期间的合并收入对照，不是国内外市场总规模，也不是各自旗舰单款收入。
+[Anthropic 的 IPO 招股书](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm)列明 2026 年上半年确认收入约 **163 亿美元**，前三季度约 **332 亿美元**，其中 Q3 约 **170 亿美元**。10 月底的 **810 亿美元**来自当时收入速度的年化，不能作为当年已确认收入。同期上半年，[MiniMax](https://www.hkexnews.hk/listedco/listconews/sehk/2026/0930/2026093002173.pdf) 为 **1.166 亿美元**，[智谱](https://www.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092401583.pdf) 为 **9.54 亿元人民币**。按 [12 月 2 日人民币中间价 6.7079](https://www.chinamoney.com.cn/english/bmkcpr/?tab=2) 粗略折算，Anthropic 分别为它们的 **140 倍、115 倍**。这项比较限同期间的各公司合并收入，不能据此确定国内外整体市场或单款旗舰的收入。
 
-成本也不能直接抄一行。Anthropic 前三季度 **48.1 亿美元**的收入成本主要是服务客户，约占营收 14.5%；另一行 **188.1 亿美元**是公司全口径的算力和基础设施开支，连模型研发和内部使用也算进来。两项有交叉，不能相加，更不能当 Fable 的推理成本。财务规模说明它能承担很大的投入，**不说明具体投在哪张卡或哪个模型上**。
+再看成本：Anthropic 前三季度 **48.1 亿美元**收入成本主要用于服务客户，约占营收 14.5%；**188.1 亿美元**为全公司的算力及基础设施开支，包括研发和内部使用。两项交叉，简单相加就会重算，Fable 推理成本也无法从任意一行直接得出。公司的财务规模撑得住大额计算投入，具体卡型或模型投入仍未披露。
 
 | B200 报价 | 每卡小时 | 能拿来对比什么？ |
 |---|---:|---|
@@ -124,4 +125,4 @@ sources:
 | [KAI 中文市场](https://www.kaicloudpay.com/) 单卡挂牌索引 | **¥50** | 未核实机房地域、库存和成交，不能当大陆成交价 |
 | [联想 8 卡 B200 整机配置案例](https://lenovopress.lenovo.com/lp2368-on-premise-vs-cloud-generative-ai-total-cost-of-ownership-2026-edition) | 约 **$55 万／台** | 买整机是一次性投入，这一行不是卡时 |
 
-没有找到大陆同条件的可靠成交价。人民币标价也不代表机器在大陆，[NVIDIA 申报文件](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm)还列出相关出口许可要求。更关键的是，[Anthropic 公开使用](https://www.anthropic.com/news/higher-limits-spacex) Trainium、TPU 和 NVIDIA GPU。就算知道 B200 的合同价，要算服务成本，还得知道一张卡在同样的时延要求下每小时能产出多少有效 token。**读完抓住这点就够了：公开参数可以当规格，八折估算可以当作讨论的起点，财报和租卡报价只能帮助判断投入是否有可能。三种数字，不要互相拿来当证明。**
+大陆同条件成交价暂缺可靠来源。按人民币挂牌未必是大陆机房；[NVIDIA 申报文件](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm) 另列相关出口许可要求。[Anthropic 公开使用](https://www.anthropic.com/news/higher-limits-spacex) 的硬件包括 Trainium、TPU、NVIDIA GPU。知道 B200 合同价格以后，还得核对相同时延下每张卡每小时有效 token 产出，才算得出服务成本。**公开参数可作规格，八折估算是研究假设，财报和租卡报价用于判断投入是否可行。** 各类数字解决不同的问题。

@@ -16,17 +16,20 @@ sources:
   - title: "PyTorch CUDA semantics: Memory management and stream synchronization"
     url: "https://docs.pytorch.org/docs/2.15/notes/cuda.html"
 permalink: /en/2026/11/16/europa-fsdp-memory-pools/
-translated_on: "2026-12-03"
-source_sha256: "701400d2152d55b65fa1992058e2a84faa934954cb2f786db621bfd58ad1a70c"
+translated_on: '2026-12-26'
+source_sha256: 157e03180c3de90ce369faeed82a244325f78ce0adaaa035086d9773f8d27bba
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-## Sufficient capacity does not guarantee the next allocation
 
-A memory budget for large-model training usually starts by adding parameters, gradients, optimizer state and activations. If the total fits in device memory, training looks feasible.
+## Enough capacity will not save the next allocation
+
+Memory planning for large-model training usually starts with a bill: parameters, gradients, optimizer state, and activations. If the sum fits inside HBM, the job looks runnable.
 
 That budget omits a question: **can the next computation safely get the particular block it needs right now?**
 
-Think of memory as a warehouse. Free floor space does not guarantee a production line can immediately claim one large enough area known to be clear of other lines. Waiting, reclaiming and reallocating can themselves stop training.
+Picture GPU memory as a warehouse. Free floor space does not guarantee a production line can immediately claim one large enough area known to be clear of other lines. Waiting, reclaiming and reallocating can themselves stop training.
 
 That distinction matters beyond fragmentation. Insufficient capacity, the wrong block sizes, restrictions on cross-stream reuse and objects that were never released are four different problems.
 
@@ -49,11 +52,9 @@ In the latter experiment, peak reserved memory dropped from 88.1 to 74.6 GiB, an
 
 ## 2. Why is FSDP particularly exposed?
 
-FSDP stores parameters in shards, gathers them when a layer needs them and reshards after computation according to policy. It trades memory use against communication.
+FSDP stores parameters sharded, gathers them when a layer runs, and reshards afterward per policy. It trades memory use against communication.
 
-Gathering all parameters for each layer before starting its computation would expose communication latency. Systems therefore prefetch the next layer's parameters while the current layer computes.
-
-Conceptually:
+Gathering a layer and then computing it puts communication latency straight on the clock. Systems therefore prefetch the next layer's parameters to overlap communication with the current layer's compute.
 
 ```text
 Compute:    [compute layer i]                [compute layer i+1]
@@ -75,8 +76,8 @@ PyTorch documentation distinguishes `memory_allocated()`, which measures tensor 
 
 The API name can be misleading. Two questions matter:
 
-1. Who initiates the operation and allocates and prepares its buffers?
-2. How does network transfer proceed asynchronously, and when does something wait for its result?
+1. Who launches the op, allocates memory, and prepares buffers;
+2. How the network transfer executes asynchronously and when the consumer waits on it.
 
 The public upstream PyTorch API is `set_unshard_in_current_stream`. Its description states the trade-off. Copy-in and casting before gathering parameters run on the current stream and cannot overlap current-stream computation. An asynchronous gather issued early can still overlap subsequent computation. Forward execution needs explicit prefetch or an early asynchronous `unshard` call. Otherwise each layer's gather may land on the critical path. The default is `False`. [Merged upstream code](https://github.com/pytorch/pytorch/blob/a63f799279ba419ce1920356e91e0701cb51f40a/torch/distributed/fsdp/_fully_shard/_fully_shard.py)
 
@@ -98,19 +99,19 @@ If the original run had no allocator retries, reclamation waits may already be n
 
 TorchTitan [PR #5627](https://github.com/pytorch/torchtitan/pull/5627) merged on November 8. Its small-model experiment reports about 10.6% lower peak reserved memory and about 0.7% lower throughput. **Saving memory does not guarantee an immediate speedup.**
 
-The corresponding PyTorch API landed upstream in commit [`a63f799`](https://github.com/pytorch/pytorch/commit/a63f799279ba419ce1920356e91e0701cb51f40a). Mainline source availability alone cannot establish support in an installed stable release. The findings do not justify assuming every stable version supports it or relying on an older private API name.
+The PyTorch API landed on mainline in commit [`a63f799`](https://github.com/pytorch/pytorch/commit/a63f799279ba419ce1920356e91e0701cb51f40a). Mainline source availability alone cannot establish support in an installed stable release. The findings do not justify assuming every stable version supports it or relying on an older private API name.
 
-Upstream discussion also focuses on the prefetch chain. A sequential decoder, repeated module calls, MTP and multimodal paths can have different execution orders. Early gathers work only when the chain covers the real call path. [Upstream discussion](https://github.com/pytorch/torchtitan/pull/5627)
+Upstream discussion also focuses on the prefetch chain. A sequential decoder, repeated module calls, MTP and multimodal paths can have different execution orders. Early gathers only stay early when the prefetch chain covers the real call path. [Upstream discussion](https://github.com/pytorch/torchtitan/pull/5627)
 
-Check three conditions before migration:
+Before rolling this out, check three items in order:
 
-- **Version.** Which interface does the installed code contain, and does its behavior match its documentation?
-- **Execution.** Do modules run as expected, including repetition, branches and recomputation?
-- **Benefit.** Are cross-stream reuse and retries the current bottleneck, or do operators or network congestion dominate?
+- **Version.** Which API exists in your local code, and does its behavior match the docs?
+- **Execution.** Do modules run in the expected order, including repeated calls, branches, and recomputation?
+- **Benefit.** Are cross-stream reuse and allocator retries the actual bottleneck, ahead of kernels or network congestion?
 
 Throughput gains in the third category cannot substitute for verifying the first two.
 
-## 5. Modeling training systems takes more than a total memory field
+## 5. System modeling needs more than a single total-memory field
 
 The following is our engineering analysis, separate from the original report's test results.
 
@@ -118,13 +119,13 @@ A simulator that tests only `parameters + gradients + optimizer + activations < 
 
 ### 1. Model buffer lifetimes
 
-For each large buffer, record at least size, allocation time, final consumer and time of safe reuse. This particularly matters for all-gather inputs/outputs, gradient receive areas, dequantization buffers and operator workspaces.
+Track at least four fields per large buffer: size, allocation time, final consumer, and safe reuse time. Pay closest attention to all-gather inputs and outputs, gradient receive buffers, dequantization buffers, and operator workspaces.
 
 The final consumer is the last device operation that actually accesses the address. A logical release cannot make capacity immediately available while event dependencies remain outstanding.
 
-### 2. Distinguish occupancy and reuse domains
+### 2. Separate occupancy from reuse domains
 
-Even buffers with disjoint lifetimes may cost something to reuse. Identify their allocator, stream or dedicated memory pool and the synchronization required to cross domains.
+Even buffers with disjoint lifetimes may cost something to reuse. Label each buffer's allocator, stream, or dedicated memory pool, plus the synchronization required to cross domains.
 
 A more informative question than “20 GB remains” is:
 
@@ -134,30 +135,30 @@ An early capacity model need not implement a full allocator. Report static feasi
 
 ### 3. Search communication and memory policies together
 
-Deeper prefetch, keeping parameters unsharded, quantizing communication and offloading activations can each add a temporary buffer while eliminating another wait. Combining individually optimal choices can produce the worst overall peak.
+Deeper prefetch, keeping parameters unsharded, quantized communication, and activation offload each trim one wait while adding another temporary buffer. Combining individually optimal choices can produce the worst overall peak.
 
 Use complete strategy combinations as experimental units, then decompose results with ablations. A higher total throughput alone cannot tell which pieces to keep after changing network or sequence length.
 
 ## 6. What changes beyond 384 cards?
 
-The report also replicates training replicas. Relative to one replica, two retained 99.3% per-card throughput and four retained 89.4%, with batch size increasing accordingly. This is not strong scaling at fixed global batch. Four replicas yield about **3.58× total throughput**, calculated as `4 × 89.4%`, short of linear fourfold scaling. [Scaling experiments](https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch)
+The report also replicates training replicas. Relative to one replica, two retained 99.3% per-card throughput and four retained 89.4%, with batch size increasing accordingly. This is not strong scaling at fixed global batch. Four replicas deliver about 3.58× total throughput (`4 × 89.4%`), below linear fourfold scaling. [Scaling experiments](https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch)
 
 For an actual training plan, ask:
 
-- Does the larger global batch preserve the target convergence behavior? If equal quality requires more tokens, how much of the throughput gain disappears?
-- When multi-replica gradient synchronization overlaps existing communication, do straggling ranks lengthen each step?
-- If the data distribution or proportion of long documents shifts, do workspace peaks still fit the reservation?
-- Does effective training time include checkpoints, failure recovery and shared-cluster disturbances?
+- Does convergence hold up at the larger global batch? If matching target quality takes extra tokens, how much of the throughput win evaporates?
+- When multi-replica gradient sync collides with existing communication, do straggling tail ranks stretch every step's wait?
+- When data mix and long-document share shift, do operator workspace peaks still fit inside the reservation?
+- Are checkpoints, failure recovery, and shared-cluster jitter counted inside effective training time?
 
-A short-window benchmark can validate an optimization direction. Estimating how many months pretraining will take requires long-term effective throughput across ranks and downtime records.
+Short-window benchmarks validate an optimization direction. Estimating how many months pretraining will take requires long-run effective throughput across ranks plus downtime logs.
 
 ## 7. A diagnostic sequence
 
-When training repeatedly stalls despite apparent free memory, narrow the cause as follows:
+When training pauses repeatedly despite spare memory, narrow it down in six steps:
 
 1. **Fix experimental conditions.** Hold model, sequence length, data order and parallel configuration constant. Record warm-up rather than selecting only a few fast early steps.
-2. **Read memory and timelines together.** Track allocated and reserved memory, retries and communication waits separately. Fewer retries with unchanged step time indicate that another bottleneck remains.
-3. **Find the largest request.** Record the single block size needed at allocation time alongside total free space.
+2. **Read memory and timelines together.** Track allocated memory, reserved memory, allocator retries, and communication waits separately. Fewer retries with flat step time means the primary bottleneck sits elsewhere.
+3. **Find the largest requester.** Record the single contiguous block size it asks for alongside total free memory.
 4. **Inspect release dependencies.** Find the final communication operation or hook using a buffer and verify when release becomes safe. Removing synchronization is not a sound optimization.
 5. **Test changes separately and together.** Shorten object lifetimes, change allocation streams and vary prefetch depth individually, then test combinations. Record regressions as well as gains.
 6. **Verify correctness and long-run stability.** Check loss, gradients and behavior across random seeds. Report short-term numerical agreement separately from complete training quality.

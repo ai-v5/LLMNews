@@ -19,26 +19,28 @@ sources:
     url: "https://github.com/sgl-project/sglang/pull/54885"
   - title: "vLLM 子块匹配提案"
     url: "https://github.com/vllm-project/vllm/pull/75743"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-资料截止：北京时间 12 月 20 日 05:29，主要覆盖此前 24 小时。GitHub 时间为北京时间；模型公告保留来源标注日期。
+能跨轮工作的 Agent 已经把执行环境纳入后训练，陌生芯片的调优也出现具体工程数据。资料截止北京时间 12 月 20 日 05:29，主要覆盖此前 24 小时；GitHub 时间统一为北京时间，模型公告沿用来源日期。
 
-## 1. INTELLECT-4：把执行环境放进后训练，不只在部署时外挂
+## 1. INTELLECT-4 在后训练阶段就接入持久 Python
 
-**官方公告标注 12 月 18 日，12 月 19 日可核验权重与技术报告。** Prime Intellect 公布 284B 总参、13B 激活、1M 上下文，基于 DeepSeek-V4-Flash-Base 后训练；[权重](https://huggingface.co/PrimeIntellect/INTELLECT-4)采用 MIT 许可。它在训练时就使用能跨轮保留 Python 变量、从代码调用工具和委派子任务的 Prime Agent。报告给出 136B SFT token，以及异步 RL 的 1,130 步、456 张 B200、9.5 天。**超过 1M 仍能继续工作**依赖环境、压缩与重新读取，不是一次前向能看见无限原文。生产验收要比较同工具、同预算的任务完成率，以及每个验收任务的推理和沙盒成本。[报告](https://www.primeintellect.ai/papers/intellect-4.pdf)
+Prime Intellect 官方公告标注 12 月 18 日，12 月 19 日权重与报告可核验：284B 总参、13B 激活、1M 上下文，由 DeepSeek-V4-Flash-Base 后训练而来，[权重](https://huggingface.co/PrimeIntellect/INTELLECT-4)采用 MIT。训练中的 Prime Agent 能跨轮保存 Python 变量、从代码调用工具、向子任务委派。报告列出 136B SFT token，异步 RL 为 1,130 步、456 张 B200、9.5 天。**超过 1M 继续工作**靠环境存储、压缩和重新读取，模型一次前向可见内容仍有限。生产上统一工具和预算，比较验收任务完成率及相应推理、沙盒成本。[报告](https://www.primeintellect.ai/papers/intellect-4.pdf)
 
-## 2. OpenAI × Etched：97% 是一个算子相对估计上限
+## 2. OpenAI × Etched：97% 只衡量单算子 roofline
 
-**OpenAI 文章标注 12 月 18 日。** 在提供芯片架构和编程模型文档后，OpenAI 报告模型在 28 小时内写出并调优 Kimi K3 Gated MLA kernel，达到估计 roofline 的 97%，余弦相似度高于 0.999。另一个起点已有人和 AI 优化的案例，Kimi K3 2.8T 的每芯片 Prefill 吞吐提高 14.2%。前者不是整模型 MFU，后者不是并发流量下的服务收益；也不能用墙钟时间反推出试跑芯片小时。给新芯片做验收时，应要求形状覆盖、参考误差与 P95，并另列失败试验和人工投入。[原始报告](https://openai.com/index/faster-inference-with-etched/)
+OpenAI 文章标注 12 月 18 日，称提供架构及编程模型文档后，模型用 28 小时完成 Kimi K3 Gated MLA kernel 编写、调优，达到估计 roofline 的 97%，余弦相似度高于 0.999。另一个起点已经过人类、AI 优化的案例，Kimi K3 2.8T 的每芯片 Prefill 吞吐增 14.2%。前者限算子，整模型 MFU 仍未知，后者也有待并发服务验证。墙钟时间缺少芯片试验用时数据。新芯片验收应看形状覆盖、参考误差、P95，失败试验和人工投入分开记。[原始报告](https://openai.com/index/faster-inference-with-etched/)
 
-## 3. Mooncake：把相邻层的 GET 合起来，少发请求不等于少读 KV
+## 3. Mooncake 合并层间 GET 请求，KV 读取量另算
 
-**12 月 19 日 22:38 合入。** vLLM-Ascend 在预取窗口内可选择合并相邻层读请求，并提前启动首层的传输准备。先前的两层合并原型在 32 张 A5、GLM-5.3、并发 16、约 128K 输入下，两段 Prefill 的采样每 rank GET 次数分别 42→23、37→20，平均首字 6.305→6.109 秒。不过 Decode 本地命中率从 67.38% 到 72.55%，而且数据并非当前合入版本的整套实机复跑。不能把全部首字差异归因于合并，也不能与其他缓存层收益叠加。[合入记录](https://github.com/vllm-project/vllm-ascend/pull/27136)
+12 月 19 日 22:38 合入的 vLLM-Ascend 改动允许预取窗口内合并相邻层读取，提前准备首层传输。早期两层合并原型在 32 张 A5、GLM-5.3、并发 16、约 128K 输入下，两段 Prefill 每 rank 采样 GET 数为 42→23、37→20，平均首字 6.305→6.109 秒。Decode 本地命中率也从 67.38% 到 72.55%，且合入组合仍待整套实机复跑，首字变化须分离这些因素，不能与其它缓存层收益直接相加。[合入记录](https://github.com/vllm-project/vllm-ascend/pull/27136)
 
-## 4. SGLang：BF16 保存递推状态，FP32 做递推
+## 4. SGLang 的 BF16 KDA 状态仍用 FP32 计算
 
-**12 月 19 日 23:31 合入。** CUDA 的 KDA fused decode 可读取和写回 BF16 递推状态，计算仍拓宽到 FP32。作者在四张 B200、GLM-5.3-Flash、显式 Triton 后端、合成 1,024 入／1,024 出、并发上限 128 下报告 6,079→6,315 output tok/s。H100 NVL 与 H200 的融合转折点不同，前者 BF16 路径限制在 640 个 token-head block，后者保持 2,048。不要把这组端到端结果当默认 SM100 后端或任意 batch 的收益。[合入记录](https://github.com/sgl-project/sglang/pull/54885)
+12 月 19 日 23:31 合入，CUDA KDA fused decode 支持 BF16 递推状态读写，运算仍拓宽至 FP32。作者用四张 B200、GLM-5.3-Flash、显式 Triton 后端、合成 1,024 入／1,024 出、并发上限 128，报告 6,079→6,315 output tok/s。H100 NVL、H200 融合转折点不同，BF16 分别限 640、2,048 个 token-head block。默认 SM100 后端、其他 batch 的端到端收益仍需单独测。[合入记录](https://github.com/sgl-project/sglang/pull/54885)
 
-## 5. vLLM：启动时选前缀匹配粒度，不是在线调吞吐
+## 5. vLLM 按缓存组配置确定前缀匹配粒度
 
-**12 月 19 日 11:23 公开，截稿未合入。** 混合模型缓存组可能使用不同块大小。vLLM 提案等缓存组确定后，再从合法子块选择一个匹配单位；作者的 8×H800、TP8 日志在 GLM-5.3-Flash 上从候选选出 64，外部缓存分块设为 8 时回到整块匹配。这是一次确定性的配置选择，不测运行时吞吐，也不能决定某条分叉历史上是否真的保留了可恢复状态。[提案](https://github.com/vllm-project/vllm/pull/75743)
+12 月 19 日 11:23 公开，截稿仍未合入。混合模型缓存组块大小可能不同，提案等组配置完成后选合法子块作为匹配单位。作者 8×H800、TP8 上的 GLM-5.3-Flash 日志选出 64，外部缓存分块设 8 又回到整块匹配。配置决策是确定性的，在线吞吐、任一分叉历史的可恢复状态需另外验证。[提案](https://github.com/vllm-project/vllm/pull/75743)

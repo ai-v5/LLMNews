@@ -21,20 +21,23 @@ sources:
     url: "https://www.alphagenomedocs.com/faqs.html"
   - title: "AlphaGenome 2 客户端源码与许可"
     url: "https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 同一段 DNA，在不同细胞里可能发挥不同作用。研究一个变异时，除了问“改了哪个字母”，还要问“在哪种细胞、什么状态下观察”。AlphaGenome 2 把后一个问题变成了模型的显式输入。
 
-Google DeepMind 于 **2026 年 11 月 11 日 15:00 UTC，即北京时间 23:00** 发布这一更新。资料核验截至**北京时间 2026 年 11 月 12 日 05:39**。本文依据官方公告、原始论文，以及 Python 客户端 2.0.0 对应的公开代码和文档，重点讨论如何理解和使用新增能力。**本文没有调用托管模型做实测，也没有独立复现论文基准。**[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
+Google DeepMind 于 **2026 年 11 月 11 日 15:00 UTC，即北京时间 23:00** 发布这一更新。资料核验截至**北京时间 2026 年 11 月 12 日 05:39**。下文基于官方公告、原始论文，以及 Python 客户端 2.0.0 的公开代码和文档，拆解新增的条件机制、基准涨幅、三类证据标签与 API 接入要点。**本文没有调用托管模型做实测，也没有独立复现论文基准。**[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
 
-## 把细胞状态变成可指定输入
+## 把细胞状态变成显式输入
 
-原版 AlphaGenome 主要从 DNA 同时预测固定的一组实验轨道。AlphaGenome 2 接收 DNA 与目标条件，条件可以是组织、细胞类型或状态，并从网络早期就参与计算。用户也可提供自己的单细胞表达数据，让编码器生成条件表示，免去针对新数据集的微调。[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
+原版 AlphaGenome 主要从 DNA 同时预测固定的一组实验轨道。AlphaGenome 2 改成同时接收 DNA 和目标条件——组织、细胞类型或状态——并在网络早期就把条件注入计算。用户也可以直接传入自己的单细胞表达数据，由编码器现场生成条件表示，省掉针对新数据集微调的步骤。[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
 
 在接口中，这形成了两条路径：
 
-- **参考条件**：用 `condition=` 选择模型支持的组织、细胞类型或细胞系。
-- **表达条件化**：用 `cell_conditioning=` 提供人类 scRNA-seq 原始计数，再用 `cell_condition_name=` 命名这组细胞。
+- **参考条件**：用 `condition=` 选定模型支持的组织、细胞类型或细胞系。
+- **表达条件化**：用 `cell_conditioning=` 传入人类 scRNA-seq 原始计数，再用 `cell_condition_name=` 给这组细胞命名。
 
 后一条路径仍需提供实测的单细胞表达数据，可以来自已有实验。“无需微调”省掉的是为新数据训练模型的步骤，并不意味着没有输入数据就能描述任意细胞状态。[条件选择教程](https://www.alphagenomedocs.com/colabs/v2/choosing_a_condition.html)
 
@@ -44,11 +47,11 @@ Google DeepMind 于 **2026 年 11 月 11 日 15:00 UTC，即北京时间 23:00**
 
 作者报告，在 TenK10K 单细胞 eQTL 基准上，因果候选识别的召回率在 **90% 精确率**处从 16% 升至 30%；效应方向任务在 **90% 方向准确率**处，保留比例从 23% 升至 43%。基线是经单细胞数据微调的 AG1。前一任务使用 6,346 个高后验纳入概率（PIP）的变异—基因关联及等量匹配对照，不能等同于临床确证的致病变异，也不能概括为“准确率翻倍”。[论文，第 4、35–36 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)
 
-论文针对基因组区间、实验轨道、新数据集与变异任务采用不同划分。时间外推测试使用专门的留出模型；全基因组模型并非沿用同一留出设置。阅读时要确认“未见过”的是哪个维度，不能把所有数字合成一次同时跨新基因组、新细胞和新人群的验证。[论文，第 19–20、31–32 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)
+数据划分也要分开看[论文，第 19–20、31–32 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)。论文对基因组区间、实验轨道、新数据集和变异任务各自设了不同的切分；时间外推测试跑的是专门的留出模型，全基因组模型用的是另一套设置。看分数时先认准“未见过”的到底是哪个维度，别把几组实验拼成一个同时跨新基因组、新细胞和新人群的结论。
 
-## 最需要带进分析表格的，是三个证据标签
+## 结果表里必须留着三个证据标签
 
-AlphaGenome 2 可以为某个条件输出未在该条件实际测量过的实验轨道。官方文档为每条轨道设置了 `imputation_mode`，用来区分其训练观测和推断依据。这里的“证据等级”是本文对这些类别用途的概括，不是逐变异准确概率、置信区间或临床证据分级。
+AlphaGenome 2 会给目标条件输出从未在那里实测过的实验轨道。官方文档为每条轨道设置了 `imputation_mode`，用来区分其训练观测和推断依据。这里的“证据等级”是本文对这些类别用途的概括，不是逐变异准确概率、置信区间或临床证据分级。
 
 | 标签 | 官方含义 | 解读时应保留的边界 |
 | --- | --- | --- |
@@ -62,9 +65,14 @@ AlphaGenome 2 可以为某个条件输出未在该条件实际测量过的实验
 
 **我们的分析：输出覆盖越广，结果的出处越不能省略。**如果报告只保留漂亮曲线和较大的效应分数，这三种依据会看起来像同一类结果。把标签保存在导出的表格、图注和候选列表里，是使用新能力的基本要求。
 
-## 跨模态预测有方向，缺失数据也不等于零
+## 跨模态推断有方向，缺失数据也会造假阳性
 
-官方文档没有把所有模态之间的填补视为同样可靠。可及性与基因表达可为彼此提供支持；组蛋白修饰与 CpG 甲基化的支持性推断需要可及性信息，只有基因表达并不够。未测的 TF 结合、剪接、CAGE 和三维接触图，则被列为探索性输出。用户表达条件化输入不对应一个训练参考条件，因此不会有轨道被标为 `observed`。[跨模态规则](https://www.alphagenomedocs.com/user_guides/imputation.html#cross-modality-rules)
+官方把跨模态填补的可靠性分得很细，不同组合之间有明显方向性[跨模态规则](https://www.alphagenomedocs.com/user_guides/imputation.html#cross-modality-rules)：
+
+- **互相支持**：染色质可及性与基因表达。
+- **依赖可及性**：组蛋白修饰和 CpG 甲基化的支持性推断需要可及性信息，只给基因表达撑不起来。
+- **归为探索性**：未测的 TF 结合、剪接、CAGE 和三维接触图。
+- **自定义表达输入**：因为不对应训练参考条件，所有输出轨道都不会拿到 `observed`。
 
 文档还解释了两种比“模型可能出错”更具体的风险。
 
@@ -74,44 +82,44 @@ AlphaGenome 2 可以为某个条件输出未在该条件实际测量过的实验
 
 这里共同的工程问题是：没有测量的组合，不能自动充当没有效应的组合。扩大模型输出范围时，也要扩大对这些空缺的说明。
 
-## 真正接入 API，要改哪些步骤
+## 接入 API 的四个步骤
 
 根据官方迁移指南和客户端源码，一个稳妥的工作流可以分成四步。以下是接口阅读，不是本文已经运行成功的实验。
 
-### 1. 先选生物条件，再请求预测
+### 1. 先查条件目录，再发请求
 
-从 `alphagenome.models.v2` 导入客户端，先查 `supported_conditions()` 和 `observed_metadata()`。参考条件可以将组织和细胞类型的 ontology CURIE 合并。例如血液 CD14 阳性单核细胞使用 `UBERON:0000178_CL:0001054`。这类组合使“哪一种细胞、来自哪里”得到明确表达。[条件选择教程](https://www.alphagenomedocs.com/colabs/v2/choosing_a_condition.html)
+从 `alphagenome.models.v2` 导入客户端后，先拉取 `supported_conditions()` 和 `observed_metadata()`。参考条件可以将组织和细胞类型的 ontology CURIE 合并。例如血液 CD14 阳性单核细胞使用 `UBERON:0000178_CL:0001054`。这类组合使“哪一种细胞、来自哪里”得到明确表达。[条件选择教程](https://www.alphagenomedocs.com/colabs/v2/choosing_a_condition.html)
 
-`predict_interval`、`predict_variant` 和 `score_variant` 每次对应一个条件。跨组织比较需要循环调用，或给批量方法传入逐项匹配的条件。条件字符串的编码也只是结构检查；“格式合法”仍需和模型支持的条件目录核对。[迁移指南](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/docs/source/user_guides/ag1_vs_ag2.md)
+`predict_interval`、`predict_variant` 和 `score_variant` 每次调用只对应一个条件。跨组织对比得在外部循环调用，或者给批量接口逐项传入对齐的条件。条件字符串的编码也只是结构检查；“格式合法”仍需和模型支持的条件目录核对。[迁移指南](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/docs/source/user_guides/ag1_vs_ag2.md)
 
-### 2. 用自己的细胞时，检查输入契约
+### 2. 自定义表达数据先过输入契约
 
 表达条件化接收 `AnnData`，要求原始 UMI 计数和 Ensembl 基因 ID，不能把已经对数变换的表达矩阵当原始计数交进去。客户端会移除基因 ID 的版本后缀、检查重复 ID，并将计数序列化。调用方应在此之前核对自己的数据处理流程。[输入转换源码](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/src/alphagenome/models/v2/gene_counts_condition.py)
 
 当前客户端限制每次表达条件化最多 **256 个细胞**，且只支持人类输入；同时提供参考条件与表达条件也会报错。这个 256 是请求大小上限，不是“256 个细胞就一定足够”的生物学保证。官方 FAQ 明确提示，输入若明显偏离训练分布，模型可能无法捕捉其变化。[客户端验证代码](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/src/alphagenome/models/v2/dna_client.py)、[FAQ](https://www.alphagenomedocs.com/faqs.html#condition-vs-cell-conditioning)
 
-### 3. 读取结果时保留标签和分数含义
+### 3. 落库时保留证据标签和评分上下文
 
-可用 `filter_to_observed()` 选择训练中有直接观测的轨道，也可在整理后的变异分数表中按 `imputation_mode` 保留支持性推断、排除探索性结果。这样的筛选减少了混用证据的风险，但并不把留下的预测变成临床结论。[填补轨道指南](https://www.alphagenomedocs.com/user_guides/imputation.html)
+想把证据分层做干净，可以用 `filter_to_observed()` 直接筛出训练里有实测的轨道，或在整理后的变异分数表里按 `imputation_mode` 保留支持性推断、剔除探索性结果。这样的筛选减少了混用证据的风险，但并不把留下的预测变成临床结论。[填补轨道指南](https://www.alphagenomedocs.com/user_guides/imputation.html)
 
 AG2 目前返回 `raw_score`，没有 AG1 的 `quantile_score`。不同模态、不同 scorer 的数值含义也不同，不能按同一量纲直接混合排序。我们的建议是把版本、条件、输出通道和 scorer 一起保存，避免用单一阈值横扫所有输出，更不能直接将原始分数解释为致病概率。[官方迁移说明](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/docs/source/user_guides/ag1_vs_ag2.md#variant-scores)
 
-### 4. 将请求规模和外推范围算入研究计划
+### 4. 把请求放大和外推范围算进预算
 
 按条件逐次预测意味着候选条件越多，请求量也越大。官方说明，实时模型预测更适合小规模分析，服务速率随需求变化；已有预计算图谱的查询速率更高。不要把一段可运行的示例直接理解为可无限扩展的全基因组服务承诺。[官方 README](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md)
 
-API 接受某段合法 DNA，也不等于那类输入经过验证。FAQ 将其他物种、合成序列、大型结构变异以及大量 N 填充的序列列为未做基准的范围。[输入范围 FAQ](https://www.alphagenomedocs.com/faqs.html#arbitrary-sequences)
+API 接受某段合法 DNA，也不等于那类输入经过验证。FAQ 明确把非人物种、合成序列、大型结构变异以及大量 N 填充的序列划在未做基准验证的范围之外。[输入范围 FAQ](https://www.alphagenomedocs.com/faqs.html#arbitrary-sequences)
 
 ## 当前可以取得什么，仍需验证什么
 
-发布时，AG2 提供非商业研究 API，商业研究处于私有预览。客户端仓库使用 Apache-2.0，示例和文档使用 CC BY 4.0。客户端开源不能转写为“模型权重开放且可随意商用”。[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)、[代码与用途声明](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md#terms)
+发布时，AG2 开放的是非商业研究 API，商业研究处于私有预览。客户端仓库使用 Apache-2.0，示例和文档使用 CC BY 4.0。客户端开源不能转写为“模型权重开放且可随意商用”。[官方公告](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)、[代码与用途声明](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md#terms)
 
 官方 FAQ 将直接 API 输出与 Atlas 分数说明为非商业研究用途，并禁止用于训练其他机器学习模型或临床决策；README 另提示特定可下载工件存在例外，不能推广到所有输出。选择服务或数据前，应核对相应的[官方 FAQ](https://www.alphagenomedocs.com/faqs.html#terms-and-commercial)与[服务条款](https://alphagenome.google/terms)，不能只看客户端的软件许可证。
 
 论文的 Code availability 说明，**AG2 模型源码和权重将于最终发表时提供**。因此，现阶段应按 API 已开放访问、AG2 权重尚未公开取得来描述；不要将旧版 AlphaGenome 的权重下载入口算到新模型头上。[论文，第 53 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)
 
-至于科学用途，作者也承认条件表示来自观察性资料，尚不清楚能否预测基因敲除、过表达或动态状态转变的响应；本研究没有开展新的湿实验。[论文，第 14、52 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)
+回到科学本身，这套条件表示来自观察性资料。作者承认，目前还不清楚它能否预测基因敲除、过表达或动态状态转变后的响应，本研究也没有补做新的湿实验。[论文，第 14、52 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)
 
-AlphaGenome 2 的实际价值，在于帮助研究者把候选变异、候选基因和可能相关的细胞条件连接起来，并据此安排下一步实验。模型给出的机制线索还需要独立证据检验。官方明确限制其用于科研，未验证或批准用于临床或诊断；任何个体诊断、用药或疗效保证都不在当前结果支持范围内。[论文，第 53 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)、[官方用途声明](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md#terms)
+把这些边界摆齐，AlphaGenome 2 的定位就很清晰：它负责把候选变异、目标基因和相关细胞条件串起来，给后续实验排优先级，给出的机制线索仍要靠独立证据验证。官方将其限定在科研用途，临床诊断、用药和疗效决策不在验证、批准与支持范围内。[论文，第 53 页](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/alphagenome-2.pdf)、[官方用途声明](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/README.md#terms)
 
-本文对官方文档作了中文概括与独立工程分析。文档和示例由 Google DeepMind 提供，版权归 Google LLC，许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，客户端代码为 [Apache-2.0](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/LICENSE)。代码阅读固定于提交 `f7b58d65f1dca93f9050086908b505a3304945fb`；本文未转载论文图表，也不将公开可读的论文视为已获开放再利用许可。
+本文基于官方文档整理并补充工程分析。文档与示例由 Google DeepMind 提供，版权归 Google LLC，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；客户端源码为 [Apache-2.0](https://github.com/google-deepmind/alphagenome/blob/f7b58d65f1dca93f9050086908b505a3304945fb/LICENSE)。代码分析固定在提交 `f7b58d65f1dca93f9050086908b505a3304945fb`，文中未转载论文图表。

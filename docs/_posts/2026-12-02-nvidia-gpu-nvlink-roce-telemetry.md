@@ -1,7 +1,7 @@
 ---
 title: "GPU、NVLink 与 RoCE 的监控到底能多快？从 100 ms 仪表盘到 1 µs 硬件事件"
 date: 2026-12-02T14:34:00+08:00
-last_modified_at: "2026-12-02"
+last_modified_at: '2026-12-26'
 summary: "拆解 NVIDIA GPU、NVSwitch、ConnectX 和 Spectrum 的监控 API、实际采样、硬件打点、导出链路与资源代价。10 µs 能做局部剖析，约 1 µs 能做片上统计，但两者都不等于全网每微秒刷一次监控。"
 section: explainer
 label: "系统与互联"
@@ -18,13 +18,14 @@ sources:
     url: "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/High-Frequency-Telemetry/"
   - title: "Cumulus Linux 5.19 ASIC Monitoring"
     url: "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/ASIC-Monitoring/"
+editorial_version: v2
 ---
 
-**先给结论：10 µs 和 1 µs 都有用，但要问「谁在那里计时、留下什么、多久能读到」。** NVIDIA 的量产接口里，GPU 的 Nsight Systems GPU Metrics 可以请求 10 µs 周期，工具最快可配置到 5 µs，是否稳定取决于卡型、指标集和负载。Spectrum 交换机的 HFT 逐点时序在 Cumulus 5.19 文档里最低是 **100 µs**；同版 ASIC 微突发直方图的内部采样却有 **1024 ns**，默认约 1 µs。因为它只保留分桶统计，不会给你一条每微秒一个点的曲线。第三种方式是 GPU 核函数、NIC 完成或交换机异常出现时就地打点，几微秒后才被消费也不影响原始时间戳，但影响告警或控制的时效。
+10 µs 和 1 µs 监控都有用，前提是先问清三件事：哪个设备在计时、留下了什么数据、多久能读到。在 NVIDIA 现有的量产接口里，Nsight Systems GPU Metrics 可以请求 10 µs 周期，最快档位可配到 5 µs，实际稳定性取决于卡型、指标集和负载；Spectrum 则以 Cumulus 5.19 文档规定的 100 µs 为 HFT 逐点时序下限，同版 ASIC 微突发直方图默认内部采样为 1024 ns（约 1 µs），只存分桶计数；要逐点曲线仍需 HFT。另一条路用 GPU 核函数、NIC 完成或交换机异常的现场时间戳，晚几微秒读取也保留原始打点，只是告警或闭环反馈变慢。
 
-> **证据边界**：截至 2026-12-02。以下区分厂商公开规格、源码可见行为与工程估算。没有用目标硬件实测最小可持续周期、端到端开销或时钟误差；文档中的配置范围不是部署 SLA。计数器、驱动、固件和拓扑要逐项核对。
+截至 2026-12-02，以下证据分为厂商规格、源码可见行为和工程估算；目标硬件的最小可持续周期、端到端开销及钟差仍待实测，配置范围不能充当部署 SLA。还须逐项核对计数器、驱动、固件和拓扑。
 
-## 1. 「微秒级」至少涉及五个不同的量
+## 1. 微秒级监控要先定清五种口径
 
 | 口径 | 问什么 | 混淆后的误判 |
 |---|---|---|
@@ -34,11 +35,11 @@ sources:
 | 拉取与导出周期 | 环形缓冲多久被排空？多久到了存储和告警？ | 芯片以 1 µs 分桶，中心平台也能每 1 µs 查询原始样本 |
 | 跨设备对齐误差 | GPU、CPU、NIC、交换机的时间能对到多准？ | 两条时间轴相差 1 µs，就判定谁先阻塞谁 |
 
-下图看的是**数据走向**。CPU 配置监控并最终解码，并不意味着 CPU 每个采样点都在同步调用一次。硬件触发也不等于零开销：计数器资源、设备缓冲、DMA、主机消费都有成本。
+下图展示 CPU 配置后异步解码的数据路径；硬件触发仍占计数器槽位、设备缓冲、DMA 带宽和主机算力。
 
 ![从 GPU PMU、NIC CQE 和交换机 ASIC 到采集器的数据流示意]({{ '/assets/nvidia-telemetry-data-path.svg' | relative_url }})
 
-## 2. 时间尺度与接口总表
+## 2. 逐点采样和事件打点有不同接口
 
 | 对象与 API | 有公开依据的周期 / 分辨率 | 数据是什么、不是什么 |
 |---|---|---|
@@ -56,54 +57,54 @@ sources:
 
 相关一手依据：[NVML 利用率](https://docs.nvidia.com/deploy/nvml-api/620/api/structnvmlUtilization__t.html)、[NVML GPM](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlGpmFunctions.html)、[DCGM profiling](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html)、[Nsight Systems GPU Metrics 和 NIC Metrics](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)、[CUPTI Python 样例](https://docs.nvidia.com/cupti-python/samples.html)、[CUDA driver events](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EVENT.html)、[Cumulus HFT](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/High-Frequency-Telemetry/)、[Cumulus ASIC Monitoring](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/ASIC-Monitoring/)。
 
-## 3. GPU 芯片：三条路径解决三类问题
+## 3. GPU 用管理查询、PMU 和事件测量不同对象
 
-**第一条是管理面。** 应用或 exporter 通过 NVML / DCGM hostengine 发出查询。开源 [DCGM 4.7.0 的缓存管理器](https://github.com/NVIDIA/DCGM/blob/9fae2867e6e5264fa0fca22a07dc898d591baa21/dcgmlib/src/DcgmCacheManager.cpp#L7920-L7980) 能看见按设备向 NVML 拉一批字段；[GPM 管理器](https://github.com/NVIDIA/DCGM/blob/9fae2867e6e5264fa0fca22a07dc898d591baa21/dcgmlib/src/DcgmGpmManager.cpp#L273-L331) 保留时间窗口两端的样本再请 NVML 计算指标。下游 [exporter 默认值](https://github.com/NVIDIA/dcgm-exporter/blob/517dd340bea6a7af9688a0f39992b203aec21bfe/internal/pkg/appconfig/defaults.go#L21-L31) 和服务端抓取是两个独立周期。NVML 字段里的[微秒时间戳与更新耗时字段](https://docs.nvidia.com/deploy/nvml-api/620/api/structnvmlFieldValue__t.html) 不能倒推传感器采样频率。闭源 NVML 内部的寄存器、固件/传感器调度不由这些开源调用点证明。
+应用或 exporter 的管理查询走 NVML / DCGM hostengine：开源 [DCGM 4.7.0 的缓存管理器](https://github.com/NVIDIA/DCGM/blob/9fae2867e6e5264fa0fca22a07dc898d591baa21/dcgmlib/src/DcgmCacheManager.cpp#L7920-L7980) 按设备向 NVML 拉一批字段；[GPM 管理器](https://github.com/NVIDIA/DCGM/blob/9fae2867e6e5264fa0fca22a07dc898d591baa21/dcgmlib/src/DcgmGpmManager.cpp#L273-L331) 留下时间窗口两端的样本，再让 NVML 算指标；而下游 [exporter 默认值](https://github.com/NVIDIA/dcgm-exporter/blob/517dd340bea6a7af9688a0f39992b203aec21bfe/internal/pkg/appconfig/defaults.go#L21-L31) 和服务端抓取各有周期。NVML 字段自带[微秒时间戳与更新耗时字段](https://docs.nvidia.com/deploy/nvml-api/620/api/structnvmlFieldValue__t.html)，这些字段不揭示传感器采样周期；开源证据止于 DCGM 调 NVML，内部寄存器访问及固件/传感器调度未公开。
 
-功耗还要再拆一层：`nvmlDeviceGetPowerUsage` 在 Ampere（GA100 除外）及更新 GPU 按文档可返回 1 s 平均；另有 average/instant 字段，但 **instant ≠ ADC 周期已披露**。测 µs 级供电跃迁应该按板级轨路选合适带宽的电流/电压探头或高速采集，跟工作负载触发对齐。不要将 NVML 显示的整卡瓦数当成芯片内部某个电源轨的电流。见 [NVML 电源查询](https://docs.nvidia.com/deploy/archive/R550/nvml-api/group__nvmlDeviceQueries.html) 和 [nvidia-smi 指南](https://docs.nvidia.com/deploy/nvidia-smi/index.html)。
+功耗查询也有窗口：`nvmlDeviceGetPowerUsage` 在 Ampere（GA100 除外）及更新 GPU 上按文档可返回 1 s 均值；虽另有 average/instant 字段，但文档并未公开 instant 背后的 ADC 采样周期。测 µs 级供电跃迁须在板级轨路选带宽匹配的电流/电压探头或高速采集，并与负载触发对齐；NVML 只显示整卡功耗，片内单轨电流需另测。详见 [NVML 电源查询](https://docs.nvidia.com/deploy/archive/R550/nvml-api/group__nvmlDeviceQueries.html) 和 [nvidia-smi 指南](https://docs.nvidia.com/deploy/nvidia-smi/index.html)。
 
-**第二条是设备侧周期采样。** 按 CUPTI API 先建立芯片/指标配置、指定硬件缓冲及触发类型，`cuptiPmSamplingSetConfig` 后 Start；GPU 周期性把原始数据放入设备缓冲，CPU 不需要跟着每个 tick 发请求。随后 `cuptiPmSamplingDecodeData` 读入 host counter-data image，取 sample info、评估派生指标；区分硬件缓冲 overflow 和解码目的地 counter-data image full。Nsight 可选指标集、逐卡频率；SM 实例规模和整机负载影响无溢出上限。若某套指标要多个 pass，再分别运行或减少指标，不能把分开的 pass 当同一时刻。CUPTI PM Sampling 是时间采样，不是 [Nsight Compute 对不兼容指标做 kernel replay](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html) 的同一口径。见 [CUPTI Usage](https://docs.nvidia.com/cupti/main/main.html)、[PM Sampling API](https://docs.nvidia.com/cupti/api/group__CUPTI__PM__SAMPLING__API.html) 和 [设备缓冲到 host 的样例](https://docs.nvidia.com/cupti-python/tutorials/tutorials.html)。
+设备侧 PM 采样先由 CUPTI 配置芯片/指标、硬件缓冲及触发类型，再调 `cuptiPmSamplingSetConfig` 后启动，GPU 周期性向设备缓冲写原始数据，无需 CPU 逐 tick 请求；随后 `cuptiPmSamplingDecodeData` 解码进主机 counter-data image，取 sample info 再算派生指标；须区分硬件缓冲 overflow 与目标 counter-data image full；Nsight 按卡选指标集和频率，无溢出上限受 SM 规模及整机负载约束。多 pass 指标需分批运行或精简，各 pass 对应独立窗口；CUPTI PM Sampling 的时间采样区别于 [Nsight Compute 对不兼容指标做 kernel replay](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html) 的方式。详见 [CUPTI Usage](https://docs.nvidia.com/cupti/main/main.html)、[PM Sampling API](https://docs.nvidia.com/cupti/api/group__CUPTI__PM__SAMPLING__API.html) 和 [设备缓冲到 host 的样例](https://docs.nvidia.com/cupti-python/tutorials/tutorials.html)。
 
-**第三条是事件时间线。** CUDA event 放在 stream 的两个边界，测的是执行到边界之间的时间，可能夹进其他工作；需要避免每次插事件马上同步，先入队，结束后查询或分批排空。CUPTI Activity 通过缓冲回调给出 kernel/memcpy 活动，GPU 时间和 CPU 时间做转换，不能把回调时间当事件时间。CUPTI Python 样例还提供 HES（Hardware Event System）开关，设备不支持时回退软件 trace，不能只看设置就断定硬件路径已启用。用它抓 1–10 µs kernel 的开始/结束是合理的；若要断言计时精度或两个 1 µs kernel 的先后，仍须看 event 分辨率、对齐误差和测量开销。比如测同类短核平均耗时，可用一对事件包住一批 launch；测每个核的 IRQ/依赖抖动，改用活动 trace。见 [CUPTI Activity API](https://docs.nvidia.com/cupti/api/group__CUPTI__ACTIVITY__API.html)。
+CUDA event 放在 stream 边界上测两点之间的耗时（可能包含其他工作）；应先入队、结束后查询或批量排空，以免逐次同步。CUPTI Activity 经缓冲回调吐出 kernel/memcpy 记录，并做 GPU 与 CPU 时钟换算，分析时用换算后的事件时间。CUPTI Python 样例的 HES（Hardware Event System）开关会在不支持的设备上退回软件 trace，须看实际 trace 确认硬件路径。适合拿它抓 1–10 µs 核函数的起止；要排两个 1 µs 核函数的先后或断言计时精度，须核算 event 分辨率、对齐误差和插桩开销。测同类短核均值时，用一对事件包住一批 launch；追单个核函数的 IRQ 或依赖抖动，就上 activity trace。详见 [CUPTI Activity API](https://docs.nvidia.com/cupti/api/group__CUPTI__ACTIVITY__API.html)。
 
-## 4. NVLink 与 NVSwitch：端点吞吐、交换端口、collective 是三张图
+## 4. NVLink 与 NVSwitch 需对齐端点、端口和 collective
 
-- **GPU 端**：NVML 首选按代际使用 `nvmlDeviceGetFieldValues` 查 link scope 的字段，旧 utilization counter 方法看当前 deprecation 表；DCGM 4.6+ 对新旧 NVLink 代际走不同字段，累计 COUNT 和已归一化 PROF bytes rate 不要混算。累计量的速率是 `(C1−C0)/(t1−t0)`，不是除以配置间隔；link reset、计数器类型和有效状态要处理。Nsight 所选 GPU set 可见的 NVLink IO 是 GPU 端点视角。见 [NVML NvLink](https://docs.nvidia.com/deploy/nvml-api/620/api/group__NvLink.html)、[DCGM Topology and NVLink](https://docs.nvidia.com/datacenter/dcgm/latest/learn/core-services/topology-and-links.html)。
-- **交换芯片端**：Blackwell NVSwitch 的公开监控是 [NVSDM](https://docs.nvidia.com/datacenter/tesla/nvsdm/index.html)，可查 port telemetry；[DCGM 4.7 模块源码](https://github.com/NVIDIA/DCGM/tree/9fae2867e6e5264fa0fca22a07dc898d591baa21/modules/nvswitch) 公开了 NVSDM/NSCQ 后端分工，不能把内部传输和采样一概假定为某种具体 MMIO 路线。[Fabric Manager 指南](https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/) 对 DGX/HGX B200/B300 的 switch errors 明确说明了从以往 SXid 到 NVSDM/DCGM 的变化。即便使用 NVL72，能够每 10 µs 剖析端点，也不等于已得到每条 Switch port 的 10 µs 流量。
-- **软件通信端**：NCCL API enqueue、GPU kernel/channel 实际运行、proxy 等待 GPU、NIC completion 分别是不同边界。NCCL [2.32.6 profiler v8](https://docs.nvidia.com/deeplearning/nccl/archives/nccl_2326/release-notes/rel_2-32-6.html) 加入可选的 CPU/GPU 时间戳。在 [2.32.7 源码](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/src/device/kernel_profiler.cuh#L16-L66) 中，channel 的一个线程读取 `%globaltimer`，以 work counter 对有限槽位取模，写 workStarted/workCompleted，额外阶段的发布有 system fence；不是每个线程都上报。其 [host 校时实现](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/src/plugin/profiler.cc#L298-L396) 用单线程探针写 host-pinned buffer，取最短 CPU 前后夹逼的中点做映射，并保留半宽不确定度。更短的打点间隔不能消除这个不确定度。[插件约定](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/plugins/profiler/README.md) 还特别区分 collective 的 host stop 和设备完成。
+- **GPU 端**：NVML 建议按代际用 `nvmlDeviceGetFieldValues` 读 link 级别字段，旧 utilization counter 查 deprecation 表；DCGM 4.6+ 按 NVLink 代际提供不同字段，累计 COUNT 与已归一化 PROF 字节速率分开计算，累计量速率用 `(C1−C0)/(t1−t0)`，按实际间隔计算，并处理 link reset、计数器类型和有效性标记。Nsight 所选 GPU 指标集里的 NVLink IO 给的是 GPU 端点视角。详见 [NVML NvLink](https://docs.nvidia.com/deploy/nvml-api/620/api/group__NvLink.html) 和 [DCGM Topology and NVLink](https://docs.nvidia.com/datacenter/dcgm/latest/learn/core-services/topology-and-links.html)。
+- **交换芯片端**：Blackwell NVSwitch 的公开 port telemetry 走 [NVSDM](https://docs.nvidia.com/datacenter/tesla/nvsdm/index.html)。[DCGM 4.7 模块源码](https://github.com/NVIDIA/DCGM/tree/9fae2867e6e5264fa0fca22a07dc898d591baa21/modules/nvswitch) 给出 NVSDM/NSCQ 分工，未确定内部传输与采样的 MMIO 路线；[Fabric Manager 指南](https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/) 记载 DGX/HGX B200/B300 交换机错误报告由 SXid 转为 NVSDM/DCGM。即便 NVL72 上能每 10 µs 剖析 GPU 端点，交换芯片逐端口的 10 µs 流量也须单独取数。
+- **软件通信端**：NCCL API enqueue、GPU kernel/channel 执行、proxy 等待 GPU、NIC completion 各有边界；NCCL [2.32.6 profiler v8](https://docs.nvidia.com/deeplearning/nccl/archives/nccl_2326/release-notes/rel_2-32-6.html) 新增可选 CPU/GPU 时间戳，[2.32.7 源码](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/src/device/kernel_profiler.cuh#L16-L66) 中每个 channel 仅一个线程读 `%globaltimer`，按 work counter 对有限槽位取模写入 workStarted/workCompleted，额外阶段发布时加 system fence。它的 [host 校时实现](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/src/plugin/profiler.cc#L298-L396) 用单线程探针写 host-pinned 缓冲，取最短 CPU 前后夹逼区间的中点做映射，半宽即无法靠密集打点消除的不确定度。[插件约定](https://github.com/NVIDIA/nccl/blob/351f33fd087e0c4d0cfb99f1c61dc13da7996c28/plugins/profiler/README.md) 也单独区分了 collective 的 host stop 和设备完成。
 
-诊断例：一个 AllToAll 慢了 30 µs，先看关联 rank/channel 是 late arrival、GPU 等数据还是 proxy/NIC 尾巴；再看受支持的 NVLink/HBM 端点曲线和交换端口异常。仅看 100 ms 吞吐时序，可能完全看不见这次阻塞；仅看某张卡的 10 µs 曲线，又不能宣称整柜所有链路都空闲。
+比如 AllToAll 慢了 30 µs，先查相关 rank/channel 是否 late arrival、GPU 等数据或 proxy/NIC 尾巴，再核对受支持的 NVLink/HBM 端点曲线和交换端口异常。100 ms 吞吐曲线可能抹掉阻塞；单卡 10 µs 曲线只覆盖本卡，其余链路须看对应端口。
 
-## 5. ConnectX、BlueField 与 Spectrum：同为 RoCE，起码四条不同路径
+## 5. ConnectX、BlueField 与 Spectrum 的 RoCE 监控分四路
 
-### 5.1 管理查询：不是 CPU 直接在读每一帧
+### 5.1 高频读取 sysfs 只会加重管理面负担
 
-Linux [RDMA sysfs](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/infiniband/core/sysfs.c#L762-L838) 的 `show_hw_stats` 持锁判断缓存有效性，过期后调用驱动 `get_hw_stats`；[默认 lifespan](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/include/rdma/ib_verbs.h#L628-L638) 为 10 ms，按 jiffies 实现，缓存时间更新还取决于驱动是否返回整组计数。[mlx5_ib](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/infiniband/hw/mlx5/counters.c#L295-L320) 的相关 Q-counter 走 `mlx5_cmd_exec_inout`；[mlx5e](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c#L882-L935) 的相关物理端口统计则走 PPCNT 寄存器访问。**每 µs 读一次 sysfs，只会多做用户态/内核开销、争锁或打固件命令；关缓存也不是加速硬件采样。** 计数器先按语义核验：物理口 bytes、某 PCP 的 PFC pause、RDMA QP 序列错误、CNP 收发、ECN 标记包，不应当成同一层同一窗口。
+Linux [RDMA sysfs](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/infiniband/core/sysfs.c#L762-L838) 的 `show_hw_stats` 持锁查缓存是否过期，过期调用驱动 `get_hw_stats`；[默认 lifespan](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/include/rdma/ib_verbs.h#L628-L638) 是 10 ms，按 jiffies 实现，缓存时间更新取决于驱动是否返回整组计数；[mlx5_ib](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/infiniband/hw/mlx5/counters.c#L295-L320) 相关 Q-counter 走 `mlx5_cmd_exec_inout`，[mlx5e](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236e1211b7b8cb165a790/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c#L882-L935) 的物理端口相关统计走 PPCNT 寄存器。每 µs 读 sysfs 只会增加用户/内核态切换、锁争用和固件命令；关缓存不会加快硬件采样。查计数器前先对清层次和窗口：物理口 bytes、某 PCP 的 PFC pause、RDMA QP 序列错误、CNP 收发、ECN 标记包，各自落在不同层。
 
-### 5.2 固件周期诊断：先设快时钟，再按批次搬走
+### 5.2 固件先采样，再由主机批量搬运
 
-[DOCA 3.6 Telemetry Diag](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-telemetry-diag) 的公开路径是注册设备与数据 ID，选择 On-demand / Single / Repetitive 模式和 layout，设备定时采样写**固件环形缓冲**。数据 ID 数量和类型影响可实现周期，配置并启动后用 `doca_telemetry_diag_get_sample_period` 再确认；指定更小值不保证兑现。有些 layout 共享样本时间戳，有些按计数器带时间戳，不能假设永远同一拍锁存。Synchronized start 模式在采集窗口会停计数，做速率归一化时需扣除该段时间。文档建议缓冲留出至少平均单次读出间产生样本量的两倍。
+[DOCA 3.6 Telemetry Diag](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-telemetry-diag) 先注册设备和数据 ID，选 On-demand / Single / Repetitive 模式及 layout，由设备定时写固件环形缓冲；数据 ID 数量与类型约束可达周期，启动后用 `doca_telemetry_diag_get_sample_period` 确认实际值。layout 可共享样本时间戳或按计数器打点，须确认是否同拍锁存；Synchronized start 采集窗口会停计数，速率归一化须扣除这一时段。文档建议缓冲至少容纳平均读出间隔样本量的两倍。
 
-[DOCA Telemetry Service](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-telemetry-service-guide) 又加了一层：`sample-time-us` 控制外层迭代，诊断 provider 有独立的内部样本周期与每批样本数。忙等替代 sleep 能降低 host 调度抖动，却会吃 CPU；不该拿外层 10 ms 当内层上限，也不该把内部 ns 参数当厂商实测 1 µs。Nsight 直接 `--nic-metrics=hf` 的文档对 ConnectX-7 / BF3+、固件及 `mlx5_fwctl` 有要求，**明确不含 RoCE、IPoIB 和 Send Waits 那些计数**；`hf-via-dts` 是另一采集路径，要逐字段核验支持，不仅是参数换个名字。[Nsight NIC Metrics](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
+[DOCA Telemetry Service](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-telemetry-service-guide) 的 `sample-time-us` 管外层迭代，诊断 provider 有独立的内层样本周期和每批样本数；忙等比 sleep 抖动低，却占 CPU。外层 10 ms 和内层固件周期各算各的，内部 ns 参数也不保证厂商已实测 1 µs。Nsight 直接跑 `--nic-metrics=hf` 时要求 ConnectX-7 / BF3+、对应固件和 `mlx5_fwctl`，且明确不含 RoCE、IPoIB 和 Send Waits 计数；`hf-via-dts` 走的是另一条采集路径，逐字段核验。[Nsight NIC Metrics](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
 
-### 5.3 completion / 端口时间戳：低时延路径不经逐次 syscall
+### 5.3 completion / 端口时间戳绕过逐次 syscall
 
-创建扩展 CQ 并请求 `IBV_WC_EX_WITH_COMPLETION_TIMESTAMP` 或适用的 wall-clock 选项后，NIC 在相应完成事件处写 CQE，软件轮询已经映射的 CQ。rdma-core [mlx5 provider](https://github.com/linux-rdma/rdma-core/blob/4b7b208c6ba521aef52c6d6205677cd70942dafd/providers/mlx5/cq.c#L1577-L1591) 的读法就是把 CQE 内 64-bit big-endian timestamp 转出来，若需换成 ns 使用 clock info；[选择读函数](https://github.com/linux-rdma/rdma-core/blob/4b7b208c6ba521aef52c6d6205677cd70942dafd/providers/mlx5/cq.c#L1697-L1718) 取决于 flags 和设备能力。不必每个 completion 发 ioctl，但 poller 仍消耗核、cache line 和内存带宽。用 CQE 可看 WQE 的完成尾延迟；被拆成多帧的消息、unsignaled WQE、一次 RDMA WRITE 被远端应用实际消费的时刻，不能从一个本地 CQE 还原。做包级单向时延要明确物理端口 timestamp 点，一些 ConnectX Ethernet RX timestamp 与 CQE 压缩互斥，且端口级 TX 打点和 CQE 生成时刻不同，见 [NVIDIA 时间戳说明](https://docs.nvidia.com/doca/doca-documentation-v2-10-0.pdf#page=967)。
+建扩展 CQ 并请求 `IBV_WC_EX_WITH_COMPLETION_TIMESTAMP` 或对应的 wall-clock 选项后，NIC 在完成事件处写 CQE，软件直接轮询映射好的 CQ。rdma-core [mlx5 provider](https://github.com/linux-rdma/rdma-core/blob/4b7b208c6ba521aef52c6d6205677cd70942dafd/providers/mlx5/cq.c#L1577-L1591) 直接转出 CQE 的 64-bit big-endian 时间戳，需要 ns 时再按 clock info 换算；[选择读函数](https://github.com/linux-rdma/rdma-core/blob/4b7b208c6ba521aef52c6d6205677cd70942dafd/providers/mlx5/cq.c#L1697-L1718) 取决于 flags 和设备能力。轮询省去逐 completion ioctl 但仍占核、cache line 与内存带宽，能看到 WQE 完成尾延迟；消息拆出的多帧、unsignaled WQE 和远端应用消费 RDMA WRITE 的时刻须另测。要做包级单向时延，须明确物理端口打点位置：部分 ConnectX 以太网路径里 RX 时间戳和 CQE 压缩互斥，端口级 TX 打点和 CQE 生成也发生在两个时刻。详见 [NVIDIA 时间戳说明](https://docs.nvidia.com/doca/doca-documentation-v2-10-0.pdf#page=967)。
 
-### 5.4 交换机 ASIC：100 µs 的曲线与约 1 µs 的直方图可以同时是真的
+### 5.4 交换机 ASIC 用 100 µs 采曲线、约 1 µs 分桶
 
-**逐点曲线**：Cumulus 5.19 的 [HFT](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/High-Frequency-Telemetry/) 在支持的 Spectrum-4+ 端口采 TX/RX bytes、TC/PG occupancy 或水位等。按所选数据走 OTLP、IPFIX 或本地文件，交换机也可以只出派生 step-time 结果。Nsight 的 Spectrum-X 集成由 DTS 请求交换机配置 HFT/IPFIX、收数据并对齐应用 trace；文档提示首次配置/模板交换可能耗约 25 s，单次交换机指标最多 10 分钟。这是**初始化/导出延迟与捕获周期彼此独立**的例子。[Nsight Systems Ethernet Switch Metrics](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
+对逐点曲线，Cumulus 5.19 的 [HFT](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/High-Frequency-Telemetry/) 在受支持的 Spectrum-4+ 端口采 TX/RX bytes、TC/PG 队列占用或水位，按数据类型经 OTLP、IPFIX 或本地文件导出，也可以让交换机只吐派生的 step-time 结果。Nsight 集成 Spectrum-X 时，由 DTS 向交换机下发 HFT/IPFIX 配置、收数据再对齐应用 trace；文档提到首次配置和模板交换约需 25 s，单次采集最长 10 分钟——初始化和导出耗时与采样周期本身完全独立。[Nsight Systems Ethernet Switch Metrics](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
 
-**分布而非曲线**：[Cumulus 5.19 Microburst Histogram](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/ASIC-Monitoring/#microburst-histogram) 支持按端口 RX/TX 对包数或字节数的 burst 分桶，默认 1024 ns。CPU/collector 拿的是每个集合窗口里各桶计数，有的导出字段读后按窗口重置。它能回答「这一窗口多少个约 1 µs 小窗出现高流量」，不能回答「是哪 1 µs、哪队列堆了多少」；队列长度直方图和微突发吞吐直方图也是两种。要补事件定位，配合 [WJH](https://developer.nvidia.com/blog/diagnosing-network-issues-faster-with-wjh) 的延迟/拥塞阈值、丢包原因、端口及硬件时间戳，阈值、速率限制和导出机制决定可见性，不当作无损包捕获。1024 ns 是指定功能版本/配置的内部分桶，不是所有 Spectrum 设备通用监控 SLA。
+分布则用 [Cumulus 5.19 Microburst Histogram](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Monitoring-and-Troubleshooting/ASIC-Monitoring/#microburst-histogram) 按端口 RX/TX 对包数或字节数的突增分桶，默认 1024 ns 内部采样。采集端每窗口只拿各桶计数，部分字段读后按窗口重置；约 1 µs 高流量窗口的数量可见，无法找出具体哪个 1 µs、某队列多深；队列长度与微突发吞吐直方图各有用途。定位具体时刻需配合 [WJH](https://developer.nvidia.com/blog/diagnosing-network-issues-faster-with-wjh) 的延迟/拥塞阈值、丢包原因、端口和硬件时间戳——能看见多少取决于阈值、限速和导出策略，用于筛选异常，覆盖范围小于无损包捕获。其中的 1024 ns 适用于指定功能版本和配置，其他 Spectrum 设备监控 SLA 另行验收。
 
-## 6. 业界怎么用 10 µs、1 µs
+## 6. 10 µs 定位故障、1 µs 放在设备侧
 
-1. **10 µs 用于手术刀式定位。** 对选中的一个节点或几张卡开 GPU PM、限制计数器与短窗口，再配 NCCL/NVTX step 标记，观察 EP dispatch、GEMM overlap、combine、配套 DMA 是否错位。对 ~1 µs kernel 改用设备事件，不拿 10 µs PM 桶解释它内部每段动作。生产上常见的另一招是 [PyTorch Flight Recorder](https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/) 以有限环形缓冲记录 collective 历史，卡住时取最近窗口，对比各 rank 的序号与时刻。不要把它当 GPU PMU，也别把 enqueue 当 complete。
-2. **约 1 µs 更适合设备侧检测、局部取样或反馈控制。** 400/800 Gb/s 满速在 1 µs 分别可送约 **50/100 kB**。假设两个 800 Gb/s ingress 同时冲向一个 800 Gb/s egress 且没有早期限速，积压按 **100 kB/µs** 增加，10 µs 可到 **1 MB**。100 µs 均值会把持续 1 µs 的增量摊薄 100 倍；但累计计数仍看得见字节增量，丢掉的是**峰值和发生顺序**。需要原始细节，用 WJH 选事件、NIC CQE/PHC、小规模主动探针，或端口镜像/专用采集；需要在线做决定，就在设备附近处理。
-3. **控制面和观测面不要串在一起。** [DOCA PCC](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-pcc-application-guide) 的 NIC 硬件按数据/ACK/NACK/CNP/RTT 等事件触发 DPA 算法，算法看 per-flow 状态再反馈速率；中心平台不在闭环里。Meta [MetaRoCE](https://engineering.fb.com/2026/08/24/networking-traffic/metaroce-rdma-transport-ai-ethernet/) 也是把 per-path RTT/ECN/利用率交给端点，不等价于 Nvidia 原生 RoCE 开启某个配置。学术与业界 [HPCC](https://dspace.mit.edu/entities/publication/2414a72f-069e-4df4-bc0e-b0db4474c959) 让选定报文携带逐跳 INT 信息，由端点提取反馈；这是机制参照，不代表通用 Spectrum SKU 开了 HPCC。
-4. **同步比时间戳单位重要。** GPU 时钟用 CPU 时间锚点拟合；NIC 可能是 RTC 或 free-running counter；交换机跨设备对齐优先硬件 PTP。保存原始时钟、时钟域、转换版本和误差。若两个设备误差上界各为 1 µs，跨设备差值不确定度已有 ±2 µs，尚未计入打点位置、量化和排队。此时两事件显示相差 1 µs，不能排先后。光纤传播本身约 5 µs/km 单程，所以整个多机房闭环也不能假设 1 µs 内完成。
+1. **10 µs 做手术刀式定位。** 只对出问题的节点或几张卡开 GPU PM，压紧指标集和时长，再叠上 NCCL/NVTX step 标记，看 EP dispatch、GEMM overlap、combine 和配套 DMA 有没有错位。~1 µs 短核换设备事件去拆，10 µs PM 桶颗粒度太粗。生产上常用的另一招是 [PyTorch Flight Recorder](https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/)：有限环形缓冲保留 collective 历史，卡住时捞最近窗口对比各 rank 序号与时刻；它不同于 GPU PMU，要区分 enqueue 与 complete。
+2. **约 1 µs 放在设备侧检测、局部采样和反馈控制。** 400/800 Gb/s 线速在 1 µs 内分别送约 50/100 kB；若两条 800 Gb/s ingress 同时灌进一条 800 Gb/s egress 且没有提前限速，积压按 100 kB/µs 增长，10 µs 就到 1 MB。用 100 µs 均值去看，持续 1 µs 的增量会被摊薄 100 倍；累计计数里总字节还是多了，丢掉的是峰值和事件顺序。要看原始细节，就用 WJH 筛选事件、NIC CQE/PHC、小规模主动探针，或端口镜像加专用采集；要在线决策，就放在设备旁边跑。
+3. **控制面和观测面拆开。** [DOCA PCC](https://networking-docs.nvidia.com/doca/archive/3-6-0/doca-pcc-application-guide) 让 NIC 硬件在数据/ACK/NACK/CNP/RTT 事件上触发 DPA 算法，看 per-flow 状态直接反馈速率，中心平台不进闭环。Meta 的 [MetaRoCE](https://engineering.fb.com/2026/08/24/networking-traffic/metaroce-rdma-transport-ai-ethernet/) 同样把 per-path RTT/ECN/利用率交给端点处理，这是 Meta 自己的传输方案，区别于 NVIDIA 原生 RoCE 配置；[HPCC](https://dspace.mit.edu/entities/publication/2414a72f-069e-4df4-bc0e-b0db4474c959) 作为学术与业界的机制参照，让选定报文携带逐跳 INT 信息供端点反馈，Spectrum SKU 支持情况须另查。
+4. **时钟同步比时间戳单位更要紧。** GPU 时钟靠 CPU 时间锚点拟合；NIC 可能是 RTC 或自由运行计数器；交换机跨设备对齐优先硬件 PTP。落盘保留原始时钟、时钟域、换算版本和误差界。两台设备误差上界各 1 µs，差值不确定度就已经到了 ±2 µs，还没算打点位置、量化和排队；这时两条记录差 1 µs，根本排不出先后。光纤单程传播约 5 µs/km，跨机房闭环无法一概设定为 1 µs。
 
-## 7. CPU、GPU、DPU/NPU 到底花了什么
+## 7. CPU、GPU、DPU/NPU 的开销集中在搬运、解码和插桩
 
 | 方案 | 计算开销在哪里 | 数据与扰动 |
 |---|---|---|
@@ -113,18 +114,18 @@ Linux [RDMA sysfs](https://github.com/torvalds/linux/blob/693c2e04e3f1d4c59af236
 | NIC CQE / firmware / DPU | NIC 写 CQE 或固件采样；host/DPU poll/解码，PCC 另占 DPA 可编程资源 | 高 CQE 频率、DMA/PCIe、CQ cache 读及压缩取舍；offload 只换承担者 |
 | 交换机 ASIC bins / 异常导出 | ASIC 先聚合或触发；switch CPU/本地 agent 序列化与发出 | 窗口化丢掉顺序，镜像可能增带宽；限定端口/TC 以及装载窗口 |
 
-**算一笔 CPU 和缓冲账**（模型，不是实测）。单设备 64 B/记录；10 µs 是 100k records/s、6.4 MB/s，1 µs 是 1M records/s、64 MB/s。72 设备分别是 **0.461 GB/s / 4.608 GB/s**，未计封包、压缩、复制。100,000 设备在 1 µs 全量为 **6.4 TB/s** 原始数据，约 **553 PB/天**（十进制）。如果单记录处理成本 2 µs，单设备分别需要 **0.2 个核 / 2 个核** 的 CPU 时间；批量与按字段筛选能降每条开销，忙等即使没新数据也会占核。Cumulus 文档还举过 100 µs、一个端口一个计数、10 s 约 90 MB 的实际格式体量示例，不能把这里假设的 64 B/记录当厂商格式。1 µs、64 B、16 MiB 环形缓冲单设备只保留约 **262 ms**，超时需要覆盖/背压/丢弃策略；以丢弃换性能时必须上报 drop 计数。
+按单设备每条记录 64 B 做估算：10 µs 是 100k records/s、6.4 MB/s；1 µs 是 1M records/s、64 MB/s。72 台设备达到 0.461 GB/s 和 4.608 GB/s（未计封包、压缩、复制），100,000 台设备若全开 1 µs，原始流达 6.4 TB/s，按十进制算每天约 553 PB。若每条记录耗 2 µs CPU 时间，单设备分别吃掉 0.2 核和 2 核；批处理和按字段筛选能压低单条成本，忙等则是没新数据也占核。64 B 是本文假设；Cumulus 文档举过 100 µs、单端口单计数、10 s 约 90 MB 的例子。缓冲容量也有限：1 µs、64 B、16 MiB 环形缓冲单设备只够留约 262 ms，消费跟不上就得定好覆盖、背压或丢弃策略；选丢弃保性能时必须上报 drop 计数。
 
-**NPU 对照**：[CANN 9.1 msprof](https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/910/devaids/Profiling/atlasprofiling_16_0011.html) 明确区分 AI Core task-based 与 sample-based：后者 `--aic-freq` 1–100 Hz；950PR/950DT 的 `--sys-hardware-mem-freq` 对 **QoS/SoC** 部分可达 10 kHz（100 µs），其余相应项目仍为 100 Hz 上限。950 的 block-level profiling 是事件路径，不能说成「全部 AI Core 指标支持 100 µs」。设计 NPU 方案同理：优先复用独立计时器/计数器、就地写批量环缓冲；只有目标 SKU、指标、工具版本确认才写微秒规格。CPU 侧 [Grace 硬件 PMU/perf](https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/measuring-performance.html) 也不同于高频读取 CPU 功耗；采样溢出中断和栈回溯本身会抢 CPU。
+NPU 侧遵循同一套逻辑。[CANN 9.1 msprof](https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/910/devaids/Profiling/atlasprofiling_16_0011.html) 区分 AI Core 的 task-based 与 sample-based：后者 `--aic-freq` 是 1–100 Hz；950PR/950DT 的 `--sys-hardware-mem-freq` 对 QoS/SoC 部分可达 10 kHz（100 µs），其余对应项上限仍是 100 Hz；950 的 block-level profiling 走事件路径，全部 AI Core 指标的 100 µs 周期仍待各项核实；NPU 微秒规格按 SKU、指标和工具版本核实，优先复用独立计时器/计数器、就地写批量环缓冲。CPU 侧的 [Grace 硬件 PMU/perf](https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/measuring-performance.html) 也和周期读功耗分开：采样溢出中断和栈回溯本身会抢 CPU。
 
-## 8. 可落地的集群分层与验收
+## 8. 全集群常开低频、局部触发高频并验收
 
-- **常开层（秒级到分钟级）**：DCGM/NVML GPU 状态、DCGM exporter、RoCE 端口/队列与错误滑窗，保持有 drop/gap 指标。存 P95/P99、最大值与覆盖率，不用细时钟虚构「0」。
-- **诊断层（10 ms → 1 ms → 100 µs）**：先固定 NIC/交换机端口、priority、rank、collective 序号，比较流量、CNP/PFC、设备 busy 与 step 抖动。受支持的 Spectrum ports 用 HFT，高频 NIC 先回读 actual period，select 一小批 counters。
-- **局部事件层（10 µs → 1 µs）**：只对几个节点/端口开短时 PM/事件/NCCL channel trace 或交换 ASIC histogram，保留有限的触发前后窗口。对多平面、多轨组网，记录 `rail_id` 与 `plane_id` 各自含义、GPU/NIC/port mapping 和实际路径，不能用一个 port 的证据替全网。
-- **上生产前**：同一模型同一批量依次跑无监控、仅事件、仅 PM/网络和组合开启，至少比较 tokens/s、step p50/p99、CPU core time、PCIe/DMA、buffer overflow、对 clock offset 的残差。对 10 ms/1 ms/100/10/1 µs 候选，检查设备原始时间戳的相邻差值分布、重复时间戳、序号缺口、时钟误差、样本到达延迟；不要把平稳 workload 下两次相同计数值认成缓存。用已知时间、负载强度的脉冲验证短 burst 能否被识别，发布时公开打点定义及误差。示例验收门槛可选「吞吐回退 ≤2%、step p99 回退 ≤5%」，是业务预算，不是 NVIDIA 承诺。
+- **常开层（秒级到分钟级）**：DCGM/NVML GPU 状态、DCGM exporter、RoCE 端口/队列与错误滑窗，同时上报 drop/gap 指标。落盘 P95/P99、最大值和覆盖率；缺失数据标缺口，别补 0。
+- **诊断层（10 ms → 1 ms → 100 µs）**：先固定 NIC/交换机端口、priority、rank 和 collective 序号，对比流量、CNP/PFC、设备忙时和 step 抖动。受支持的 Spectrum 端口用 HFT；高频 NIC 挑一小批计数器，启动后回读 actual period。
+- **局部事件层（10 µs → 1 µs）**：只对少数节点或端口开短时 PM/事件/NCCL channel trace 或交换机 ASIC 直方图，留出有界的触发前后窗口。多平面、多轨组网要记清 `rail_id` 与 `plane_id` 各自含义、GPU/NIC/port 映射和实际路径，避免将单端口证据外推全网。
+- **上生产前验收**：同一模型同一批量依次跑无监控、仅事件、仅 PM/网络及组合全开，至少对比 tokens/s、step p50/p99、CPU core time、PCIe/DMA、buffer overflow 和时钟偏移残差。对 10 ms/1 ms/100/10/1 µs 候选档位，查原始设备时间戳的相邻差值分布、重复时间戳、序号缺口、时钟误差和样本到达延迟；平稳负载下计数值连续相等很正常，还需核对时间戳、差值分布才能判断缓存。注入已知时间和强度的脉冲验证短 burst 识别、公开打点定义和误差界；可用“吞吐回退 ≤2%、step p99 回退 ≤5%”当工程预算门槛，由业务容忍度定，非 NVIDIA 承诺。
 
-最小复现可从 GPU 0、单次约 5 秒、10 µs 配置开始（先用 `--gpu-metrics-set=help` 确认所需硬件指标集合，并确认没有其他 PMU owner）：
+最小验证从 GPU 0、约 5 秒、请求 10 µs 开始，先跑 `--gpu-metrics-set=help` 确认目标硬件指标集合，并确认没有其他工具占用 PMU：
 
 ```bash
 nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none \
@@ -132,6 +133,6 @@ nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none \
   --duration=5 -o gpu-10us ./representative_workload
 ```
 
-这里 100000 Hz 是**请求值**。同一个 workload 先以 10000 Hz 跑参考组，再对 100000 Hz 跑 A/B，读取 trace 实际时间戳和 overflow 后再决定是否尝试 200000 Hz；网络的 1 µs 直方图另做短窗口对照，不将其与 GPU 的逐点样本强行按行 join。
+100000 Hz 只是请求值：同一负载先跑 10000 Hz 基线，与 100000 Hz 对照，查实际 trace 时间戳及 overflow 后决定是否试 200000 Hz。网络的 1 µs 直方图另做短窗口对照，按分布和事件去关联，别强行和 GPU 的逐点样本按行 join。
 
-**最后的设计判断**：对十万卡，不应采购「全量 1 µs 监控」这种没有定义的指标。可验收的需求是**哪些事件在设备侧保留时间戳，哪些状态在本地做 1 µs 量级统计，哪些 10 µs 点必须在短窗口无丢样，以及谁负责把几套时钟对齐**。这四项比把 dashboard 的刷新时间调快更能定位问题。
+十万卡采购应避免无法验收的“全量 1 µs 监控”，改成四项可验证指标：哪些事件在设备侧保留时间戳，哪些状态在本地做约 1 µs 量级统计，哪些 10 µs 逐点指标必须在短窗口内无丢样，以及由谁负责把几套时钟对齐。落实四项，比调快仪表盘刷新率更利于定位问题。
