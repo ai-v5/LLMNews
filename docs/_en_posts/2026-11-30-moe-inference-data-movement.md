@@ -3,7 +3,7 @@ layout: post
 permalink: /en/2026/11/30/moe-inference-data-movement/
 title: "What Makes Frontier MoE Inference Expensive? Kimi K3 from Context and Expert Routing to Rack Interconnects"
 date: 2026-11-30T20:00:00+08:00
-last_modified_at: "2026-11-30"
+last_modified_at: '2026-12-26'
 summary: "A close reading of SemiAnalysis separates Kimi K3's KV capacity, expert memory traffic, and cross-domain communication. Public deployment results help identify when to split prefill and decode or expand a high-speed interconnect domain."
 section: explainer
 label: "Inference systems"
@@ -34,9 +34,11 @@ sources:
     url: "https://arxiv.org/html/2504.02263v2"
   - title: "SemiAnalysis InferenceX, AgentX workload and metric definitions"
     url: "https://inferencex.semianalysis.com/blog/agentx-inferencexv3-does-cuda-moat"
-translated_on: "2026-12-03"
-source_sha256: "a2f215241770755dc0fc8b756434f40754cf8d84f98602e810a83268244a6419"
+translated_on: '2026-12-26'
+source_sha256: c2b62c7a6496a42822039f7eb2008a7d8bf531cfeaa283f4dbf4ca0d580eeb32
+editorial_version: v2
 ---
+
 
 When an agent resumes a 127k-token history, the server may only need to send 1k new tokens through the model. It still has to recover the old state and let those 1k positions attend to relevant history. During subsequent token-by-token generation, long context repeatedly enters the attention critical path. At expert layers each token selects only a few experts. Throughput still depends on how many tokens share each expert's weights in a round and how many assignments the slowest receiving GPU must handle.
 
@@ -44,9 +46,9 @@ This is the most informative distinction in the SemiAnalysis article. **Hardware
 
 Starting from an archived Chinese account published by “6 Dian Guanji” on October 2, 2026, we traced the discussion to the September 21 English original by Tanj Bennett, Bryan Shan, Dylan Patel, and Lynn Shen. We check it against the **Kimi K3** technical report v2 and public implementations. The original Blackwell curves are the authors' simulations. Our capacity and communication numbers are reproducible estimates. The deployment numbers come from NVIDIA's public recipe. We did not independently benchmark GPUs or reproduce the simulator. [English original](https://newsletter.semianalysis.com/p/computation-and-data-movement-for) · [Kimi K3 technical report v2](https://arxiv.org/html/2607.24653v2)
 
-## 1. How can the same 128k input yield three different workloads?
+## 1. Same 128k input, three different jobs
 
-A cold request submits 128k tokens at once. A continuation reuses a 127k cached prefix and adds 1k tokens. One decode step can face an equally long history while advancing each request by a single position. Context length is similar, yet the number of new positions available in parallel differs by orders of magnitude. SemiAnalysis also distinguishes the two decode costs below. [Original discussion of phases](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)
+A cold request sends 128k tokens at once. A continuation reuses a 127k cached prefix and appends 1k new tokens. One decode step can face an equally long history while advancing each request by a single position. Context length is similar, yet the number of new positions available in parallel differs by orders of magnitude. SemiAnalysis also distinguishes the two decode costs below. [Original discussion of phases](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)
 
 | Phase | Main data or computation | Performance variables |
 | --- | --- | --- |
@@ -55,25 +57,25 @@ A cold request submits 128k tokens at once. A continuation reuses a 127k cached 
 | Decode attention | Advances each sequence by one or a few positions and reads request-specific state | Effective scan length, KV precision, sharding, shared-prefix implementation |
 | Decode experts | Dispatches activations at each layer, reads expert weights, retrieves and combines outputs | Actual tokens per expert, busiest rank, exposed time waiting on communication |
 
-With global causal attention, a cached prefix of length `L` and new block of length `m` require roughly `m × L + m × (m + 1) / 2` query–key position pairs for the block. At 127,000 and 1,000 that is still about **127.5 million pairs** per layer, versus **8.1921 billion pairs** for a cold 128,000-token input. Prefix reuse skips the previous 127k queries. New queries still depend on historical keys. Position pairs alone cannot predict HBM bytes or TTFT (time to first token). Tiling, state compression, and parallel partitioning change elapsed time.
+With global causal attention, a cached prefix of length `L` and new block of length `m` require roughly `m × L + m × (m + 1) / 2` query–key position pairs for the block. Plugging in 127,000 and 1,000 leaves roughly 127.5 million pairs per layer; a cold 128,000-token input is about 8.1921 billion pairs. Prefix reuse skips the previous 127k queries. New queries still depend on historical keys. Position pairs alone cannot predict HBM bytes or TTFT (time to first token). Tiling, state compression, and parallel partitioning change elapsed time.
 
 Part of the simulation discussion uses local attention to describe state savings. The model report specifies **24 global MLA layers and 69 KDA layers**. Global MLA still accesses history. KDA can continue from recurrent state. Treating every layer as a long-context full scan overstates KDA cost. Representing the entire model with KDA's fixed state understates MLA's growth. Midfill merits a separate workload and timer. A separate worker pool depends on traffic and handoff costs. [Kimi K3 technical report §2.1, Table 1](https://arxiv.org/html/2607.24653v2)
 
-## 2. When the cache hits, which state did it find?
+## 2. After a cache hit, check which state actually hit
 
 The LMSYS day-zero implementation describes two distinct allocation units. **MLA** appends per token. **KDA** updates working state each step and can safely reuse snapshots at particular prefix positions. A request branching between snapshots can restore the last one and replay the gap. For other models with sliding windows, the required window state must also be available. Count matching prefix tokens, actually recoverable state of each kind, and data already on the target worker separately. [K3 state movement and checkpointing](https://www.lmsys.org/blog/2026-07-27-kimi-k3-day0-support/) · [Unified Radix Cache reuse rules](https://www.lmsys.org/blog/2026-08-11-unified-radix-cache/)
 
-**Capacity estimate.** K3's MLA latent rank is 512 with NoPE. Counting one BF16 compressed vector per layer and position gives `24 × 512 × 2 = 24,576 B/token`, or **24 KiB/token** across 24 layers. At 127,000 positions that is **3.12 GB** of logical MLA data. This counts one copy of that representation. Quantization metadata, alignment, replication, and parallel sharding depend on the backend. LMSYS describes MLA blocks on the order of **27 KB/token** and, at TP=8, KDA state blocks covering 69 layers on the order of **54 MB/request**. Verify the allocation scope of each before adding them as per-GPU usage. [Public checkpoint configuration](https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json) · [LMSYS allocation units](https://www.lmsys.org/blog/2026-07-27-kimi-k3-day0-support/)
+**Capacity estimate.** K3's MLA latent rank is 512 with NoPE. Counting one BF16 compressed vector per layer and position across 24 layers gives `24 × 512 × 2 = 24,576 B/token`, or 24 KiB/token. At 127,000 positions that is **3.12 GB** of logical MLA data. This counts one copy of that representation. Real backends layer quantization metadata, alignment, replication, and parallel sharding on top. LMSYS reports roughly 27 KB/token for MLA blocks and, at TP=8, roughly 54 MB/request for KDA state blocks across 69 layers. Verify the allocation scope of each before adding them as per-GPU usage. [Public checkpoint configuration](https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json) · [LMSYS allocation units](https://www.lmsys.org/blog/2026-07-27-kimi-k3-day0-support/)
 
-**Restore estimate.** If the target lacks all 3.12 GB and the critical path delivers 40 GB/s effective aggregate bandwidth, transferring those logical bytes takes at least **78 ms**. With a compatible reuse layout and only a 1,000-token MLA suffix missing, the same model needs **24.6 MB, about 0.61 ms**. Both exclude KDA snapshots, page tables, queuing, and registration and take no credit for compute overlap. The controllable quantity is missing bytes at the target. Doubling bandwidth saves about 39 ms in the first example. Reusing a resident prefix may remove most of the transfer from the request path.
+**Restore estimate.** If the target lacks all 3.12 GB and the critical path delivers 40 GB/s effective aggregate bandwidth, transferring those logical bytes takes at least **78 ms**. With a compatible layout and only a 1,000-token MLA suffix missing, the transfer drops to 24.6 MB and about 0.61 ms, nearly off the critical path. Both exclude KDA snapshots, page tables, queuing, and registration and take no credit for compute overlap. The controllable quantity is missing bytes at the target. Doubling bandwidth saves about 39 ms in the first example. Reusing a resident prefix may remove most of the transfer from the request path.
 
-A cache may retain several copies. Reserve HBM for data in use or likely to be reused soon, with host memory and remote storage holding colder state. Routing should compare completion times for **waiting for a local hot copy**, **restoring then running**, and **recomputing then running**. Recomputation can start from a shorter available prefix. For SSD or remote DRAM, measure time until state is ready for compute. Mooncake's production experience supports tiering and cache-aware scheduling to increase capacity, with gains depending on workload and reuse. [Mooncake, FAST 2025](https://www.usenix.org/conference/fast25/presentation/qin)
+A cache may retain several copies. HBM holds hot data in use or likely to be reused soon; host memory and remote storage absorb colder state. Routing should compare completion times for **waiting for a local hot copy**, **restoring then running**, and **recomputing then running**. Recomputation can start from a shorter available prefix. For SSD or remote DRAM, measure time until state is ready for compute. Mooncake's production experience supports tiering and cache-aware scheduling to increase capacity, with gains depending on workload and reuse. [Mooncake, FAST 2025](https://www.usenix.org/conference/fast25/presentation/qin)
 
 ## 3. How sparse must experts be before batching loses its benefit?
 
-K3 has **2.78 trillion total parameters and 104.2 billion active parameters**. Each MoE layer selects 16 of 896 routed experts per token, in addition to shared experts. Fewer active parameters reduce ideal compute per token. The number of expert weight sets touched by a whole batch depends on overlapping selections. [Kimi K3 technical report §2.3, Table 1](https://arxiv.org/html/2607.24653v2)
+K3 has 2.78 trillion total parameters and 104.2 billion active parameters. Each MoE layer picks 16 routed experts out of 896 per token, alongside shared experts. Fewer active parameters reduce ideal compute per token. The number of expert weight sets touched by a whole batch depends on overlapping selections. [Kimi K3 technical report §2.3, Table 1](https://arxiv.org/html/2607.24653v2)
 
-For a reproducible baseline, assume each token independently and uniformly chooses `k = 16` distinct experts from `E = 896`. Then `B` tokens touch an expected `E × [1 − (1 − k/E)^B]` distinct experts. Divide total assignments `B × k` by that expectation to approximate the number of tokens over which one weight read is amortized.
+For a reproducible baseline, assume each token independently and uniformly chooses `k = 16` distinct experts from `E = 896`. A batch of `B` tokens hits an expected `E × [1 − (1 − k/E)^B]` distinct experts. Divide total assignments `B × k` by that expectation to approximate the number of tokens over which one weight read is amortized.
 
 | Tokens routed in one layer, B | Expected distinct experts | Total assignments ÷ expected distinct experts |
 | ---: | ---: | ---: |
@@ -85,11 +87,11 @@ For a reproducible baseline, assume each token independently and uniformly choos
 
 Even batching five short-step requests yields little weight reuse. A 1k-token continuation can give Grouped GEMM quite a different workload. For K3 routed experts with `d = 3584` and `m = 3072`, three linear projections at two FLOPs per multiply-add yield about **66.1 MFLOPs/assignment**. Counting only the 4-bit weight payload and ideally reading each expert once per batch gives **16.5 MB/expert**, or about **4 × n FLOPs/B** of weight traffic for `n` tokens assigned to it. Quantization scales, activations, outputs, and rereads lower this arithmetic intensity. Chip cache hits change HBM traffic. [K3 routed expert dimensions and structure](https://arxiv.org/html/2607.24653v2)
 
-Real routing is correlated and uneven. Hotspots can improve reuse for a few experts while overloading a rank. Record per-layer expert histograms, distinct experts per GPU, maximum assignments received per rank, and dispatch/combine tails. Set batching limits using TPOT (average time per output token) and tail inter-token gaps. Speculation changes how many tokens get verified each round. Only accepted tokens belong in effective output throughput.
+Real routing is correlated and uneven. Hotspots raise reuse on a few experts while piling assignments onto one rank. Log four things in production: per-layer expert histograms, distinct experts per GPU, max assignments received per rank, and Dispatch/Combine tail latency. Set batching limits using TPOT (average time per output token) and tail inter-token gaps. Speculation changes how many tokens get verified each round. Only accepted tokens belong in effective output throughput.
 
-A public counterexample shows how deployment shapes small-batch results. MegaScale-Infer pools expert batches from multiple attention instances and overlaps communication with microbatches. On an Ampere cluster with BF16 and a 150 ms TPOT constraint, its 317B Scaled-MoE reported **1.90× decode throughput per GPU** versus TensorRT-LLM. Median input and output were 571 and 159 tokens. Cross-instance aggregation can improve expert reuse. The gain for long-context K3 interaction still needs a matching workload. [MegaScale-Infer v2, §7](https://arxiv.org/html/2504.02263v2)
+A public counterexample shows how deployment shapes small-batch results. MegaScale-Infer pools expert batches across multiple attention instances and hides communication behind microbatches. On an Ampere cluster with BF16 and a 150 ms TPOT constraint, its 317B Scaled-MoE reported **1.90× decode throughput per GPU** versus TensorRT-LLM. Median input and output were 571 and 159 tokens. Cross-instance aggregation can improve expert reuse. The gain for long-context K3 interaction still needs a matching workload. [MegaScale-Infer v2, §7](https://arxiv.org/html/2504.02263v2)
 
-## 4. Choosing a parallelism boundary starts with counting crossings
+## 4. Picking parallelism boundaries starts by counting crossings
 
 | Parallelism | What is split | Communication to account for |
 | --- | --- | --- |
@@ -106,7 +108,7 @@ This gives rack-wide interconnects a concrete role. HGX B200/B300 are eight-GPU 
 
 ## 5. Recalculating the pipeline KV capacity crossover
 
-Put weights and state within the same stage boundary. Let model weights total `W` across `P` pipeline stages. To illustrate the mechanism, assume equal weights and per-token state across stages, counting only the unique physical copy of each logical prefix within a stage. Let `c` denote linear cache bytes per token summed over the model and `U(P)` the deduplicated active state positions retained by this stage. This gives the approximation below.
+Put weights and state inside the same stage budget. Let `W` be total model weights and `P` the number of pipeline stages. To illustrate the mechanism, assume equal weights and per-token state across stages, counting only the unique physical copy of each logical prefix within a stage. Let `c` denote linear cache bytes per token summed over the model and `U(P)` the deduplicated active state positions retained by this stage. This gives the approximation below.
 
 ```text
 stage HBM ≈ W/P + c × U(P)/P
@@ -127,7 +129,7 @@ The original article's **140 GB** follows from `70 kB × 2 million`. For a singl
 
 ## 6. Do simulated Blackwell curves and public K3 tests answer the same question?
 
-The original simulated B200, B300, and GB200 across 16–64 GPU candidates. For 8k/32k cold prefill, the frontier clustered at PP4. On the low-latency side of 127k-hit plus 1k midfill, GB200 included PP1 candidates with TP2/4. High-throughput 8k/32k decode favored wider EP and simpler attention instances. Later figures examine energy, HBM residency, and peak network traffic along these latency–throughput frontiers. Decode energy per 1,000 output tokens and estimated residency of about 80 GB/GPU at most frontier points depend on the simulated workload, capacity, and hardware model. [Original Blackwell simulations, Figures 26–29](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)
+The original simulates B200, B300, and GB200 across 16–64 GPU candidates. Cold 8k/32k prefill frontiers cluster at PP4. On the low-latency side of 127k-hit plus 1k midfill, GB200 surfaces PP1 with TP2/4. High-throughput 8k/32k decode leans toward wider EP and simpler attention instances. Later figures trace energy, HBM residency, and peak network traffic along those frontiers. Decode energy per 1,000 output tokens and estimated residency of about 80 GB/GPU at most frontier points depend on the simulated workload, capacity, and hardware model. [Original Blackwell simulations, Figures 26–29](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)
 
 For a separate reference, NVIDIA's **Dynamo + SGLang Kimi-K3** recipe replays a 15% subset of an agentic trace with synthetic speculative acceptance lengths. The table retains the vendor's metrics. GB300 denotes the Grace Blackwell platform in that recipe. The original separately simulated HGX B300.
 
@@ -138,13 +140,13 @@ For a separate reference, NVIDIA's **Dynamo + SGLang Kimi-K3** recipe replays a 
 | GB300, 2 aggregated workers | 36 | 91.3 | 55.6 | 0.486 s |
 | GB300, 1P1D | 18 | 62.0 | 77.6 | 4.793 s |
 
-All four points use the same K3 generation with different deployments and concurrency. Going from the aggregated to the disaggregated GB200 point raised median user output speed by **about 39%**, multiplied median TTFT by **3.73**, and reduced per-GPU system output by **about 11%**. Concurrency and parallelism changed together. The recipe gives no tails or repeatability intervals for these four rows. The three metrics can move in different directions, but the table cannot isolate the causal effect of KV transfer or validate an entire simulated frontier. [NVIDIA Dynamo recipe and methodology](https://docs.nvidia.com/dynamo/dev/recipes/kimi-k3#performance-results)
+All four rows run the same K3 generation at different parallel layouts and concurrencies. Going from the aggregated to the disaggregated GB200 point raised median user output speed by **about 39%**, multiplied median TTFT by **3.73**, and reduced per-GPU system output by **about 11%**. Concurrency and parallelism changed together. The recipe gives no tails or repeatability intervals for these four rows. The three metrics can move in different directions, but the table cannot isolate the causal effect of KV transfer or validate an entire simulated frontier. [NVIDIA Dynamo recipe and methodology](https://docs.nvidia.com/dynamo/dev/recipes/kimi-k3#performance-results)
 
 Measure energy efficiency by integrating wall power across a consistent sampling boundary and dividing by SLO-compliant requests or output tokens. Include prefill GPUs, decode GPUs, and cache infrastructure. Rated GPU power multiplied by elapsed time is a proxy. For agents, separately count input, newly computed input, cached input, and effective output. Similar total tok/s can hide large differences in user output speed and cost. [AgentX request-level and cache-tier metrics](https://inferencex.semianalysis.com/blog/agentx-inferencexv3-does-cuda-moat)
 
 ## 7. What experiments should guide cluster design?
 
-Compare **aggregated chunked prefill, same-rack P/D disaggregation, and cross-domain P/D disaggregation** in one experiment. DistServe measures goodput under joint TTFT and TPOT targets. Sarathi-Serve shows that aggregated chunking and batching can also control interference. Treat decode attention/FFN separation as a distinct variable. It can add a round trip at every layer and pool expert batches across attention instances. [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin) · [Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal) · [MegaScale-Infer](https://arxiv.org/html/2504.02263v2)
+I would benchmark aggregated chunked prefill, same-rack P/D disaggregation, and cross-domain P/D disaggregation side by side. DistServe measures goodput under joint TTFT and TPOT targets. Sarathi-Serve shows that aggregated chunking and batching can also control interference. Treat decode attention/FFN separation as a distinct variable. Keep decode attention/FFN separation as a separate knob: it can add a round trip every layer in exchange for pooling expert batches across attention instances. [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin) · [Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal) · [MegaScale-Infer](https://arxiv.org/html/2504.02263v2)
 
 | Decision | Minimum meaningful comparison | Observation supporting a change |
 | --- | --- | --- |
@@ -153,6 +155,6 @@ Compare **aggregated chunked prefill, same-rack P/D disaggregation, and cross-do
 | More HBM capacity or bandwidth? | Sweep context length and available KV quota, recording shards, hot GPUs, and restores for the actual layout | More capacity reduces swaps or raises admitted concurrency. If the active set fits and decode saturates bandwidth, bandwidth or backend optimization is likelier to help. |
 | Expand P/D pools? | Fix total resources and SLOs. Sweep arrivals and replay peaks or grouped tool returns. | More requests per second per GPU meet both TTFT and TPOT, with acceptable rejection, P95/P99, and cost |
 
-Stress tests should include synchronized request returns, long outputs monopolizing decode slots, and external cache slowdowns. A ready queue capped only by request count can exhaust staging with long contexts before downstream workers accept them. Set watermarks for **request count, ready state bytes, and downstream capacity** together. Make placement and admission decisions each scheduling step. Scale pools with hysteresis from backlog and service rates over a longer interval. Check for a cycle in which prefill stops dispatching, decode starves, and restores surge again. [SemiAnalysis on scheduling feedback](https://newsletter.semianalysis.com/p/computation-and-data-movement-for) · [Mooncake overload handling](https://www.usenix.org/conference/fast25/presentation/qin)
+Stress tests need synchronized request bursts, long outputs hogging decode slots, and slow external cache restores. Cap the ready queue on request count alone and a wave of long contexts will fill staging before downstream picks them up. A safer design tracks watermarks jointly on request count, ready-state bytes, and downstream free capacity. Handle local placement and admission on every scheduling tick, and scale pools with hysteresis over a window of backlog and service rate. Watch for the classic death spiral: prefill stalls dispatch → decode starves → restores surge all over again. [SemiAnalysis on scheduling feedback](https://newsletter.semianalysis.com/p/computation-and-data-movement-for) · [Mooncake overload handling](https://www.usenix.org/conference/fast25/presentation/qin)
 
-Before purchasing, measure **how active state grows with concurrency, exposed cross-domain communication per step, and completed requests per second per GPU at the latency target**. K3's hybrid state and sparse routing move the inflection points. Identify which one constrains service before adding memory, widening the interconnect domain, or reassigning the same GPUs among phases.
+Before purchasing, measure **how active state grows with concurrency, exposed cross-domain communication per step, and completed requests per second per GPU at the latency target**. K3's hybrid state and sparse routing shift those inflection points. Identify which one constrains service before adding memory, widening the interconnect domain, or reassigning the same GPUs among phases.

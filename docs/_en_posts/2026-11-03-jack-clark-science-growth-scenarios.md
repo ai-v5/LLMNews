@@ -24,11 +24,14 @@ sources:
     url: "https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf"
   - title: "IMF article, October 15, 2026"
     url: "https://www.imf.org/en/blogs/articles/2026/10/15/the-world-cant-afford-to-get-ai-wrong"
-translated_on: "2026-12-03"
-source_sha256: "169f764d46623b5c5b60f2737dfbc1de8f3bb249b1112240503bafd21cca72b9"
+translated_on: '2026-12-26'
+source_sha256: 70f96427f2a7ed2887c345456b80bdc32d973e0f12c04d6c3fa160dd973dfc04
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-On October 17, 2026, Anthropic co-founder Jack Clark argued at the Per Jacobsson Foundation lecture in Bangkok that AI was entering a stage in which it could accelerate scientific progress. Two days later, he published the text in Import AI under a headline declaring that the singularity had begun. [IMF event page](https://www.imf.org/en/meetings/2026/annual/schedule/2026/10/17/per-jacobsson-foundation-lecture-212473) · [Clark’s lecture text](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/)
+
+On October 17, 2026, Anthropic co-founder Jack Clark argued at the Per Jacobsson Foundation lecture in Bangkok that AI was entering a stage in which it could accelerate scientific progress. Two days later, he published the lecture text in Import AI under a headline declaring that the singularity had begun. [IMF event page](https://www.imf.org/en/meetings/2026/annual/schedule/2026/10/17/per-jacobsson-foundation-lecture-212473) · [Clark’s lecture text](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/)
 
 The lecture connects three questions often discussed independently. How do model capabilities enter scientific research? How might expanded research capacity affect economic growth? What should countries build in advance?
 
@@ -36,19 +39,19 @@ The breadth of the argument makes it important to distinguish evidence from inte
 
 Our central judgment is that progress on some research tasks is already significant enough to deserve attention, whatever one thinks of the word “singularity.” The causal steps from scientific task scores to rapid economic growth and recursive self-improvement still need to be demonstrated individually.
 
-## 1. Clark wants to change how we think about the supply of research labor
+## 1. Clark wants to rewrite assumptions about the supply of research labor
 
-The lecture argues that AI’s impact will extend beyond helping developers to science and robotics. Human researchers take years to train, while digital research capacity can scale with computing resources. Clark advocates building power supplies, data centers, experimental equipment, and robots in advance, alongside oversight and restraint in high-risk research and AI development itself. These are his expectations and policy proposals, with outcomes still to be seen. [Lecture text](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/)
+The lecture argues that AI’s impact will extend beyond helping developers to science and robotics. Human researchers take years to train, whereas digital research capacity can scale with compute. Clark advocates building power supplies, data centers, experimental equipment, and robots in advance, alongside oversight and restraint in high-risk research and AI development itself. These are his expectations and policy proposals, with outcomes still to be seen. [Lecture text](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/)
 
 As a growth mechanism, this is more radical than saving employees a few hours.
 
-Ordinary automation improves the efficiency of existing work. If automation reaches R&D, it may affect which tools, materials, drugs, and production methods we will have tomorrow. One raises current output. The other can change the future technological frontier.
+Ordinary automation raises efficiency on existing tasks. If automation reaches R&D, it may affect which tools, materials, drugs, and production methods we will have tomorrow. One raises current output. The other can change the future technological frontier.
 
-A falling cost to copy a research agent does not secure every prerequisite for copying effective research capacity. Direction, reliable material, tools, means of validation, and experimental resources are still necessary. Without more of these complements, additional agents may repeat calculations, generate similar candidates, or lengthen the review queue.
+A falling cost to copy a research agent does not secure every prerequisite for copying effective research capacity. Direction, reliable material, tools, means of validation, and experimental resources are still necessary. Without those complements, spinning up more agents will likely repeat the same calculations, surface similar candidates, and pile up the human review queue.
 
 The more useful question is which parts of scientific labor can already be replicated cheaply and which still determine overall progress. That is closer to industrial reality than asking a single score to say whether AI has surpassed scientists.
 
-## 2. Solving hard problems, conducting research, and improving oneself are different capabilities
+## 2. Four levels of scientific capability, each cleared separately
 
 To interpret the evidence, we distinguish four levels. This is our analytical framework rather than an official classification.
 
@@ -62,11 +65,11 @@ To interpret the evidence, we distinguish four levels. This is our analytical fr
 
 Progress at one level can improve the chances of success at the next without proving that the next has been reached. Clark links these levels into a view of the future. An industry analysis must examine the strength of each connection.
 
-## 3. TheoPhysEval’s 98% matters when read with the experimental conditions
+## 3. TheoPhysEval’s 98%: read the score with the test conditions
 
-TheoPhysEval collected 50 unpublished theoretical physics problems with verifiable answers. With internet access and local tools, GPT-6-Astra with Codex solved 49, and Opus 5.5 with Claude Code solved 46. Without the internet, both solved 46. Each system completed only one full run. Based on API usage, the paper puts Astra’s online run at $116.28, about $2.33 per problem. This excludes costs of the wider research process. [TheoPhysEval paper, sections III and IV](https://arxiv.org/html/2610.16733v1)
+TheoPhysEval collects 50 unpublished theoretical physics problems with verifiable answers. With internet access and local tools, GPT-6-Astra with Codex solved 49, and Opus 5.5 with Claude Code solved 46. Without the internet, both solved 46. Each system completed only one full run. Based on API usage, the paper puts Astra’s online run at $116.28, about $2.33 per problem. This excludes costs of the wider research process. [TheoPhysEval paper, sections III and IV](https://arxiv.org/html/2610.16733v1)
 
-The systems did more than guess among choices. Theoretical physics often requires translating assumptions in the literature into calculations, selecting a method, and running code or symbolic tools. Reliably carrying out such well-defined tasks can change the cost of exploring new directions.
+The systems did more than guess among choices. Theoretical physics routinely turns assumptions from the literature into calculations, picks a method, and runs code or symbolic tools. Reliably carrying out such well-defined tasks can change the cost of exploring new directions.
 
 This is evidence that some expert-level computation is becoming available at scale. It does not support a claim that 98% of physics research can be automated.
 
@@ -78,13 +81,11 @@ The authors express reservations about topic selection, research taste, and adju
 
 **In my view, the nearer-term change is likely to be a redistribution of work within research jobs.** Scientists can try more approaches in parallel on well-defined calculations. Deciding what to compute, spotting errors, and interpreting results become more important. This stage alone could change how scientific organizations work, even with further automation still to come.
 
-## 4. Benchmark curves show progress but cannot set the pace of economic returns
+## 4. Benchmark curves help, but they cannot price the pace of economic payoff
 
-Clark cites evaluations including Humanity’s Last Exam. Anthropic’s official HLE score of 67.7% for Opus 5.5 is a vendor-reported result with tools. [Model release page](https://www.anthropic.com/claude-opus-5-5)
+Clark cites evaluations including Humanity’s Last Exam (HLE). Anthropic’s published HLE score of 67.7% for Opus 5.5 is a self-reported vendor score with tools enabled. [Model release page](https://www.anthropic.com/claude-opus-5-5)
 
-Interpreting it requires five details: dataset version, allowed tools, reasoning budget, scoring method, and who ran the evaluation.
-
-The official HLE site itself updates the evaluation. In September 2026 it released HLE-Diamond to provide a new path as the original dataset approached its noise ceiling. Leaderboard changes need to be read alongside dataset versions and question quality. [HLE official site](https://www.lastexam.ai/)
+Whenever a number like that lands, I ask five things: dataset version, allowed tools, reasoning budget, scoring rules, and who ran it. HLE itself keeps moving. After the original set approached its noise ceiling, the site released HLE-Diamond in September 2026. Leaderboard numbers only make sense next to dataset version and question quality. [HLE official site](https://www.lastexam.ai/)
 
 For industry analysis, benchmark results serve two purposes. They rule out overly pessimistic assumptions when a system can demonstrably perform tasks it could not before. They can also identify which jobs are worth trying first in a pilot.
 
@@ -94,9 +95,9 @@ Rapid research progress can therefore coexist with limited movement in macroecon
 
 ## 5. Read $44.4 trillion alongside all three scenarios
 
-Clark mentions US GDP reaching about $44 trillion by 2030. The associated economic tool’s extreme scenario gives $44.4 trillion in 2025 prices. The other scenarios return $34.1 trillion and $36.3 trillion. The tool treats capability improvement, adoption speed, and autonomous execution as distinct inputs. [Anthropic economic scenarios tool](https://www.anthropic.com/institute/econ-scenarios)
+Clark mentions US GDP possibly reaching roughly $44 trillion by 2030. The associated economic tool’s extreme scenario gives $44.4 trillion in 2025 prices. The other scenarios return $34.1 trillion and $36.3 trillion. The tool separates capability improvement, adoption speed, and autonomous execution as distinct inputs. [Anthropic economic scenarios tool](https://www.anthropic.com/institute/econ-scenarios)
 
-The technical report makes assumptions comparable without assigning probabilities to the three outcomes. Its default scenarios give:
+The technical report makes assumptions comparable without assigning probabilities to the three outcomes. Its default scenarios yield:
 
 | 2030 measure | Modest scenario | Substantial-change scenario | Extreme scenario |
 | --- | ---: | ---: | ---: |
@@ -115,7 +116,7 @@ The unemployment figures need not materialize. They illustrate a mechanism worth
 
 ## 6. The economic model does not generate a research singularity endogenously
 
-The technical report explicitly says that new knowledge does not feed back endogenously into AI capability improvement. The effects of recursive self-improvement are folded into exogenous scenario parameters. By 2030 the increase in labor productivity from the innovation channel is below 1% in every scenario. The model also cannot generate the explosive research feedback found in some other theories. [Technical report, sections 1 and 2.2](https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf)
+The technical report explicitly says that new knowledge does not feed back endogenously into AI capability improvement. The effects of recursive self-improvement are folded into exogenous scenario parameters. By 2030, labor productivity growth from the innovation channel stays below 1% across every scenario. The model also cannot generate the explosive research feedback found in some other theories. [Technical report, sections 1 and 2.2](https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf)
 
 This detail changes how to use $44.4 trillion.
 
@@ -127,7 +128,7 @@ This is not a direct rebuttal of Clark’s scientific judgment. Omitting feedbac
 
 **In my view, future analyses of AI growth should report three things separately: the basis for the capability path, the changes to specific production tasks, and any additional contribution from research feedback.** Mixing them makes it difficult to tell whether a large number comes from new evidence or stronger assumptions.
 
-## 7. The next infrastructure competition may center on validation and translation
+## 7. The next infrastructure race may shift to validation and translation
 
 Clark extends the discussion from computing to experimental facilities. If digital research capacity expands, can the physical world accommodate more candidate discoveries?
 
@@ -141,13 +142,13 @@ Third, **greater parallelism leaves some sequential steps in place.** Certain ex
 
 Fourth, **data infrastructure may gain value.** Researchers need failed experiments, measurement conditions, versions, and sources of error alongside successes. Without reliable aggregation, models may repeatedly invest in similar-looking proposals and organizations may struggle to identify the source of an improvement.
 
-Valuable capabilities may therefore extend beyond foundation models. High-quality experimental data, domain validation tools, accessible research facilities, and organizational skill in bringing discoveries to market may all become important complements. These are directions to observe. They carry no guarantee of returns for any asset class.
+Valuable capabilities may therefore extend beyond foundation models. High-quality experimental data, domain validation tools, accessible research facilities, and organizations able to turn discoveries into products could all become core complements. These are directions to observe. They carry no guarantee of returns for any asset class.
 
-## 8. Sharing digital research capacity depends on access and organization
+## 8. Whether research opportunity spreads or concentrates depends on complements
 
 Making many copies of a model can suggest that research capacity will naturally become widespread. Resource allocation still stands between copying software and equal access to research.
 
-Who can access the most valuable data? Who can use high-quality equipment? Who can independently check the conclusions? Who can afford failed exploration? These conditions determine how much real output the same model capability can produce.
+Who can access the most valuable data? Who can use high-quality equipment? Who can independently check the conclusions? Who can afford failed bets? These conditions determine how much real output the same model capability can produce.
 
 A resource-constrained institution could expand its scope through a powerful computational assistant. It could also lack the experimental capacity to validate its best candidates. A well-resourced institution may connect models, data, and facilities more quickly.
 
@@ -155,17 +156,17 @@ Digital research capacity could thus spread opportunities or concentrate them fu
 
 Education faces a specific question. If routine calculations become almost instantaneous, how will young researchers acquire the judgment to recognize errors? One possibility is to retain training in methods, assumptions, and failed results, and assess delivering an answer separately from explaining the reasons to trust it. This is our educational proposal, still to be tested as a general approach.
 
-## 9. Building ahead and exercising restraint are compatible
+## 9. Building ahead and exercising restraint fit together
 
-Clark argues both for expanding infrastructure and for controlling risk. These goals can coexist because deciding which capabilities to build and deciding which autonomous permissions to grant agents are separate choices.
+Clark calls for scaling infrastructure and controlling risk in the same breath, and the two positions coexist cleanly. Deciding which capabilities to build and deciding which autonomous permissions to grant agents are separate choices.
 
 Improving experimental data, developing validation tools, and training researchers to supervise AI could be valuable across multiple capability trajectories. Delegating authority for experiments or releases with major external impacts requires more specific evidence and arrangements for accountability.
 
 Timing matters. Infrastructure and training require investment in advance. Making that investment does not automatically justify granting high-risk autonomy.
 
-In an official article from the same period, IMF Managing Director Kristalina Georgieva discussed productivity potential, conditions for adoption, and financial stability risks, emphasizing worker support and institutional adaptation. Hosting Clark’s lecture does not imply IMF endorsement of his specific claim that the singularity has begun. [IMF article, October 15, 2026](https://www.imf.org/en/blogs/articles/2026/10/15/the-world-cant-afford-to-get-ai-wrong)
+In an official article from the same period, IMF Managing Director Kristalina Georgieva framed AI around productivity potential, adoption prerequisites, and financial stability risks, centering worker support and institutional adaptation. Hosting Clark’s lecture does not imply IMF endorsement of his specific claim that the singularity has begun. [IMF article, October 15, 2026](https://www.imf.org/en/blogs/articles/2026/10/15/the-world-cant-afford-to-get-ai-wrong)
 
-For industry planning, distinguish which foundational investments are worth making early, which expansions need new evidence of adoption, and which autonomous actions must await stronger validation. That avoids committing to one endpoint while still allowing action under uncertainty.
+For industry planning, split decisions into three buckets: foundational capabilities worth building early, expansions that wait for adoption evidence, and autonomous actions that wait for stronger validation. That keeps teams from betting on one endpoint while avoiding paralysis under uncertainty.
 
 ## 10. Six signals to watch
 
@@ -173,25 +174,25 @@ Testing Clark’s central expectations requires indicators closer to actual work
 
 1. **Reliability on scientific tasks.** Are results stable over repeated runs of one problem and reproducible on new tasks and under changed conditions, beyond a best run?
 2. **Open-ended research ability.** Can agents identify valuable problems, change course effectively after failure, and reduce unproductive exploration?
-3. **Externally confirmed discoveries.** Do candidate conclusions survive independent checks, experimental replication, or review by a relevant professional community?
-4. **Transfer of AI contributions into AI R&D.** Do AI-assisted improvements enter successor systems and consistently shorten development cycles beyond adding code or more experiments?
-5. **Adoption and organizational change.** Do companies and research institutions change their workflows, reduce human review costs, and keep using the results?
-6. **Distribution of gains and risks.** Who benefits from growth, who pays transition costs, and how do access gaps and accountability change?
+3. **Externally confirmed discoveries.** Whether candidate findings pass independent checks, experimental replication, or review by a professional community.
+4. **Actual carryover into AI R&D.** Whether AI-assisted improvements enter successor systems and consistently shorten development cycles, rather than inflating code or experiment counts.
+5. **Adoption and workflow change.** Whether companies and labs reshape workflows, lower human review costs, and keep using the outputs.
+6. **Distribution of gains and risks.** Who captures the upside, who absorbs transition costs, and how access gaps and accountability shift.
 
-These signals need not follow one timetable. Some fields may automate research tasks quickly while others remain constrained by physical experiments and organizational conditions. Local breakthroughs can coexist with slow aggregate progress for a long time.
+These signals need not follow one timetable. Some fields may automate research tasks quickly while others remain constrained by physical experiments and organizational conditions. Local breakthroughs and slow aggregate progress can run in parallel for a long time.
 
-## Conclusion: Breaking a sweeping claim into testable links
+## Conclusion: break a sweeping claim into testable links
 
 Clark poses an important challenge. If AI can meaningfully increase the effective cognitive labor available for research, economic and national planning should reconsider historical assumptions about the growth of scientific capacity.
 
-Moving from that challenge to declaring the singularity underway requires showing how capability crosses open-ended research, external validation, technological diffusion, and self-improvement. Current benchmarks document important progress, and economic scenarios show possible consequences. Neither completes the causal argument on its own.
+Moving from that challenge to declaring the singularity underway requires showing how capability crosses open-ended research, external validation, technological diffusion, and self-improvement. Current benchmarks document important progress, and economic scenarios show possible consequences. Neither side completes the chain on its own.
 
-For industry, the productive response is to expand applications with demonstrated effects while gathering evidence for the links still unestablished. Progress should be measured in validated research contributions, production processes that genuinely improve, and outcomes society can bear and share.
+For industry, the productive response is to expand applications with demonstrated effects while gathering evidence for the links still unestablished. Judge progress by three yardsticks—validated research contributions, production processes that genuinely improve, and outcomes society can bear and share.
 
 ## Primary sources and where to find the evidence
 
 - **Lecture venue.** [IMF event page](https://www.imf.org/en/meetings/2026/annual/schedule/2026/10/17/per-jacobsson-foundation-lecture-212473), October 17, 2026. Scheduled for 15:00–16:15 ICT.
-- **Lecture text.** [Import AI 477](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/), published October 19, 2026. See TheoPhysEval, “Science and growth,” and later passages on infrastructure and governance.
-- **Research evaluation.** [TheoPhysEval, arXiv:2610.16733v1](https://arxiv.org/html/2610.16733v1), submitted October 9, 2026. Sections III, IV, and V cover capability, cost, and limitations respectively.
+- **Lecture text.** [Import AI 477](https://jack-clark.net/2026/10/19/import-ai-477-in-which-i-tell-the-imf-the-singularity-has-begun/), published October 19, 2026. Relevant sections: TheoPhysEval, “Science and growth,” and later passages on infrastructure and governance.
+- **Research evaluation.** [TheoPhysEval, arXiv:2610.16733v1](https://arxiv.org/html/2610.16733v1), submitted October 9, 2026. Capability, cost, and limitations appear in sections III, IV, and V respectively.
 - **Economic model.** [Economic Scenarios for Transformative AI](https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf), September 2026. See sections 1 and 2.2 and Table 3. For dollar levels, see the [scenario tool](https://www.anthropic.com/institute/econ-scenarios).
 - **Evidence limits.** We did not independently replicate the experiments or obtain verifiable official video captions. We therefore give no purportedly precise quotation times from third-party automatic transcripts. We have not examined Clark’s other examples of advances in mathematics, biology, and other areas individually. An example in a lecture should not be mistaken for an independently verified finding.

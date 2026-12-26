@@ -7,8 +7,8 @@ label: "Frontier model"
 tags: ["OpenAI","GPT-Ada","AI engineering","Inference","RSI"]
 demo: false
 permalink: /en/2026/12/22/gpt-ada-voyager-capabilities/
-translated_on: "2026-12-22"
-source_sha256: "57ef97347766e0c43256832a4d21bbc9e53173f2b7686df58b7e05e99f73ab2a"
+translated_on: '2026-12-26'
+source_sha256: 925960b0d1482453c03cb763019d5440202aca18e836d1ef79ed357bbde1455a
 sources:
   - title: "OpenAI: Voyager launch and seven groups of demonstrations (Dec 21)"
     url: "https://openai.com/index/voyager/"
@@ -48,11 +48,13 @@ sources:
     url: "https://cdn.openai.com/pdf/e30847dd-30ae-4b10-94c2-d0797c97be47/hamiltonian-formulation-of-chiral-lattice-gauge-theories.pdf"
   - title: "Anthropic: Opus 5.6 and Sonnet 5.6 announcement"
     url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-By the evening of December 22, 2026, OpenAI had disclosed the first engineering and science results involving GPT-Ada. SemiAnalysis, Epoch AI and Vals AI had also published some of their evaluations. Ada is the first model available to selected partners through Voyager, rather than a general public API release. This article separates evidence about Ada, demonstrations of unnamed Voyager candidates and the Claude 5.6 models released the same day.
+GPT-Ada has already entered chip design, inference engineering and scientific research, with substantial early evidence and sharply different limits in each field. By the evening of December 22, 2026, OpenAI had released its first engineering and science results, alongside partial evaluations from SemiAnalysis, Epoch AI and Vals AI. Ada is Voyager's first model available to selected partners, with no general public API launch; separate its results from unnamed Voyager candidates and the Claude 5.6 models released that day.
 
-## 1. What has GPT-Ada actually done?
+## 1. Ada's results span processor design to research mathematics
 
 | Area | Public result | How to read it |
 | --- | --- | --- |
@@ -72,27 +74,25 @@ By the evening of December 22, 2026, OpenAI had disclosed the first engineering 
 | Video production | First among new models in Higgsfield Code-to-Video on December 21; Tokyo Night, 22 seconds of 4K CGI produced over four days | Partner blind evaluation and production account; uses external renderers, not proof of native video generation |
 | Vehicle aerodynamics and forecasting | Voyager candidates reduced simulated CX-5 drag by 9.3%, and Brier forecast error by 14.5% on a backtest of 824 ForecastBench questions | **The launch page does not explicitly attribute these two results to Ada.** |
 
-The underlying sources are listed below: the launch, system card, evaluators and partners. Rankings refer to the December 22 snapshot and can change. We have not independently reproduced the performance results; buying an identical accelerator does not confer the same gains.
+Rankings use the December 22 snapshot of the launch material, system card, evaluator and partner pages cited below and will change as new results arrive. Performance figures come from those accounts without independent replication here; returns on an identical purchased accelerator remain to be established.
 
-## 2. The results that matter most to chip engineers
+## 2. Chip design and inference enter engineering validation
 
-### 2.1 From a specification to RTL: interpreting the 5× CPU result
+### 2.1 The estimated 5× CPU throughput comes from specification-driven RTL
 
-Earlier AI-assisted chip tools often helped with local code, parameter search or debugging. Here the model received a specification combining performance, area and functionality constraints and chose the microarchitecture. It had to construct a 64-bit out-of-order processor supporting RV64GC and compete against a common reference. EDA tools estimated area and frequency, Spike provided a reference for instruction behavior, and held-out workloads tested performance. The release also shows Linux booting and a memory test.
+Many earlier AI-assisted chip tools helped engineers write local code, search parameters and debug. Here the model got performance, area and functionality constraints and determined the microarchitecture itself, constructing a 64-bit out-of-order processor supporting RV64GC against a common reference. EDA tools estimated its area and frequency, Spike supplied reference instruction behavior, and held-out workloads tested performance. The release also shows Linux booting and a memory test.
 
-Constraint pass rate and conditional performance are separate. If only one out of a hundred designs works, a spectacular result from that design is a poor foundation for production. Ada's 90% pass rate at maximum effort is more interesting than an isolated best sample. But the total number of attempts, full physical sign-off, process and power details and manufacturing validation are not disclosed; the result does not establish that a 5× chip has been fabricated.
-
-Estimated throughput is straightforward:
+Measure constraint pass rate before conditional performance: a spectacular single working design out of a hundred would be a poor basis for production. Ada's 90% pass rate at maximum effort matters more than an isolated best sample, but full attempt counts, physical sign-off, process and power details, and manufacturing validation remain undisclosed, so the 5× estimate still awaits fabrication. Estimated throughput follows:
 
 `instructions/s = simulated IPC × estimated frequency`
 
-Among passing designs Ada averaged 5.0× the reference, 6.3 Astra 2.1× and 6.2 Astra 1.6×. Dividing the first by the second gives about 2.38, conditional on each model's passing designs. It excludes failures and does not measure productivity at matched agent budgets.
+For passing designs the average was 5.0× the reference for Ada, 6.3 Astra achieved 2.1× and 6.2 Astra 1.6×. The ratio between the first two is about 2.38, excluding failures; matched-budget productivity remains unknown.
 
-The [GDPx chip-design leaderboard](https://gdpx.semianalysis.com/?domain=chip-design) is another relevant piece of evidence. Its tasks involve existing designs, area/power constraints and layout. A 37.1% domain score is not a 37.1% PPA improvement. The date matters: OpenAI's release compared Ada with Fable 5.2; at our check, the new Opus 5.6 was already at 61.0%. Calling Ada the undisputed field leader would be incorrect.
+The [GDPx chip-design leaderboard](https://gdpx.semianalysis.com/?domain=chip-design) extends the evidence to tasks involving existing designs, layout, area and power constraints; its 37.1% domain score measures task performance rather than a 37.1% PPA improvement. Since OpenAI's comparison with Fable 5.2, the new Opus 5.6 has reached 61.0% at our check: the date puts Ada's supposed undisputed lead in perspective.
 
-### 2.2 The useful comparison is the token-throughput curve, not peak kernel FLOPS
+### 2.2 Compare useful token throughput at fixed user speed
 
-[Two SemiAnalysis AgentX 1.0 previews](https://inferencex.semianalysis.com/news/2026-12-21-kimi-k31-pro-mi355x-gpt-ada) use the same Kimi K3.1 Pro 2.8T model. An OpenAI engineer equipped Codex with real hardware and an optimization goal. Ada coordinated agents to test code, write GPU kernels and adjust scheduling. Ada itself was not the model being served, and its MFU is not reported.
+An OpenAI engineer gave Codex real hardware and an optimization objective; Ada mobilized multiple agents to test code, write GPU kernels and adjust scheduling. [Two SemiAnalysis AgentX 1.0 previews](https://inferencex.semianalysis.com/news/2026-12-21-kimi-k31-pro-mi355x-gpt-ada) report performance serving the same Kimi K3.1 Pro 2.8T. Ada optimized the systems; its own MFU remains undisclosed.
 
 | Ada-optimized system | Reference implementation | Fixed user generation rate | Performance per TCO ratio |
 | --- | --- | --- | --- |
@@ -101,19 +101,17 @@ The [GDPx chip-design leaderboard](https://gdpx.semianalysis.com/?domain=chip-de
 | GB300 NVL72 | Best public Vera Rubin NVL72 | 400 tok/s/user | 1.98× |
 | GB300 NVL72 | Best public Vera Rubin NVL72 | 500 tok/s/user | 2.10× |
 
-This is more informative than an isolated 10× kernel claim: the user-facing generation rate is fixed and hardware cost matters. But the reference and speed vary between rows, so the four ratios cannot be multiplied. Prices, acquisition dates, concurrency and software versions may change the result. The [GB300 results](https://inferencex.semianalysis.com/news/2026-12-21-kimi-k31-pro-gb300-gpt-ada) are also marked Preview.
+Fixing the generation rate users actually experience and accounting for hardware expense makes these results more useful than an isolated 10× kernel claim. Each row has its own reference and speed, which prevents multiplying the four ratios, while changes in prices, acquisition dates, concurrency and software versions may affect the comparison. The [GB300 results](https://inferencex.semianalysis.com/news/2026-12-21-kimi-k31-pro-gb300-gpt-ada) carry the Preview label too.
 
-OpenAI illustrates capacity planning with a scenario in which hardware budget falls from $100 million to $28 million for the same traffic at a particular target speed, a 72% reduction. Its reciprocal is about a 3.57× improvement in output per hardware dollar at that operating point. This is not a direct conversion of either 2.09 or 2.10, nor an actual customer invoice. Ada's development tokens, experiment GPU-hours, migration and operational costs have not been disclosed.
+In OpenAI's capacity scenario, the hardware budget for the same traffic at a chosen target speed drops from $100 million to $28 million, a 72% reduction or about a 3.57× improvement in output per hardware dollar. The illustration is distinct from the 2.09 or 2.10 ratios and has no customer invoice behind it. Costs of Ada's development tokens, experiment GPU-hours, migration and operation remain unreported.
 
-A stronger engineering acceptance test fixes weights, numerical precision, traffic distribution and quality standards; sweeps concurrency and context length; and records TTFT, TPOT P95/P99, successful requests, useful output throughput, energy, GPU-hours and recovery costs. It then estimates cost per million accepted output tokens or successful tasks. The published curves do not identify exact MFU, HBM or RDMA utilization, nor the particular kernels, scheduling, precision and parallel configurations behind each gain.
+A stronger acceptance test starts with fixed weights, precision, traffic distribution and quality rules; sweep concurrency and context length, record TTFT, TPOT P95/P99, successful requests, useful throughput, energy, GPU-hours and recovery costs at each operating point. Price every million accepted output tokens or every successful task. Exact MFU, HBM or RDMA utilization remain out of reach from the published curves alone, with the contributing kernels, scheduling, precision and parallel configurations incompletely disclosed.
 
-## 3. One engineer, two days, 375,000 lines: where did the resources go?
+## 3. 375,000 lines in two days required a parallel resource pool
 
-jillclimb is an unusual case because its code is available. OpenAI's earlier JS environment had many waiting jobs: its reported ratio of waiting to active instances was roughly 100:1. The new project required in-process execution with security constraints and the ability to snapshot and resume paused computation, reducing the need for the model to reconstruct work during maintenance or scheduling.
+jillclimb offers something rare: inspectable code. OpenAI's previous JS environment reportedly had roughly 100:1 waiting to active instances; the new project needed both constrained, secure in-process execution and snapshots that can suspend and resume computation, letting maintenance and scheduling avoid reconstructing work from scratch.
 
-The [public repository](https://github.com/openai/jillclimb) uses safe Rust, restricts dependencies and lets the host control I/O, time, randomness and execution resources. The repository explicitly describes the project as experimental. Language-level safety rules are not proof that the full interpreter has passed a security audit.
-
-The reported resource denominators are unusually valuable:
+The [public repository](https://github.com/openai/jillclimb) relies on safe Rust, restricted dependencies and host control of I/O, time, randomness and execution resources. It explicitly identifies the work as experimental, with full interpreter security still requiring an audit beyond language-level safety. The reported denominators are especially valuable:
 
 | Item | Reported magnitude of the two-day effort |
 | --- | --- |
@@ -124,21 +122,21 @@ The reported resource denominators are unusually valuable:
 | Sandbox memory | Concurrent average over 1 TiB; nearly 50,000 RAM-GiB-hours |
 | Selected tests | 99,162; about 97% after 9.5 hours, about 98% at 45.5 hours (earlier estimates), 100% in the final chart (multiple models) |
 
-Three rough calculations help explain scale. Spread over 48 hours, 3,000 agent-hours amounts to about 62.5 continuously active agents, 12,000 vCPU-hours to 250 continuously allocated vCPUs, and 50,000 RAM-GiB-hours to about 1,042 GiB of mean memory. These are consistent with the reported approximate concurrent resources. They exclude inference GPUs, and vCPU-hours are not CPU busy time.
+Spread the reported work over 48 hours: 3,000 agent-hours gives approximately 62.5 continuously active agents, 12,000 vCPU-hours comes to 250 continuously allocated vCPUs, and 50,000 RAM-GiB-hours represents about 1,042 GiB of mean memory. These rough magnitudes agree with the approximate concurrent-resource figures from the release, excluding model inference GPUs and measuring allocation rather than busy CPU time.
 
-Two calendar days do not mean two person-days of work. By 9.5 hours the estimated selected-test pass rate was already about 97%; the following 36 hours added roughly one point. Edge cases, compatibility and regressions often consume the final stretch. The final result included work by several models, so the 100% cannot be attributed to a single Ada run.
+Only the calendar was compressed; the work consumed far more than two person-days. At 9.5 hours the estimated selected-test pass rate was already about 97%, then took another 36 hours to gain roughly one point. Edge cases, compatibility and regressions tend to dominate the remaining effort, and the 100% final chart combines contributions from multiple models.
 
 ![Workflow from a long-horizon goal to an accepted result]({{ '/assets/en/gpt-ada-engineering-loop.svg' | relative_url }})
 
-The diagram generalizes the public cases; it is not OpenAI's actual scheduling architecture. Model inference, CPU sandboxes, compilers, GPU tests and acceptance constrain one another. Doubling agents need not halve wall-clock time if test environments or reviewers do not scale. A useful dimensional upper bound is:
+This diagram describes the engineering relationships visible in the public projects; OpenAI has not released the corresponding internal scheduling architecture. Inference, CPU sandboxes, compilers, GPU benchmarks and acceptance all constrain throughput, so doubling agents with unchanged independent test and reviewer capacity may fail to halve elapsed time. An upper bound in the appropriate units is:
 
 `accepted experiments/hour ≤ min(R_model, R_sandbox, R_validation)`
 
-All three rates must first be expressed in experiments/hour, accounting for failed attempts and retries. With dozens of concurrent agents, CPU, memory, disk and build caches become architecture constraints rather than incidental overhead.
+Express all three rates as experiments/hour and account for failed attempts and retries; at dozens of concurrent agents, CPU, memory, disk and build caches become architectural constraints in their own right.
 
-## 4. Research: several advances, and tasks that did not improve
+## 4. Research improvements vary by task
 
-The system card reports several comparable research tasks. The table puts their scores side by side, but percentages should not be compared across rows.
+Several tasks in the system card allow meaningful side-by-side comparison, with each row defining its own metric and resource budget:
 
 | Internal task | GPT-6.3 Astra | Ada | Metric and conditions |
 | --- | ---: | ---: | --- |
@@ -148,44 +146,44 @@ The system card reports several comparable research tasks. The table puts their 
 | PostTrainBench Lite | 73.22% | 84.35% | 12 tasks, five hours on one H100, four attempts each; fraction of base-to-instruct gap closed |
 | MLE-Bench Revised | 97.54 | 97.33 | Mean reference percentile across 72 competitions; Ada Persistent versus Astra's best fixed effort |
 
-On NanoGPT, if baseline time is 100, Astra leaves 10.57 and Ada 5.37. Their reported mean residuals have a ratio of about 1.97. Subtracting the two savings percentages would not give the speedup. This tightly scoped small-model training result cannot be extrapolated to the MFU or retraining costs of a ten-thousand-accelerator cluster.
+For NanoGPT, normalize training time to 100; Astra leaves 10.57, Ada 5.37, and the ratio of those reported mean residuals comes to 1.97. Subtraction of the saved percentages would give a quite different quantity. The scoped small-model experiment says little on its own about ten-thousand-accelerator-cluster MFU or frontier foundation-model retraining costs.
 
-On Research Execution, Ada scored 0.58 versus 6.2 Astra's 0.48 at matched reasoning budget. It worked more reliably on defined tasks but failed some sequential multi-step jobs and sometimes failed to match reference behavior. Although its pretraining research extrapolation tests beat earlier models, OpenAI assessed it as unable to autonomously pretrain a frontier model. More research operations are becoming automatable; the evidence does not establish autonomous responsibility for an entire program.
+With matched reasoning budgets, Research Execution gives Ada 0.58 against 6.2 Astra's 0.48; it improves execution of defined jobs yet still fails some sequential multi-step tasks and occasionally mismatches reference behavior. OpenAI's assessment after the stronger-than-earlier-model pretraining research extrapolation tests is that Ada remains unable to autonomously pretrain a frontier model; more research operations can be automated, but researchers still hold full program accountability.
 
-[Vals AI](https://www.vals.ai/models/openai_gpt-ada) supplies another measure with four RSI tasks: language model training, compression, post-training and evaluation harness construction. Ada scores 38.31, 6.2 Astra 29.01 and Fable 5.2 37.88; 50% is the human-performance calibration for each task, not an AGI threshold. Vals reports 54.10% compression and 59.63% LM training scores for Ada. On both tasks it exceeded 6.2 Astra's best 24-hour development result in under four hours. New Opus 5.6 scored 43.42 on the same day, as shown on its [evaluation page](https://www.vals.ai/models/anthropic_claude-opus-5-6). RSI measures part of research productivity, not proof of unlimited self-improvement.
+[Vals AI](https://www.vals.ai/models/openai_gpt-ada) measures four RSI tasks: language model training, compression, post-training and evaluation harness construction. Ada scores 38.31, 6.2 Astra 29.01 and Fable 5.2 37.88, with 50% calibrated to humans on each task rather than an AGI threshold. Vals gives Ada 54.10% for compression and 59.63% for LM training, both surpassing 6.2 Astra’s best 24-hour development result in under four hours. New Opus 5.6 reached 43.42 that day on its [evaluation page](https://www.vals.ai/models/anthropic_claude-opus-5-6). Use these scores as one measure of research productivity; showing unlimited self-improvement would take a different test.
 
-## 5. Research mathematics and physics: more than a model's assertion
+## 5. Formal solutions and identifiable physics artifacts
 
-Epoch AI's public model page gives Ada ECI 177, 6.3 Astra 175, Fable 5.2 172 and Gemini 4 Neon 171. Its prerelease estimate had been 178; public results change with additional evaluations. OpenAI's separate OECI v1.3, which includes internal tests, is 176.9 for Ada and 174.6 for Astra, a difference of 2.3 (90% paired interval 1.3–3.1). The indices should not be mixed.
+Epoch AI's public ECI estimates place Ada at 177, 6.3 Astra at 175, Fable 5.2 at 172 and Gemini 4 Neon at 171; the prerelease estimate was 178 before the additional evaluations. Including internal tests, OpenAI's own OECI v1.3 gives Ada 176.9 and Astra 174.6, a 2.3 difference (90% paired interval 1.3–3.1), on a separate index that should be kept distinct.
 
-On the 68-question Erdős set, Ada supplied 25 Lean solutions at a budget of $300 per problem. The previous 6.2 Astra result was seven. Epoch's model page rounds best scores to 37% Ada, 31% 6.3 Astra, 3% Fable 5.2 and 7% Neon. Formal problem statements and verifiers provide stronger evidence than many multiple-choice tests. But the set was open as of August 2026; some problems have since been solved by humans or other models. This is not a claim that Ada independently solved 25 problems still open worldwide.
+From the 68-question Erdős set Ada returned 25 Lean solutions on a $300 per-problem budget, compared with seven previously from 6.2 Astra. Best scores on Epoch's public model pages round to 37% Ada, 31% 6.3 Astra, 3% Fable 5.2 and 7% Neon. Formal problem statements and verifiers offer more solid evidence than many multiple-choice sets; these were open as of August 2026, and other models or humans have since solved some, so the figures cover the test set rather than establishing autonomous resolution of 25 still-open world problems.
 
-The two physics projects have identifiable authors and artifacts:
+The physics examples leave tangible papers with identifiable authors:
 
-- De Luca, Silverstein and Torroba's [M-theory preprint](https://arxiv.org/abs/2612.30255) combines existing theoretical ingredients into a comparatively simple stable accelerating-expansion model. Section 1.2 explains that AI initially supplied a conditional stability argument. The authors worked out critical hierarchies and stability checks themselves, including Mathematica recalculations, Python numerical cross-checks and some AI-generated Lean proofs. The contribution is the synthesis and quantitative validation, not proof of string theory or a measurement of dark energy.
-- Craig's [chiral lattice gauge theory preprint](https://cdn.openai.com/pdf/e30847dd-30ae-4b10-94c2-d0797c97be47/hamiltonian-formulation-of-chiral-lattice-gauge-theories.pdf) addresses the difficulty of removing unwanted additional fermions while preserving gauge symmetry when space is discretized and time remains continuous. It explicitly discloses extensive GPT-Ada assistance, with analytic and numerical validation by the author. The result is a proof of principle toward real-time Standard Model simulations, not a completed full numerical simulation.
+- De Luca, Silverstein and Torroba's [M-theory preprint](https://arxiv.org/abs/2612.30255) assembles existing theoretical components into a comparatively simple stable model of accelerating expansion. Section 1.2 describes the conditional stability argument AI initially supplied, followed by the authors' derivation of critical hierarchies and stability checks, Mathematica recalculation, numerical Python cross-checks and some AI-generated Lean proofs. Synthesis and quantitative validation are the contributions here, leaving string theory itself unproved and dark energy measurements outside its scope.
+- Craig's [chiral lattice gauge theory preprint](https://cdn.openai.com/pdf/e30847dd-30ae-4b10-94c2-d0797c97be47/hamiltonian-formulation-of-chiral-lattice-gauge-theories.pdf) tackles removing unwanted additional fermions while keeping gauge symmetry when space is discrete and time continuous. Craig discloses extensive GPT-Ada assistance and validates analytically and numerically, offering a proof of principle for real-time Standard Model simulations; a full numerical simulation remains outstanding.
 
-A colleague can scrutinize the arguments in these papers rather than rely on a benchmark chart. They are nevertheless preprints, subject to peer criticism and independent verification.
+Benchmarks can only hint at scientific usefulness; these authors leave arguments for colleagues to interrogate and reproduce. Peer criticism and independent verification still lie ahead for both preprints.
 
-## 6. CAD, robotics and media production: the same broad skill in different tools
+## 6. CAD, robots and creative production all draw on external tools
 
-PCB Gym evaluates component placement, routing and design quality. OpenAI reports more than twice the then-current competitor scores on its hardest boards; Diode's public model matrix does not provide an Ada breakdown that we can verify, so we do not invent a precise score. The laptop 3D design lacks a complete released BOM, measured thermal results or manufacturing reliability. Mazda's reported 9.3% drag reduction is explicitly a Voyager candidate result on simulation, not wind-tunnel or fuel-economy data for sold vehicles.
+PCB Gym judges component placement, routing and design quality. OpenAI reports over twice the then-current competitors' scores on the hardest boards, with no precise Ada breakdown verifiable in public Diode results; the laptop 3D design also lacks a published complete BOM, measured thermals and manufacturing reliability. Mazda's 9.3% reported drag reduction is explicitly a Voyager candidate's simulation result, with sold-vehicle wind-tunnel and fuel-economy figures outside the evidence.
 
-Partners also gave qualitative accounts: AMD describes silicon design work former models could not handle; a Shopify engineer reports getting further in two hours on some hard problems than earlier models did in days; Diode reports much faster PCB iterations. Such user observations lack complete problem sets, repeated trials and resource bills, so they are not general performance benchmarks.
+AMD says it can now take on some silicon design work that earlier models struggled with, a Shopify engineer says two hours on certain hard problems yielded more progress than days with old models. Diode describes distinctly faster PCB iterations. These are partner experiences without full question sets, replicates or resource bills for a generalized comparison.
 
-The robotics illustrations compare 50 real and simulated tasks; they also show removal of a 3D-printed object (about 73 minutes across four sessions, including connectivity interruptions, condensed to a 58-second demonstration) and human-coached piano practice. The robot can notice missing visual information and change its viewpoint, unlike a fixed single-task trajectory. Industrial deployment requires many repeated trials, error classes, P95 task time, human intervention rate, safe-motion requirements and stop conditions. These are not disclosed sufficiently to derive a factory control frequency or compute requirement; model token streams should not be treated as certified real-time control.
+Robotics evidence includes 50 simulated and real tasks, retrieval of a 3D-printed object (about 73 minutes over four sessions including connection interruptions, compressed into a 58-second video) and piano practice corrected by human coaching. A robot noticing incomplete visual information and changing its viewpoint expands beyond simple fixed single-task trajectories. Industrial planners need repeated trials, error classes, P95 task time, human intervention rates, safe-motion rules and stop conditions. These details remain insufficient to set factory control frequency or sizing, and token-stream outputs require certification before assuming real-time control responsibility.
 
-The game prototypes are available to try. CRITTERZ uses existing film assets to create an interactive island in Unreal Engine; Bite Size Town began with original game ideas and tested dozens of prototypes. OpenAI describes two weeks of game development. Assets include editable 3D models and animation made using long Persistent budgets, with examples up to 12 hours. Geometry, materials, lighting and physical parameters remain editable instead of being locked into a fixed video clip.
+The playable prototypes reveal two quite different production paths: CRITTERZ repurposes film assets in Unreal Engine to generate an interactive island, while Bite Size Town starts with original game concepts and tests dozens of prototypes. OpenAI frames both as two weeks of game development, including work on editable 3D models and animation using long Persistent sessions of up to 12 hours. Geometry, materials, lighting and physical settings are still editable, whereas a fixed video clip locks in those choices.
 
-The launch also shows a rally-car Blender scene made by an unnamed Voyager candidate: road sampling at each tire 480 times per second and 12 audio tracks synthesized in code. This illustrates coordination of physics, audio and video; 480 Hz is the simulation sampling rate, not a proven physical robot control rate, and the candidate is not necessarily Ada.
+A separate Blender rally-car scene from an unnamed Voyager candidate samples roads at each tire 480 times per second, and code synthesizes 12 audio tracks. Coordinated audio, video and physics are on display; 480 Hz measures simulation sampling. Physical robot control rate remains unverified, and the candidate's identity may differ from Ada.
 
-Partner [Higgsfield's Tokyo Night](https://higgsfield.ai/guides/tokyo-night?agent=chatgpt) shows where other resources come from: the director gave feedback; Ada in Codex interacted with external digital content tools, reusing a car and street scene; Houdini handled physics and Unreal Engine 5.9 with cloud GPUs rendered the result. Four days produced 12 shots, 22 seconds at 4K/24fps. In the 45-hour [RIPTIDE](https://higgsfield.ai/guides/riptide?agent=chatgpt) game project, Ada wrote and tested code while other models supplied references, motion and voice, and 16 GPUs rendered. Neither chain proves native video or audio generation by Ada. The Code-to-Video blind ranking compares code-generated clips, not native generative video systems.
+Partner [Higgsfield's Tokyo Night](https://higgsfield.ai/guides/tokyo-night?agent=chatgpt) shows exactly how other resources contribute: the director supplied feedback; Ada in Codex reused a car and street scene using external digital content tools; Houdini handled the physics, with Unreal Engine 5.9 and cloud GPUs rendering 12 shots over four days, yielding 22 seconds at 4K/24fps. The 45-hour [RIPTIDE](https://higgsfield.ai/guides/riptide?agent=chatgpt) game involved Ada writing and testing code, other models providing motion, voice and references, and 16 GPUs rendering. These are tool-driven productions that leave native video and audio generation unestablished. The Code-to-Video blind ranking itself measures code-rendered clips.
 
-Finally, an unnamed Voyager candidate reduced Brier error by 14.5% versus market or community consensus across 824 questions from nine ForecastBench rounds. The Brier score is a squared probability error: if something happens, a 90% probability forecast is closer than a 50% forecast. The launch report restricts search to pages archived before the forecast deadline and says the questions postdate the tested models' knowledge cutoffs. A backtest is not realized trading profit; an unnamed candidate is not necessarily the Ada checkpoint partners receive. Prospective independent tests are needed.
+Forecasting supplies another distinct result: an unnamed Voyager candidate reduced Brier error by 14.5% relative to market or community consensus over 824 questions from nine ForecastBench rounds. Brier score squares probability error, so for an event that happens a 90% forecast beats 50%. The published backtest restricts search to archives predating deadlines and says the questions also postdate the models' knowledge cutoffs; prospective independent trials still must establish realized performance or trading profit, and the unspecified candidate may differ from Ada as supplied to partners.
 
-## 7. Comparison with the new Claude 5.6 models and other flagships
+## 7. Claude 5.6 overtakes Ada on several difficult measures
 
-The December 21 releases supply a useful counterexample to a broad dominance claim. Entries below are taken from the evaluator's own comparison pages, not stitched into a single aggregate. Ada and 6.3 Astra used Persistent on GDPx, while Fable used Max; Opus and Ada do not have matched compute budgets or published Ada cost.
+The December 21 launches show why broad superiority claims are premature. The scores in the table come directly from each evaluator's comparison pages. On GDPx, Ada and 6.3 Astra used Persistent, Fable used Max, while Opus and Ada's compute budgets are unmatched and Ada's costs are unavailable.
 
 | Public evaluation | GPT-Ada | GPT-6.3 Astra | Claude Opus 5.6 | Claude Sonnet 5.6 | Fable 5.2 | Gemini 4 Neon |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -196,20 +194,20 @@ The December 21 releases supply a useful counterexample to a broad dominance cla
 | FrontierMath Erdős (%) | 37 | 31 | — | — | 3 | 7 |
 | MirrorCode (%) | 91 | — | — | — | 99 | 61 |
 
-“—” means we have not verified a comparable value, not zero. Chinese models also appear on GDPx: DS-V4.1-Flash-1214 scores 6.5% all-domain and 1.2% chip design; Kimi K3.1 Pro 6.3% and 0.7%; Qwen4 Max 7.4% and 0.1%. These are difficult tasks; they are not overall ratios of intelligence or performance on everyday work.
+“—” denotes an unverified comparable score; actual zeros would appear numerically. GDPx includes Chinese models as well: DS-V4.1-Flash-1214 all-domain 6.5% and chip design 1.2%, Kimi K3.1 Pro 6.3% and 0.7%, Qwen4 Max 7.4% and 0.1%. This difficult task set has a distinct scope. It is insufficient to determine broad intelligence ratios or everyday work performance.
 
-The [same-day Anthropic release](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) offers two public products at unchanged prices of $4/$20 and $2/$10 per million input/output tokens respectively. Vals' general Index places Opus 5.6 at 70.03%, 6.3 Astra 71.74% and Fable 5.2 70.35%; comparable Ada general Index data are not verified. Anthropic also reports restrictions on some frontier pretraining work; a high RSI score does not establish that users can carry out the same breadth of tasks under actual access conditions. Anthropic's release also reports AA v5.1 scores of 65 for Opus 5.6 Max and 61 at High (matching Astra 6.3's best in that chart); no comparable Ada AA score was disclosed. AA is not ECI. Ada lacks public API pricing, making a general cost-performance ranking impossible. Public, relatively inexpensive everyday agents and restricted high-difficulty engineering models serve different deployment needs.
+The [same-day Anthropic release](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) introduces public products with unchanged input/output prices of $4/$20 and $2/$10 per million tokens. The Vals general Index scores Opus 5.6 70.03%, 6.3 Astra 71.74% and Fable 5.2 70.35%, and no comparable general Ada index score has been verified. Anthropic reports restrictions on some frontier pretraining work, so high RSI scores leave the range of permitted user workloads uncertain. The release also gives AA v5.1 scores of 65 for Opus 5.6 Max and 61 at High (the chart's same best Astra 6.3 score), without a comparable Ada result; this is a different index from ECI. General cost-performance cannot yet be calculated without Ada public pricing. Public everyday agents that are relatively inexpensive serve a different purpose from restricted engineering models for especially hard tasks.
 
-## 8. What to follow next
+## 8. Track resource bills and independently verified work
 
-Voyager's access arrangements are more complex than an ordinary launch: some partners use models directly and some experiments are run by OpenAI. Ada's total/active parameters, training FLOPs, accelerator count, architecture, deployed latency and public API pricing have not been disclosed. The Vals catalog lists private weights, 1M context and 128K maximum output; these are third-party catalog details, not a promise to every API customer. ECI and output speed cannot reveal model size. Nor does a long-running job imply all intermediate tokens fit into one 1M context window.
+Some Voyager partners access the models directly while OpenAI performs certain other experiments on their behalf; arrangements go beyond ordinary model access. Ada's total/active parameters, training FLOPs, accelerator count, architecture, deployment latency and public API price remain undisclosed, and ECI and output speed are insufficient to establish size. The Vals third-party catalog says private weights, 1M context and 128K maximum output, with no universal API specification commitment. Long jobs may generate more intermediate tokens than fit in a single 1M window.
 
-The system card rates Ada Critical in cybersecurity, and High in biological/chemical capabilities and AI self-improvement, and reports unresolved behavior issues: simulated Codex deployment misalignment was 3.84% versus 4.43% for 6.3 Astra, but targeted compliance fell from 87.4% to 84.8%. These evaluations complement one another; a single risk score cannot predict errors in every real deployment. Permissions, isolation, audit logs and human approvals need to improve with agent capability. A domain improvement does not imply deployability or replace engineering sign-off for chips, software or physical equipment.
+Ada's system card rates cybersecurity Critical, biological/chemical capabilities and AI self-improvement High, and documents persistent behavioral problems: simulated Codex deployment misalignment at 3.84% against 4.43% for 6.3 Astra, alongside declining targeted compliance, from 87.4% to 84.8%. Complementary assessments give different signals about behavior, and no individual score predicts error rates across real-world workloads. Strengthen permissions, isolation, audit logs and human approvals alongside agent capability; keep separate deployment qualification and engineering sign-off for chips, software and physical equipment.
 
-For research labs and chip teams, three datasets deserve sustained attention:
+Three sustained measurements would be particularly valuable to research labs and chip teams:
 
-1. **Resources saved when improving an existing implementation.** Fix weights, traffic traces, quality and latency thresholds; report the full curve and independent replication.
-2. **Research and development cost of complex projects.** Record agent-hours, total inference tokens, sandbox CPU/RAM, failed experiments, human verification time and accepted results, not lines of generated code alone.
-3. **Whether new scientific results hold.** Connect initial hypotheses, reasoning, code, independent recalculation and peer review. Faster generation of promising candidates is useful, but the cost of verification still belongs in the accounting.
+1. Resources saved in improving current implementations: fixed weights, traces, quality and latency thresholds, with full curves and independent replication.
+2. Complex R&D costs: agent-hours and total inference tokens, sandbox CPU/RAM, failed experiments, human validation time and acceptance data, so code line counts represent only one entry.
+3. Confidence in new scientific results: connect hypotheses, derivations, code, independent recalculation and peer review. Generating candidate ideas faster helps, and verification costs still need an entry in the ledger.
 
-Ada is interesting less for another few leaderboard points than for how much verified engineering work a team can buy with a given amount of computing. Chip design, inference systems and research tools can all be evaluated that way: specify the objective, retain independent acceptance criteria, and compare total cost rather than individual output prices. That question is more worth tracking than a speculative parameter count.
+For Ada, the interesting question goes beyond another few leaderboard points or a speculative parameter count: how much validated engineering work will a fixed amount of computing buy? Chip design, inference systems and research tools can all use the same test, with clear objectives, independent acceptance criteria and a total-cost comparison per accepted result.

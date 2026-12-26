@@ -23,11 +23,14 @@ sources:
     url: "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/README.md"
   - title: "腾讯云 TokenHub 中国站价格"
     url: "https://cloud.tencent.com/document/product/1823/130055/"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-**混元 Hy4 Flash 真正值得跟进的是，它同时改了专家计算、长上下文状态和生成长度。** 腾讯披露 224B 总参数、12B 激活、其中 64B 是 Engram，称 KV cache 降至 Hy4 的 1/6。这个比例说明的是缓存容量，不代表 HBM 流量、首 token 延迟或成本也都缩到 1/6。和另外三家对照，DeepSeek 把 prefill 与 decode 的激活规模拆成 8B 和 16B；GLM 把大部分层改成固定大小的线性注意力状态；Kimi 也走混合注意力，但把节省下来的预算用于 2.8T / 104B 的旗舰路线。
 
-截至 2026 年 11 月 18 日，三款混元中只有 **Hy4 Preview** 有可下载的官方权重和逐层配置。正式版与 Flash 的 API 已上线；腾讯宣布发布或计划开源，但本文未发现两款的可下载官方权重、逐层配置或 Flash 完整技术报告。下文把可复算的规格与厂商声明分开，不用 Preview 的细节填正式版或 Flash 的空格。
+混元 Hy4 Flash 最值得盯的点在于它同时动了三刀：专家计算、长上下文状态和生成长度。腾讯公布的规格是 224B 总参数、12B 激活、其中 64B 为 Engram，KV cache 降到 Hy4 的 1/6。这个比例说明的是缓存容量，不代表 HBM 流量、首 token 延迟或成本也都缩到 1/6。放到横向对比里看，另外三家的解法很清楚：DeepSeek 把 prefill 和 decode 激活参数拆成 8B 和 16B；GLM 把大多数层换成固定大小的线性注意力状态；Kimi 同样用混合注意力，把省出来的预算砸进了 2.8T / 104B 的旗舰规模。
+
+截至 2026 年 11 月 18 日，三款混元中只有 **Hy4 Preview** 有可下载的官方权重和逐层配置。正式版和 Flash 都已上 API，腾讯也预告了开源计划，但两者的官方权重、逐层配置以及 Flash 的完整技术报告都尚未放出下载。下文把可复算的规格与厂商声明分开，不用 Preview 的细节填正式版或 Flash 的空格。
 
 ## 六款模型放在同一张表里
 
@@ -40,11 +43,11 @@ sources:
 | **GLM-5.3-Flash** | 320B / 18B 激活 | 45 层 = 34 KDA + 11 DSA；前 3 层 dense，288 路由专家选 8；4 路 mHC | 1M；智谱 API 支持图像与视频等输入 | MIT；[FP8](https://huggingface.co/zai-org/GLM-5.3-Flash)、[BF16](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) |
 | **Kimi K3.1 Pro** | 2.8T / 104B 激活 | 93 层 = 69 KDA + 24 Gated DSA；LatentMoE，896 路由专家选 16、另加 2 共享；401M 视觉编码器 | 1,048,576；原生多模态 | [MXFP4 权重 / MXFP8 激活](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)；Kimi K3.1 Pro 自有许可证 |
 
-首发时间属于不同版本：混元 Preview 8 月 28 日、正式版 11 月 4 日、Flash 11 月 16 日。DeepSeek 的 V4.1 架构是 [9 月 10 日](https://api-docs.deepseek.com/news/news260910/)公布，10 月 17 日[更新权重与后训练](https://api-docs.deepseek.com/news/news261017/)。GLM 指 8 月 26 日发布的 **5.3-Flash**，不是旗舰 5.3 或更快的 FlashX。Kimi K3.1 Pro 于 10 月 24 日首发，官方权重随后公开；本文价格用标准档，不是 K3，也不是 HighSpeed API。
+各家首发时间分布在不同月份：混元 Preview 在 8 月 28 日，正式版在 11 月 4 日，Flash 在 11 月 16 日。DeepSeek V4.1 架构于 [9 月 10 日](https://api-docs.deepseek.com/news/news260910/)公布，10 月 17 日[更新权重与后训练](https://api-docs.deepseek.com/news/news261017/)。GLM 这里取 8 月 26 日发布的 5.3-Flash（与旗舰 5.3 和更快的 FlashX 区分）。Kimi K3.1 Pro 于 10 月 24 日首发，官方权重随后公开；本文价格用标准档，不是 K3，也不是 HighSpeed API。
 
-## 混元三版：从可复现的架构到可见的产品取舍
+## 混元三版：可复算架构与产品取舍
 
-**Preview 可以算到每层。** [公开配置](https://huggingface.co/tencent/Hy4-preview/blob/main/config.json)给出 hidden 6144、专家中间维度 2048，Q/KV latent 秩 2048/512，64 个注意力头。Gated DSA 的 indexer 用 32 个 128 维 query head 对历史位置筛选，注意力每个 query 取最多 2048 个位置；IndexCache 则把选出的索引跨层复用，减少部分层重复打分。它减的是**重算索引**，不是把每层 MLA 的历史 K/V 都缩成只存 2048 个位置。长上下文瓶颈至少有三项：要留存多少位置、索引要扫多少历史、选中位置如何从 HBM 读取。4 路 iHC 多了残差状态和层间混合；权重压缩和投机解码也不会消掉这部分成本。
+Preview 的账可以算到每一层。[公开配置](https://huggingface.co/tencent/Hy4-preview/blob/main/config.json)显示 hidden 6144、专家中间维度 2048、Q/KV latent 秩 2048/512，共 64 个注意力头。Gated DSA 的 indexer 用 32 个 128 维 query head 筛选历史位置，注意力每个 query 最多读取 2048 个位置；IndexCache 把选出的索引跨层复用，省下部分层重复打分的算力。这里省掉的是索引重算，每层 MLA 仍要留存全量历史 K/V，并非只存 2048 个位置。真要把长上下文跑快，至少得同时压住三项：留存位置数、indexer 扫描历史的长度、选中位置从 HBM 读回来的带宽。另外 4 路 iHC 增加了残差状态和层间混合开销，权重压缩和投机解码碰不到这部分。
 
 一个可复算的容量例子：仅对 Preview 的 MLA 主缓存，按每层每 token 一个 512 维 KV latent 加 64 维 RoPE key、均用 BF16，不做复制，逻辑容量为 `78 × (512 + 64) × 2 = 89,856 B/token`；1,048,576 token 约 **87.75 GiB/序列**，不含 indexer、page 元数据、对齐和工作区。这是单副本全层的逻辑预算，不是单卡、不是实际后端的 HBM 占用。DSA 稀疏选择和 indexer 复用不能直接拿来除掉这个容量，除非部署实现改变缓存表示或留存规则。
 
@@ -60,11 +63,11 @@ sources:
 
 **GLM-5.3-Flash 把增长型 KV 限定在少数层。** [官方配置](https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/config.json)是 34 KDA + 11 DSA，hidden 4096；DSA 的 KV latent 为 512、索引 Top‑2048，并配置 index pooling。KDA 用随序列更新的递归状态，decode 时每序列的该部分状态不随历史长度线性增长；但短序列高并发下，状态读写、并行复制和 chunk/prefill 内核都可能主导。衡量该方案不能只看“每 token KV”，至少要保留 **每序列固定状态 + 每 token 增长状态** 两个桶。[智谱 API 文档](https://docs.z.ai/guides/vlm/glm-5.3-flash)还规定有思考强度档，比较时需要固定档位。
 
-**Kimi K3.1 Pro 验证了同类方法在旗舰规模上的用途。** 相比 K3，69 层 KDA 保留，原有的 24 层 Gated MLA 改为 Gated DSA；Top‑2048 约束选中值的读取，但可能仍需做索引打分。896 选 16 + 2 shared、专家 latent 3584、FFN 中间维 3072。大批量时触及的不同专家数会迅速增加，单 token 只用 104B 并不能推出整副本只读 104B 权重。模型公开的是通过量化感知训练得到的低精度权重；即便 MXFP4，2.8T × 0.5 B ≈ **1.4 TB** 也只是所有参数理想 4-bit 裸值预算，不是实际文件体积或运行时显存。[月之暗面技术文章](https://www.kimi.com/en/blog/kimi-k3-1-pro)披露 K3.1 Pro 自 K3 出发做大规模联合 RL，适合用作质量上限参照，不该作为 Flash 的同价位对手。
+**Kimi K3.1 Pro 验证了同类方法在旗舰规模上的用途。** 相比 K3，69 层 KDA 保留，原有的 24 层 Gated MLA 改为 Gated DSA；Top‑2048 约束选中值的读取，但可能仍需做索引打分。MoE 部分是 896 选 16 加 2 个共享专家，专家 latent 3584，FFN 中间维 3072。大批量时触及的不同专家数会迅速增加，单 token 只用 104B 并不能推出整副本只读 104B 权重。模型公开的是通过量化感知训练得到的低精度权重；即便 MXFP4，2.8T × 0.5 B ≈ **1.4 TB** 也只是所有参数理想 4-bit 裸值预算，不是实际文件体积或运行时显存。[月之暗面技术文章](https://www.kimi.com/en/blog/kimi-k3-1-pro)披露 K3.1 Pro 自 K3 出发做大规模联合 RL，适合用作质量上限参照，不该作为 Flash 的同价位对手。
 
 ## 在同一个 API 平台算账
 
-下面用 [腾讯云 TokenHub 中国站目录价](https://cloud.tencent.com/document/product/1823/130055/)统一使用广州地域的人民币口径，不混用原厂美元、国际站、订阅和临时促销。DeepSeek 用原厂直供路由的空闲 / 高峰两档，Kimi 用标准档。最后一列是一个固定 token 账单：**20k 未命中输入 + 80k 命中输入 + 10k 输出**；不含缓存写入、工具和重试。部分测试服务实际输出包含思考 token，应按账单对应计费字段取数。
+下面用 [腾讯云 TokenHub 中国站目录价](https://cloud.tencent.com/document/product/1823/130055/)统一使用广州地域的人民币口径，不混用原厂美元、国际站、订阅和临时促销。DeepSeek 取原厂直供路由的空闲 / 高峰两档，Kimi 取标准档。最后一列按固定用量算账：**20k 未命中输入 + 80k 命中输入 + 10k 输出**，缓存写入、工具和重试另算。遇到把思考 token 计入输出的端点，直接从账单对应计费字段取数。
 
 | 模型 | 未命中输入 ¥/M | 命中输入 ¥/M | 输出 ¥/M | 例：每次成本 ¥ |
 | --- | ---: | ---: | ---: | ---: |
@@ -75,16 +78,16 @@ sources:
 | GLM-5.3-Flash | 0.8 | 0.23 | 2.8 | 0.0624 |
 | Kimi K3.1 Pro | 13 | 1.3 | 68 | 1.0440 |
 
-固定用量下，Hy4 Flash 约为 Hy4 的 **1/10.3**；腾讯内部任务集的 1/20 是另外一组真实任务、生成长度和评测假设，不与本表冲突。TokenHub 另列 Flash 至 11 月 30 日 12:00、Hy4 正式版至 12 月 31 日 23:59:59 的五折优惠，均为北京时间，不能用作长期预算。作为一个调度边界，如果每次尝试的 token 账单固定，Flash 不通过后只升级一次 Hy4，那么先试 Flash 的期望费用在 `Flash 首次验收通过率 > 0.0316/0.324 ≈ 9.8%` 时低于总是直接跑 Hy4。这个阈值仅比较 **token 成本**，假设升级任务的账单及质量不变，不代表双跑的延时、工具风险或质量可接受。有复杂状态修改的任务，应避免把失败后升级等同于无副作用重试。
+固定用量下，Hy4 Flash 只有 Hy4 的约 **1/10.3**；腾讯宣传的 1/20 来自内部任务集，叠加了真实生成长度缩减和自有评测假设。TokenHub 另列 Flash 至 11 月 30 日 12:00、Hy4 正式版至 12 月 31 日 23:59:59 的五折优惠，均为北京时间，不能用作长期预算。给个好用的路由分界线：假设每次尝试 token 账单固定、Flash 失败后最多往 Hy4 升级一次，且升级账单与质量不变，那么只要 `Flash 首次验收通过率 > 0.0316/0.324 ≈ 9.8%`，先派 Flash 上阵的期望 token 花费就低于直接全跑 Hy4。这个阈值仅比较 **token 成本**，假设升级任务的账单及质量不变，不代表双跑的延时、工具风险或质量可接受。有复杂状态修改的任务，应避免把失败后升级等同于无副作用重试。
 
 **能力数据单看评测方版本。** [Artificial Analysis v5.0.1](https://artificialanalysis.ai/models/releases) 同口径快照中，[Kimi K3.1 Pro 46、Hy4 正式版 35](https://artificialanalysis.ai/models/comparisons/tencent-hy4-vs-kimi-k3-1-pro)，[DeepSeek 1017 Max 33、High 29、GLM-5.3-Flash 28](https://artificialanalysis.ai/models/comparisons/deepseek-v4-1-flash-1017-vs-glm-5-3-flash)。未核实 Hy4 Flash 与 Preview 的同版本成绩，不拿旧版本指数或腾讯内部 WorkIndex 拼成六款统一名次。上述结果来自面向不同推理强度的端点，不能代表同成本或同延迟条件下的质量。
 
-**Flash 已有应用层对照。** [Plotly 的数据分析测试](https://plotly.com/blog/hy4-flash-plotly-data-analytics-bench/)里，Flash 答对 39/43，正式版 42/43；全套费用分别为 $0.13 和 $2.11，单题中位时间 29 秒和 117 秒。这个样本里 Flash 约快 4 倍、费用约为 1/16，但少答对 3 题，而且 Flash 的输入缓存命中约 88%。这是特定任务、端点和缓存条件下的观测，不能当作等质量加速或每卡算力结论。
+**Flash 已有应用层对照。** [Plotly 的数据分析测试](https://plotly.com/blog/hy4-flash-plotly-data-analytics-bench/)里，Flash 答对 39/43，正式版 42/43；全套费用分别为 $0.13 和 $2.11，单题中位时间 29 秒和 117 秒。在这组分析任务里，Flash 跑快了约 4 倍、账单省到约 1/16，代价是少答对 3 题，而且吃了约 88% 的输入缓存命中率。这是特定任务、端点和缓存条件下的观测，不能当作等质量加速或每卡算力结论。
 
 ## 性能建模该量什么
 
-1. **驻留容量和读写流量分账。** 容量分权重、Engram、全局 KV、局部 KV、递归状态、工作区和复制因子；Decode MBU 用实测 HBM 读写字节 / 活跃解码时间 / 标称带宽，另报含排队和空转的墙钟口径。Flash 的 1/6 只属于第一类中的 KV，不能替代后者。
-2. **把算力与通信按阶段拆开。** Prefill 记录实际输入 token、TTFT 与 context cache hit；decode 在相同 batch、输入长度和输出配额下测 TPOT、每卡吞吐、专家 HBM 字节和 EP all-to-all。长上下文再单测 indexer 打分、稀疏 gather、KV / 状态迁移。混合注意力不要以传统全注意力的单一 CP 带宽公式代替，LatentMoE 不要用 hidden 宽度猜线上 dispatch 负载。
-3. **用同样的验收线算任务账。** 同一工具集合、思考档、最长输出与缓存预热条件，分 8K、64K、256K 和 near-1M，记录首轮成功率、重试/升级率、P50/P95 完成时间与每个验收任务的总费用。今天做自部署对照，选配置可复算的 Preview、DeepSeek 1017、GLM 或 Kimi；做 API 对照，优先测 Hy4 Flash 对 GLM 和 DeepSeek，复杂长程任务再与 Hy4、Kimi 两个旗舰档交叉对照。
+1. 把驻留容量和读写流量拆成两本账。容量侧单列权重、Engram、全局 KV、局部 KV、递归状态、工作区和复制因子；Decode MBU 按实测 HBM 读写字节 ÷ 活跃解码时间 ÷ 标称带宽计算，再另报包含排队和空转的墙钟时间。Flash 的 1/6 只属于第一类中的 KV，不能替代后者。
+2. 按推理阶段拆解算力和通信。Prefill 记实际输入 token、TTFT 和 context cache hit；decode 在固定 batch、输入长度和输出配额下测 TPOT、每卡吞吐、专家 HBM 字节和 EP all-to-all。遇到长上下文，再把 indexer 打分、稀疏 gather 和 KV / 状态迁移拉出来单测。混合注意力要按层类型分账，传统全注意力的单一 CP 带宽公式套不上；LatentMoE 的线上 dispatch 字节也得实测，拿 hidden 宽度推容易失真。
+3. 用同一条验收线结算任务总账。固定工具集合、思考档位、最长输出和缓存预热，按 8K、64K、256K 和 near-1M 分档，记录首轮通过率、重试/升级率、P50/P95 完成时间，以及每条验收通过任务的总花费。如果今天就要做自部署对标，我会选配置完整、可复算的 Preview、DeepSeek 1017、GLM 或 Kimi；做 API 选型，建议先拿 Hy4 Flash 对打 GLM 和 DeepSeek，复杂长程任务再拉上 Hy4 正式版和 Kimi 交叉验证。
 
-后续最值得等的不是另一张榜单，而是 **Hy4 Flash 层表、Engram 分层和 150+ tok/s 的测量条件**。有了这三项，才算得清它把多少成本从算力与 HBM 移到了查表、链路和服务调度，进而判断哪些优化值得移植。
+接下来最该等的不是下一张榜单，而是三项硬细节：**Hy4 Flash 的层表、Engram 的存储分层、以及 150+ tok/s 的实测条件**。拿到这三项，才算得清它到底把多少开销从算力和 HBM 挪到了查表、互联链路和服务调度上，也才知道哪些优化值得抄到自己的推理栈里。

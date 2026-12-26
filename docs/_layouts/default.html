@@ -54,8 +54,8 @@
         {% if alternate %}<a class="language-switch" lang="{{ other_language }}" hreflang="{{ other_language }}" href="{{ alternate | relative_url }}">{{ switch_label }}</a>{% endif %}
         {% if has_versions %}
         <span class="version-switch" role="group" aria-label="{% if language == 'en' %}Editorial version{% else %}文章版本{% endif %}">
-          <a class="version-option" href="{{ version_root | relative_url }}"{% unless page.version_of %} aria-current="page"{% endunless %}>v1</a>
-          <a class="version-option" href="{{ version_root | append: 'v2/' | relative_url }}"{% if page.version_of %} aria-current="page"{% endif %}>v2</a>
+          <a class="version-option" href="{{ version_root | append: 'v1/' | relative_url }}"{% if page.version_of %} aria-current="page"{% endif %}>v1</a>
+          <a class="version-option" href="{{ version_root | relative_url }}"{% unless page.version_of %} aria-current="page"{% endunless %}>v2</a>
         </span>
         {% endif %}
       </div>

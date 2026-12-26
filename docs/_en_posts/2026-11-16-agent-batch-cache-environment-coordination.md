@@ -12,15 +12,18 @@ sources:
   - title: "Paper version and submission time"
     url: "https://arxiv.org/abs/2611.16661"
 permalink: /en/2026/11/16/agent-batch-cache-environment-coordination/
-translated_on: "2026-12-03"
-source_sha256: "965cd78e58fbf327516a2d11794decb06ac4f70984144219480ec4125247af3d"
+translated_on: '2026-12-26'
+source_sha256: 2f67b21c2b8e9e8b39e116e059ce52c8b1a38f5391bb587f549c43b76be32f75
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 ## When does the batch finish, even if the GPUs are busy?
 
 One fast agent tells us little about how quickly a thousand agents finish together.
 
-Model inference is only part of the problem. Each trajectory alternates between inference, a tool call, waiting for a response and more inference. While waiting, it occupies a task slot, yet other requests can evict its cached history. When the tool returns, routing to a different machine may force a long context to be recomputed from scratch. Eventually most tasks are done, but a few long chains prevent the batch from moving to the next stage.
+Model inference is only part of the problem. Every trajectory loops through inference, a tool call, waiting for the response, and more inference. While waiting, it occupies a task slot, yet other requests can evict its cached history. When the tool returns, routing to a different machine may force a long context to be recomputed from scratch. Eventually most tasks are done, but a few long chains prevent the batch from moving to the next stage.
 
 The November 12 technical report from Ant’s Ling team unifies these issues under one objective: **reduce batch makespan, the time from batch start until its last task finishes.** The workloads are batch processes such as model evaluation, synthetic data generation and RL rollout, with a different objective from simply minimizing first-token latency.
 
@@ -46,15 +49,15 @@ At any instant the system faces three distinct questions:
 
 Collapsing all three into one `concurrency` setting can constrain both ends. Too low and GPUs wait for tools. Too high and tools overload while caches churn.
 
-The objective also changes. Online chat usually cares about each user’s wait. Offline evaluation and synchronous rollout care more about when the last task finishes. **Minimizing mean request latency, mean task completion time and batch makespan are three different optimization problems.**
+The metric shifts too. Online chat cares about each user's wait. Offline evaluation and synchronous rollout care about when the last task lands. Lowest mean request latency, lowest mean task completion time, and shortest batch makespan are three different optimization problems.
 
 ## 2. Cache capacity requires two kinds of state in the right proportions
 
-Ling’s hybrid model combines attention and recurrent-state layers. Reusing history across turns requires both the KV cache and the corresponding recurrent state. A large recurrent-state pool cannot compensate for an undersized KV pool either.
+Ling's hybrid architecture mixes attention layers with recurrent-state layers. Reusing history across turns requires both the KV cache and the corresponding recurrent state. A large recurrent-state pool cannot compensate for an undersized KV pool either.
 
 Think of them as paired parts. Preserving each trajectory requires one share of KV and one of recurrent state. Capacity depends on which runs out first.
 
-Let `M` be the total cache budget after weights and other runtime reservations. A typical trajectory needs `Fkv` for KV and `Fstate` for recurrent state. Then:
+After weights and runtime reservations, let `M` be the total cache budget, `Fkv` the KV footprint of a typical trajectory, and `Fstate` its recurrent-state footprint:
 
 ```text
 Trajectories retained ≈ min(KV pool / Fkv, state pool / Fstate)
@@ -64,14 +67,14 @@ Reference capacity after balancing ≈ M / (Fkv + Fstate)
 
 This estimates capacity. The paper approximates KV demand from mean final-turn context length in historical trajectories. It does not exactly cover long tails, allocation granularity or runtime fragmentation, nor guarantee optimal concurrency. It gives tuning a better starting point than guessing a default ratio.
 
-Two implementation details matter:
+Two implementation constraints matter:
 
-- **The pools are partitioned statically before deployment. Capacity does not move between them at runtime.**
-- Each trajectory retains its latest reusable recurrent state, rather than the states from every turn.
+- Both pools are statically partitioned before deployment; capacity does not migrate between them at runtime.
+- Each trajectory keeps only its latest reusable recurrent state rather than saving every prior turn.
 
 A short-context workload with many trajectories and a long-context workload with few can require very different state/KV ratios. A single configuration default says little about resource efficiency. [Paper §§3.1, 3.4](https://arxiv.org/html/2611.16661v1#S3)
 
-### Doubling concurrency adds 70 minutes to batch completion
+### A counterexample: doubling concurrency adds 70 minutes
 
 The Ling-3.1-Flash SWE-bench Multilingual experiment illustrates the effect. All three configurations use the same hardware and model: two TP8 workers on 16 H20 GPUs in total. Each was run three times. The table reports means.
 
@@ -90,17 +93,17 @@ Compared with the original concurrency-50 baseline, the optimized batch finished
 
 ## 3. The next turn must find retained cache and use it in time
 
-### 1. Across workers: favor the original worker without pinning every request
+### 1. Across workers: prefer the home worker, spill over on hotspots
 
 LBCH routing assigns each trajectory a stable tag and selects a home worker by consistent hashing. Returning there on the next turn allows reuse of existing history.
 
 Rigid affinity can create hotspots. Trajectories have different lengths and tool response times. Even an initially balanced assignment can develop uneven queues.
 
-LBCH adds a load ceiling. If the home worker’s queued plus running requests exceed the allowed range, it searches along the hash ring for another eligible worker. Current request counts limit skew without inspecting full prompts or predicting remaining generation length.
+LBCH adds a load ceiling. Once the home worker's queued plus running requests cross a threshold, it walks the hash ring to pick another eligible worker. Current request counts limit skew without inspecting full prompts or predicting remaining generation length.
 
 Rerouting can sacrifice a cache hit. Staying home can increase queue time. The paper chooses **worker-local cache reuse without cross-worker cache migration**. It provides no global KV transport mechanism.
 
-### 2. Within a worker: cached state can expire while a request waits
+### 2. Within a worker: arrive home early enough to beat eviction
 
 Routing affinity answers where to run. It leaves the start time open. Waiting in the local queue can still give other requests time to evict the cache.
 
@@ -110,7 +113,7 @@ This saves scheduler work alongside recomputation. Running long-prefix matching 
 
 **The recent-tag table and cache-residency table differ.** A tag can outlive its KV, or KV can outlive its tag. Recorded match lengths can also become stale. The paper explicitly acknowledges these approximations. RP does not know every cache location exactly. [Paper §§3.2–3.3](https://arxiv.org/html/2611.16661v1#S3.SS2)
 
-Our earlier [analysis of SGLang session routing]({{ '/en/2026/11/13/sglang-session-routing-cache/' | relative_url }}) discussed mismatched ingress engines and internal cache domains. Ling goes a step further: even with routing domains aligned, capacity and local queue order affect actual reuse. These are separate changes. The paper’s results cannot be credited to the routing proposal.
+Our earlier [analysis of SGLang session routing]({{ '/en/2026/11/13/sglang-session-routing-cache/' | relative_url }}) covered mismatches between ingress engines and internal cache domains. Ling goes a step further: even with routing domains aligned, capacity and local queue order affect actual reuse. These are separate changes. The paper’s results cannot be credited to the routing proposal.
 
 ## 4. Three tool slots can serve more than three admitted agents
 
@@ -138,13 +141,13 @@ Again, more concurrency is not always better. Tools release follow-on inference 
 
 Separating capacities can lengthen the tool queue. First-come, first-served (FCFS) need not produce the earliest batch finish.
 
-CAAS follows an intuitive rule: **among tasks arriving around the same time, advance deeper execution chains first so their remaining work becomes visible earlier.**
+CAAS applies a simple rule: among tasks arriving around the same time, advance deeper execution chains first so their remaining work surfaces early.
 
 It does not predict the final number of turns. Instead it ranks tasks in four stages:
 
-1. Protect earlier arrival groups so recently arrived deep chains cannot repeatedly jump the queue.
-2. Within a group, prioritize trajectories that have completed more inference turns.
-3. At the same depth, break ties using coarse buckets of historical mean inference duration.
+1. Protect earlier arrival groups so newly arrived deep chains cannot keep cutting ahead.
+2. Within a group, prioritize trajectories with more completed inference turns.
+3. Break ties using coarse buckets of historical mean inference duration.
 4. Resolve remaining ties by enqueue order.
 
 The experiments use 30-second arrival groups and 1-second inference-duration buckets. These are experimental parameters with no claim to universal optimality.
@@ -170,7 +173,7 @@ Replay and live execution also differ. Replay fixes recorded environment respons
 
 For Ling-3.1, the final 5% took 26.1 minutes in the original baseline and 35.3 minutes with Opt-CAAS. The tail interval alone suggests a regression, yet total makespan fell from 333.5 to 128.5 minutes.
 
-The final 5% contained different tasks. With narrow admission, an ordinary task entering late can finish last. With broad admission, short tasks finish early and genuinely long trajectories remain at the end. The paper aligns tail-task turn counts by ID, supporting this explanation.
+The final 5% contained different tasks. With narrow admission, an ordinary task entering late can finish last. With broad admission, short tasks finish early and genuinely long trajectories remain at the end. The paper aligns tail-task turn counts by task ID to confirm the shift.
 
 When comparing admission policies, inspect the full completion curve, batch endpoint and completion times matched by task ID. **Tail interval length loses comparability when the sample composition changes.**
 
@@ -180,11 +183,11 @@ The following are engineering interpretations of the mechanisms, beyond the auth
 
 ### 1. Include cache residency explicitly in admission control
 
-HBM utilization alone is insufficient. Track active trajectories, their context length distribution, pressure in both state pools and new prefill. A busier GPU at higher concurrency may be recomputing old work.
+HBM utilization alone hides thrashing. Track active trajectories, their context length distribution, pressure in both state pools and new prefill. A busier GPU at higher concurrency may be recomputing old work.
 
-During a concurrency sweep, plot makespan and new prefill tokens together. If new prefill spikes and makespan rebounds, check for cache thrashing before admitting more requests.
+On concurrency sweeps, plot makespan and new prefill tokens together. When prefill spikes and makespan bounces upward, hunt down cache churn before adding more traffic.
 
-### 2. Measure tools and GPUs independently
+### 2. Meter tools and GPUs separately
 
 An active task need not be using a GPU. A task waiting for a tool need not occupy a tool execution slot. Log admission, inference queueing, inference execution, tool queueing and tool execution separately, or capacity planning can target the wrong bottleneck.
 
@@ -192,18 +195,18 @@ An active task need not be using a GPU. A task waiting for a tool need not occup
 
 When updates wait for the full rollout batch, shorter makespan has direct value. With asynchronous sample consumption, also measure sample age, policy-version skew and useful training sample throughput. The paper does not test asynchronous RL convergence or establish a corresponding reduction in time to the same reward.
 
-### 4. Test online constraints before using an offline optimum
+### 4. Keep offline optima out of online defaults
 
 The paper shows that shorter makespan can coexist with higher per-request TTFT. Online agents also need user wait budgets, timeouts and fairness constraints. When prioritizing returning trajectories, check how long new tasks wait.
 
-### 5. What further evidence matters beyond another peak speedup?
+### 5. Five follow-up tests worth running next
 
 Would static pool sizes still fit a changed workload distribution? How do long tool waits interact with cache eviction? Can one ordering serve heterogeneous tool slots? How does it affect failures, retries and long-term fairness? Once code is released, can other hybrid models reproduce the results?
 
 ## Conclusion: from tokens to execution chains
 
-The report’s contribution is to connect five decisions: **how to partition cache, how many samples to admit, where to send the next turn, which request runs first and which chain to release from its tool stage first.**
+The real value in Ling's report is wiring five previously isolated knobs together: **how cache is partitioned, how many samples enter, where the next turn lands, which request runs next, and which chain clears the tool queue first.**
 
-Local metrics remain useful in service of the overall objective. Avoiding one prefill recomputation or issuing a long chain’s tool call earlier can matter more than adding requests to a GPU batch. A favorable hit rate or tail percentile can also conceal a mismatched comparison group.
+Local metrics remain useful in service of the overall objective. Saving one long-context prefill recomputation or dispatching a long chain's tool call earlier beats stuffing extra requests onto the GPU. Likewise, a pretty hit rate or tail percentile can mask a mismatched comparison group.
 
 The test of a faster agent system is the same throughout: with resources and quality requirements held constant, when can it deliver the batch?

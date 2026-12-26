@@ -67,11 +67,18 @@ python tools/check_editions.py
 
 中文订阅保留在 `/LLMNews/feed.xml`，英文订阅位于 `/LLMNews/en/feed.xml`。两种语言的首页和订阅都按原稿日期排列。英文文章页另外标出英文版日期。
 
-## 编辑版本对照（试验）
+## 编辑版本：v2 默认，v1 供对照
 
-需要同时展示原稿 v1 和改写稿 v2 时，不覆盖原中英文文章，也不把 v2 当作一篇新新闻。将同名 v2 文件放在 `docs/versions/zh/` 和 `docs/versions/en/`，指定 `layout: post`、`lang`、原文章的 `version_of`、追加 `v2/` 的 `permalink` 和另一语言 v2 的 `alternate`。保留原日期、栏目、来源信息，英文 v2 的原文指纹取中文 v2；在 `docs/_data/article_versions.yml` 登记原中文文章路径。导航会显示 v1 / v2，并在切换语言时保留版本。v2 保留独立阅读地址，同时 canonical 指向 v1、标记 noindex，不重复进入首页、RSS 和站点地图。
+每次发布先完成事实核验和中英文原稿（v1），再读取公开的 [LLMPrompt · 文章改写](https://github.com/ai-v5/LLMPrompt/blob/main/prompt.md)，按 core 与 zh/en 对应要求独立生成两份 v2。只改写表达，不增加事实或修改数字、日期、单位、表格、图片、代码、链接、引证和结论强弱；精简与保真冲突时保真优先。须复核语义，机械检查通过并不证明事实完整。
 
-运行 `python tools/check_editions.py`（CI 还验证四个页面的实际版本、语言导航与索引设置）。试验之外的文章仍按原发布流程处理。
+每篇文章在同一 PR 提交四份 Markdown：
+
+- 默认 v2 中文与英文分别置于 `docs/_posts/`、`docs/_en_posts/`，沿用原日期、栏目、标题、摘要、公开来源和既有 canonical 链接，填写 `editorial_version: v2`。
+- 将原始中英文 v1 正文及原元数据保留于 `docs/versions/zh/`、`docs/versions/en/` 同名文件，增加 `layout: post`、`lang: zh-CN`（英文 `en`）、`version_of`（同语言默认文章路径）、`permalink`（默认路径后追加 `v1/`）、`alternate`（另一语言 v1 路径）。English v1 的 `source_sha256` 对应中文 v1 文件。
+- 中文默认路径登记进 `docs/_data/article_versions.yml`；英文 v2 的 `source_sha256` 对应中文 v2。
+- 首页、栏目、RSS、站点地图和已有文章地址只展示 v2；导航上的 v1 链接打开保留原稿，语言切换保持版本；v1 canonical 指回 v2，并标记 noindex，避免重复索引。
+
+提交前运行 `python tools/check_editions.py`，校验四份内容、结构保护项、配对与版本登记；CI 实际构建并核对语言和版本导航、索引、文章地址等。发布后检查默认 v2 和 v1、两种语言及站点入口。
 
 ## 托管与交互边界
 

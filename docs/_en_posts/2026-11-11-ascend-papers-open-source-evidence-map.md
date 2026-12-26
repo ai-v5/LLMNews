@@ -18,13 +18,16 @@ sources:
     url: "https://github.com/Ascend/pytorch"
   - title: "Official vLLM Ascend project"
     url: "https://github.com/vllm-project/vllm-ascend"
-translated_on: "2026-12-03"
-source_sha256: "1aa94d2181329835568c31d122d05369af262c33a9bb2f8c3ed4dd9d023d0e83"
+translated_on: '2026-12-26'
+source_sha256: 1db7d30c4c3b77f09183bdc7394688db2009a662f418f8334fe1cca3b1d285fc
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **Sources checked through November 11, 2026.** This survey examines historical and recent public papers, technical reports, official documentation and open-source implementations beyond the latest 24 hours. All experimental results are author-reported. LLMNews has no access to the clusters in question and did not rerun training or benchmarks. We pin project code to commits where possible. Live documentation may have changed since verification.
 
-**Revision note, November 11, 2026.** The first edition missed projects including SemBlock and SAID. We added both to the open-source evidence table and expanded the checks across diffusion language models, related teams and operator/communication implementations. SemBlock has an executable NPU path, while SAID provides official manual adaptation instructions. Neither establishes a paper experiment on 910B. We updated the structured inventory and describe the coverage gaps and follow-up method in Section 6. Existing links and record IDs remain stable. We also added the historical LLaDA2.1-flash run from SGLang #23565, distinguishing the original measurement, later results with different configurations and PR status.
+**Revision note, November 11, 2026.** The first edition missed projects including SemBlock and SAID. We added both to the open-source tables and widened the search across diffusion language models, related teams, and operator/communication libraries. SemBlock has an executable NPU path, while SAID provides official manual adaptation instructions. Neither establishes a paper experiment on 910B. We updated the structured inventory and describe the coverage gaps and follow-up method in Section 6. Existing links and record IDs remain stable. We also added the historical LLaDA2.1-flash run from SGLang #23565, distinguishing the original measurement, later results with different configurations and PR status.
 
 “Uses Ascend” can describe at least four situations. A model was trained on Ascend. A paper ran one operator or inference experiment on it. An open-source project implemented an optional Ascend backend. A vendor or community published a porting guide. Combining them into an undifferentiated list would overstate adoption and obscure genuine engineering progress.
 
@@ -32,10 +35,9 @@ Our finding is that **public evidence covers large-model training, post-training
 
 For each entry, ask **who used Ascend, at what stage, on which chip and at what scale, whether the evidence comes from a paper experiment or repository code, and which claims remain unverified**. Those details matter more than the total number of entries.
 
-
 Readers can download the [structured evidence inventory (JSON)]({{ '/assets/en/data/2026-11-11-ascend-evidence-map.json' | relative_url }}). It records categories, verification scope and sources. The entry count does not measure the number of distinct users.
 
-## 1. What counts as evidence?
+## 1. What counts as evidence
 
 ### Evidence grades
 
@@ -53,7 +55,7 @@ An entry can qualify for both A and B. The table records its most direct evidenc
 - `Ascend` and its Chinese name `昇腾` usually identify the platform. Mentions in references, related work or future plans still need excluding.
 - `910` and `910B` need chip, experimental platform or CANN context. Similar strings, table numbers or other devices provide insufficient evidence. When a source specifies only Ascend NPU, we record “SKU undisclosed.”
 - `NPU` names a device category, not a Huawei trademark. Results may include Intel NPUs, NVIDIA DLA or mobile NPUs. XSched’s experimental materials contain several kinds. Only the explicitly labeled Ascend runs belong in this survey.
-- `import torch_npu` is a valuable lead. Check whether it lies on an execution path alongside calls such as `torch.npu`, HCCL or `npu_fusion_attention`, or serves only as an optional dependency probe, test stub or third-party fork.
+- `import torch_npu` is a high-signal lead. Check whether it lies on an execution path alongside calls such as `torch.npu`, HCCL or `npu_fusion_attention`, or serves only as an optional dependency probe, test stub or third-party fork.
 - Absence of `torch_npu` does not exclude Ascend. MindSpore, Paddle custom devices and llama.cpp’s CANN/AscendC/ACLNN backend can bypass the Python package.
 - Even within PyTorch, recent TorchNPU versions can register automatically. Search dependencies, device branches and backend registration before treating the absence of an explicit import as negative evidence.
 
@@ -83,9 +85,9 @@ The tables distinguish original model training, continued pretraining or post-tr
 | OSUM-Pangu, March 2026, v1 | ASLP, Northwestern Polytechnical University | Based on openPangu 7B, uses Ascend for both training and inference | A. [Report](https://arxiv.org/html/2603.10862v1). Without an explicit 910 SKU, this is outside the confirmed 910B list. |
 | Spark-Audio 1.0, October 2026, v1 | iFLYTEK | Reports training audio models on domestic platforms including 910B and Hygon BW1000 | A. [Report](https://arxiv.org/html/2610.31292v1). No per-stage breakdown between the two chips supports a claim of exclusive 910B use throughout. |
 
-The records establish use beyond Huawei’s own models. FRAME’s pretraining research, iFLYTEK’s post-training and JD’s inference report come from different organizations. Joint publications such as CodeGeeX and Intern Lumina U2 still warrant explicit acknowledgement of Huawei’s participation.
+The records establish use beyond Huawei’s own models. FRAME’s pretraining research, iFLYTEK’s post-training and JD’s inference report come from different organizations. Joint papers like CodeGeeX and Intern Lumina U2 still need Huawei's participation clearly noted.
 
-### Continued training, reinforcement learning and task-specific research
+### Continued training, reinforcement learning, and task research
 
 | Work and public version | Team or source | Explicit Ascend use | Evidence and limits |
 |---|---|---|---|
@@ -101,7 +103,7 @@ The records establish use beyond Huawei’s own models. FRAME’s pretraining re
 
 Training stage matters. **A LoRA adaptation, a GRPO round and foundation-model training from random initialization can all constitute real use on the same card, while answering different questions.** Spark-Prover-X1 discloses hardware scale across post-training stages. Attention Editing shows an enterprise user modifying model architecture on Ascend as well as running published weights.
 
-### Inference, systems and non-LLM workloads
+### Inference, systems, and non-LLM workloads
 
 | Work and public version | Platform and use | Traceable evidence | Interpretation limits |
 |---|---|---|---|
@@ -124,7 +126,7 @@ Training stage matters. **A LoRA adaptation, a GRPO round and foundation-model t
 | Ascend to Science, July 2026, v1, Peng Cheng Laboratory | Different experiments on 910A / 910B / 910C covering HPL-MxP, low-rank SVD, GEMM, quantum simulation and Monte Carlo | A. [Paper and experimental appendix](https://arxiv.org/html/2607.20120v1) | Scientific computing outside LLMs. Combining hardware generations, precisions and baselines into a single generic speedup would be inappropriate. |
 | Tensor Yard, 2021, Huawei and Moscow State University | ResNet inference and tensor decomposition optimization on Ascend 310 | A. [Original paper](https://arxiv.org/html/2108.04029v1) | 310 inference, distinct from 910-series training. Its inclusion reflects Ascend uses beyond large-model training. |
 
-### Diffusion, systems and operator experiments found on follow-up
+### Diffusion, systems, and operator experiments found on follow-up
 
 The first edition omitted the following materials. We checked the original papers for this revision. AscSpMM and Ascend-SpMM have similar names but distinct authors and repositories. We keep their records and hardware configurations separate.
 
@@ -148,7 +150,7 @@ The first edition omitted the following materials. We checked the original paper
 | HA-NPU / Empowering Hybrid Attention Models on NPUs, September 2026, v1 | Linear and hybrid attention on Ascend 310P/310B, with end-to-end model evaluation on 310P | A. [Section 7.1 and Figures 13–15](https://arxiv.org/html/2609.32114v1) | 310B covers selected kernel tests only. The paper says vLLM-Ascend cannot run its end-to-end path there. Neither is a 910-series device, and other NPU platforms cited in the paper are not automatically Ascend. |
 | openPangu-R-7B-Diffusion, official model card, Huawei | Block diffusion model continued from openPangu-Embedded-7B. The authors report the entire model training and inference process used Ascend. | A, author model card. [Pinned version description](https://huggingface.co/openpangu/openPangu-R-7B-Diffusion/blob/c708886fb188687e862230c61d45c0e65d863e7e/README_EN.md) | It builds on an existing model. Atlas 800T A2 64GB is a deployment requirement and cannot identify the hardware model/count used throughout training. We record Streaming-dLLM’s third-party inference experiment separately without double-counting independent adopters. |
 
-Systems papers often explain more than a model support list. Some address operator layout, others communication and scheduling, KV caches or input stalls. They show where engineering time goes in real Ascend deployments and why peak compute alone is a poor predictor of migration cost.
+Systems papers usually tell you more than a model support list. Some address operator layout, others communication and scheduling, KV caches or input stalls. They show where engineering time goes in real Ascend deployments and why peak compute alone is a poor predictor of migration cost.
 
 ## 3. Ascend execution paths in open-source projects
 
@@ -179,7 +181,7 @@ Systems papers often explain more than a model support list. Some address operat
 | AReaL, official areal-project adaptation branch | [NPUPlatform](https://github.com/areal-project/AReaL/blob/2262610b8c87abe355b98194afcb6d0846c57795/areal/infra/platforms/npu.py) and [pinned installation guide](https://github.com/areal-project/AReaL/blob/2262610b8c87abe355b98194afcb6d0846c57795/docs/en/tutorial/installation_npu.md) | B+C | Uses the dedicated ascend-v1.0.5 branch and A2/A3 images. Supports vLLM-Ascend rollout with FSDP/Megatron training. This integration excludes SGLang. It does not establish full support on main. |
 | TRL, Hugging Face upstream | [vLLM generation](https://github.com/huggingface/trl/blob/6a7764ac47291f290521e5e6f8ef1176d068281c/trl/generation/vllm_generation.py) has NPU cache, memory and sleep mode handling | B, limited scope | Executable integration exists. Hardware validation of all RL algorithms remains unverified. |
 
-RL adaptation extends beyond the trainer. The rollout engine, weight synchronization, sleep/wake, memory reuse and distributed communication all affect end-to-end execution. A project running PPO or GRPO on CUDA may need more than a device-name change. At the same time, dedicated NPU code deserves recognition beyond the label “vendor demo.”
+RL adaptation extends beyond the trainer. Rollout engines, weight sync, sleep/wake, memory reuse, and distributed collectives all make or break end-to-end runs. A project running PPO or GRPO on CUDA may need more than a device-name change. At the same time, dedicated NPU code deserves recognition beyond the label “vendor demo.”
 
 ### Inference serving and lightweight deployment
 
@@ -191,7 +193,7 @@ RL adaptation extends beyond the trainer. The rollout engine, weight synchroniza
 | llama.cpp, ggml-org upstream | [CANN backend docs](https://github.com/ggml-org/llama.cpp/blob/b8abe41a5081728f9f4c824ef810902a11ab7ffd/docs/backend/CANN.md), directly using AscendC / ACLNN | B+C | Explicit entries for 910B and 310P. 310P lacks BF16 support and has quantized matmul restrictions. Blank verification cells for 910/910C are not passes. |
 | sherpa-onnx, k2-fsa upstream | [Ascend models, commands and execution output](https://k2-fsa.github.io/sherpa/onnx/ascend/models.html) | B+C, speech inference path | 910B model deployment material exists. The original training hardware of the speech models remains a separate question. |
 
-### Operators, compilers, vision and speech
+### Operators, compilers, vision, and speech
 
 | Project and affiliation | Implementation or documentation | Grade | Scope of support |
 |---|---|---|---|
@@ -227,7 +229,7 @@ These new components also have reproducibility limits. A DeepGEMM-Ascend [mainta
 
 ### Historical run: profiling LLaDA2.1-flash on 910B
 
-The table above already includes SGLang’s generic NPU backend. Here we record a community case with execution logs, without counting another software project, vendor certification or independent adopting organization. We checked the timeline and PR status on November 11, 2026. The issue and comments are dated sources that can still be edited.
+SGLang's generic NPU backend is already in the table above. Here we record a community case with execution logs, without counting another software project, vendor certification or independent adopting organization. We checked the timeline and PR status on November 11, 2026. The issue and comments are dated sources that can still be edited.
 
 | Case and source | Actual configuration | Originally reported results | Evidence and limitations |
 |---|---|---|---|
@@ -239,18 +241,18 @@ This case breaks down “it runs” into a checkable serving process. It offers 
 
 **Later code changes still leave the same-configuration flash retest open.** On July 20, #27127 merged fused NPU QKV/RMSNorm/RoPE. On July 21, #31772 merged a memory fix after NZ weight conversion. On July 30, #21094 merged vectorized decoding and skipping repeated attention initialization. Their public model tests principally cover LLaDA2.0/2.1-mini. The merged code is pinned at [e856eae](https://github.com/sgl-project/sglang/commit/e856eae921980e58a38975fac36b0eb07e55f9b5), [c0ed009](https://github.com/sgl-project/sglang/commit/c0ed009f5b566be023661bd4e93065b8b4b8b31f) and [36afd44](https://github.com/sgl-project/sglang/commit/36afd442c7a96c4997f14fbc30058616581810b0). Flash optimization #29433 reported branch performance but closed unmerged on August 27. #31586 remains open, and its [code pinned at 1859d14](https://github.com/sgl-project/sglang/blob/1859d14d5a424a733f42c676e2a4ec296c00d035/python/sglang/srt/dllm/config.py#L13-L22) requires FlashInfer for multiblock prefill, leaving it outside verified Ascend solutions. A bot closed the original issue for inactivity on August 9. That closure does not demonstrate a fix.
 
-### Huawei’s foundational ecosystem
+### Huawei's foundational ecosystem
 
 The underlying adaptation stack makes the ecosystem possible. Each component should not be counted as adoption by a separate enterprise.
 
-- **TorchNPU / Ascend Extension for PyTorch** registers Ascend devices, operators, memory and distributed capabilities with PyTorch. The official README says versions from 2.5.1 can register automatically, so explicit `import torch_npu` is optional, although still recommended. Code searches therefore need to include dependencies and device registration. [Official documentation](https://github.com/Ascend/pytorch/blob/master/README.md)
+- TorchNPU / Ascend Extension for PyTorch registers Ascend devices, ops, memory, and distributed collectives. The official README says 2.5.1+ auto-registers, making explicit `import torch_npu` optional (though still recommended). Code searches therefore need to include dependencies and device registration. [Official documentation](https://github.com/Ascend/pytorch/blob/master/README.md)
 - **MindSpeed and its LLM, RL and MM components** provide Ascend training acceleration and model-specific workflows. We record their use within projects such as Open-Sora-Plan and Haidass to avoid counting multiple entry points to the same foundation as independent users. The current MindSpeed-RL README says new feature integration paused in April 2026, while existing optimizations and issue response continue. It directs readers to verl for the latest solutions, a maintenance distinction to consider when choosing a stack. [MindSpeed](https://github.com/Ascend/MindSpeed), [MindSpeed-LLM](https://github.com/Ascend/MindSpeed-LLM) and [MindSpeed-RL](https://github.com/Ascend/MindSpeed-RL)
 - **TorchAir** is an Ascend graph compilation path within the execution stack. It is separate from evidence of completed model training. [Project](https://github.com/Ascend/torchair)
 - **MindSpore / MindFormers, MindIE and ModelZoo** cover the framework/large-model suite, inference, and adaptation examples, respectively. [MindIE-LLM](https://github.com/Ascend/MindIE-LLM) is the LLM inference engine. Inclusion in a model example library establishes migration or execution material for that version. The original training platform still requires checking the authors’ papers and reports.
 
 Ascend support now appears in upstream repositories maintained by several organizations beyond Huawei, across device discovery, distributed execution, attention, MoE and inference serving. The evidence establishes **auditable Ascend implementations in mainstream open-source stacks**. It falls short of showing full CUDA feature parity across those frameworks.
 
-## 4. Materials that require qualification or further verification
+## 4. Materials kept outside the strong-evidence list
 
 We retain promising leads and reasons for exclusion to support follow-up. An incomplete check cannot establish absence of use.
 
@@ -275,7 +277,7 @@ The same principle applies to news reports. Plans to adopt a platform, procureme
 
 ## 5. Interpreting the ecosystem map
 
-### Real adoption is visible. The entry count cannot measure market share
+### Real adoption is here, but entry counts measure nothing about market share
 
 Public materials cover vendor-led development, collaborations, non-Huawei-led model experiments and upstream open-source adaptations. Ascend use extends beyond a closed model stack. The substantive change is that different organizations at different stages have published verifiable hardware and software configurations.
 
@@ -289,25 +291,25 @@ Appendix D of Intern Lumina U2 gives a concrete example. Alongside importing a m
 
 Likewise, llama.cpp accesses Ascend directly through CANN, Paddle uses custom devices and MindSpore has its own execution stack. **Searching for `torch_npu` is an effective starting point. Treating it as the sole criterion systematically misses projects.**
 
-### Upstream integration is expanding, but deployment still depends on the version combination
+### Upstream integration is widening, while deployment hinges on the version matrix
 
-Transformers, Accelerate, Diffusers, DeepSpeed, Ray, SGLang and Liger contain actual code, which is easier to audit than an isolated promotional page. A deployment combines a chip subtype, driver, firmware, CANN, framework, adaptation package, model, precision and distributed strategy. Changing any one can alter the outcome.
+Real code in Transformers, Accelerate, Diffusers, DeepSpeed, Ray, SGLang, and Liger beats any marketing page for auditability. Production reality still locks onto an exact tuple: chip subtype, driver, firmware, CANN, framework, plugin, model, precision, and parallel strategy. Changing any one can alter the outcome.
 
 Several cases show how specific the boundaries can be. LlamaFactory’s older and newer versions differ on QLoRA. ms-swift’s Liger/SGLang integrations cover a different scope from those projects upstream. LMDeploy pages for the same release disagree on A3 model coverage. llama.cpp uses different precision paths on 310P and 910B. “Supports Ascend” needs to resolve to a list of executable configurations that can change over time.
 
-### Preserve the original denominator in performance comparisons
+### Keep the original denominator in performance numbers
 
 The public experiments compare different things, precluding a meaningful cross-paper ranking of Ascend-versus-GPU speedups.
 
 - xLLM mainly compares serving frameworks on specified Ascend hardware, including differences in versions and SLOs.
-- CloudMatrix384’s system capacity, resources assigned in an experiment and idealized load balancing projection are separate quantities.
+- CloudMatrix384's system capacity, assigned experiment nodes, and idealized load-balancing projection are three distinct numbers.
 - Intern Lumina U2’s NVIDIA reference had a smaller training budget, so it does not constitute a strictly equal-budget hardware comparison.
 - DiC trained on 910B and measured throughput on A100. Attention Editing includes both H800 and 910B experiments.
-- Operator microbenchmarks, training step time, end-to-end generation speed, service goodput, energy and total cost measure different outcomes.
+- Op microbenchmarks, step time, end-to-end generation speed, serving goodput, energy, and TCO measure completely different things.
 
 When quoting a performance number, preserve at least the model and weight version, precision, card count, software version, input/output lengths, batch size, latency constraints, baseline and whether it was measured or predicted. Missing a critical group of conditions weakens the conclusion.
 
-## 6. Search coverage, method and blind spots
+## 6. Search coverage, method, and blind spots
 
 ### Why the first edition missed SemBlock and SAID
 
@@ -323,7 +325,7 @@ Some details cannot be reconstructed. The first edition did not retain a complet
 
 Beyond adding two names, we added several cross-checks.
 
-- **Search by subfield.** Combine topics such as diffusion language models, block decoding, KV caching and offload, long-context communication, quantization, sparse matrices and graph networks with Ascend, Atlas, CANN, HCCL and NPU disambiguation terms.
+- Expand by subfield: pair diffusion LMs, block decoding, KV cache/offload, long-context comm, quantization, sparse matrices, and GNNs with Ascend, Atlas, CANN, HCCL, and NPU disambiguation terms.
 - **Cross-check papers and repositories in both directions.** Follow papers to author repositories and inspect READMEs, dependencies, device abstractions, actual operators, execution entry points and tests. Trace repositories back to papers to avoid assigning GPU paper results to a later Ascend path.
 - **Follow teams and dependencies.** Use related projects from the same laboratory, references, related work and explicit dependencies as leads. For instance, follow an inference framework down to communication and operator libraries without counting a library and its caller as independent users.
 - **Retain hardware beyond 910B.** Label 910C, 950, Atlas product names and Ascend with unknown models separately. Avoid guessing SKUs without an explicit mapping.
@@ -340,10 +342,10 @@ We used small batches of searches by topic and source, discovered candidates wit
 The search combinations included the following.
 
 - Hardware terms included `Ascend`, its Chinese name `昇腾`, `Ascend 910`, `910B`, `910C`, `NPU` and Atlas / CANN context.
-- Task terms included pretraining, fine-tuning, inference, serving, RL, GRPO, multimodal, diffusion, GNN, operator, compiler, scheduling and HPC.
-- Source names and domains included arXiv, ACL Anthology, NeurIPS / ICLR / MLSys / USENIX conference materials, GitHub, Hugging Face, ModelScope, Gitee / GitCode and official documentation.
+- Task terms: pretraining, fine-tuning, inference, serving, RL, GRPO, multimodal, diffusion, GNN, operator, compiler, scheduling, HPC.
+- Sources and domains: arXiv, ACL Anthology, NeurIPS / ICLR / MLSys / USENIX proceedings, GitHub, Hugging Face, ModelScope, Gitee / GitCode, and official docs.
 - Reverse tracing checked actual hardware and related implementations against experimental setups, project READMEs, adaptation guides and execution examples.
-- Branch and identity checks followed repository moves, renames, official dedicated branches and release branches. AReaL’s dedicated Ascend branch and FlagGems’ upstream backend illustrate what can be missed by inspecting only an old repository name or default file path.
+- Branch and identity checks: tracking repo moves, renames, official dedicated branches, and release branches. AReaL’s dedicated Ascend branch and FlagGems’ upstream backend illustrate what can be missed by inspecting only an old repository name or default file path.
 
 The searches respected tool quotas and access restrictions, without proxy rotation, CAPTCHA bypass or high-frequency crawling. We did not use aggregation sites, automatically generated summaries or search crawl dates as original publication dates. Those pages served as leads. We returned to primary materials for the main conclusions where possible.
 
@@ -351,9 +353,9 @@ The searches respected tool quotas and access restrictions, without proxy rotati
 
 Further work could check individual hardware CI run results, add public training logs and reproductions, match documented support matrices to released versions, find explicit author disclosures for unspecified Ascend models, and track final publications and errata for candidate papers. The same inclusion rule should apply to new material. **Record only the scope the source wording supports. Intent, adaptation or an isolated experiment cannot establish a complete deployment.**
 
-## 7. How to use the map
+## 7. How to use this map
 
-For evidence of actual adoption, start with the stage-specific hardware records for FRAME, CodeGeeX, Spark-Prover-X1, Open-Sora-Plan, Intern Lumina U2 and xLLM. For a migration, check the version-specific matrix for your own framework and inference backend before borrowing another model’s configuration. For performance or purchasing decisions, rerun your workload under matched quality, latency and cost constraints.
+If you want proof of real adoption, start with stage-by-stage hardware records for FRAME, CodeGeeX, Spark-Prover-X1, Open-Sora-Plan, Intern Lumina U2, and xLLM. If you are planning a port, check the compatibility matrix for your exact framework, inference backend, and release version rather than copying another model's recipe. If you are benchmarking or buying hardware, rerun your own workload under identical quality, latency, and cost constraints.
 
 The map supports a bounded conclusion. **Multiple organizations use Ascend in real training and inference workflows, and support reaches several mainstream upstream projects. Maturity depends on the task, version and hardware combination.** Expanding the list has value, but strengthening the evidence for each record matters more.
 

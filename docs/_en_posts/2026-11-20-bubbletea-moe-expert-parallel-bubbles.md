@@ -14,9 +14,12 @@ sources:
   - title: "arXiv cs.OS announcement list"
     url: "https://arxiv.org/list/cs.OS/recent"
 permalink: /en/2026/11/20/bubbletea-moe-expert-parallel-bubbles/
-translated_on: "2026-12-03"
-source_sha256: "dc67d3fd5c8d7c3564bd7067d5fb1929ac1dce4f652ad6f22234e95edd967d93"
+translated_on: '2026-12-26'
+source_sha256: a1c67759283a4240bc84f3770c2977b9d7ffbab076b7aa712163112b0ccef363
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Four GPUs run MoE prefill together. Three ranks have finished local expert GEMMs but cannot proceed while the fourth is still computing. The server sees an unfinished prefill iteration. Each of the three faster GPUs already has a short window of spare capacity. BubbleTea’s idea is to **schedule bounded fine-tuning work on that GPU in that layer, before the entire inference iteration goes idle.**
 
@@ -24,7 +27,7 @@ Four GPUs run MoE prefill together. Three ranks have finished local expert GEMMs
 
 ## 1. EP and PP bubbles have different causes
 
-Pipeline-parallel bubbles arise from dependencies between stages and the microbatch schedule. Here the bubble occurs **inside one MoE layer**. Routing sends tokens to experts on different GPUs. Ranks finishing expert computation early wait for outputs to combine. An individual rank can have idle compute while the serving iteration stays busy. Long-prompt prefill is especially promising because expert work lasts long enough for an imbalance to create a kernel-sized window. Decode can also be imbalanced, but these long-window gains do not generalize to short decode steps.
+Pipeline-parallel bubbles arise from dependencies between stages and the microbatch schedule. Here the bubble occurs **inside one MoE layer**. Routing sends tokens to experts on different GPUs. Ranks finishing expert computation early wait for outputs to combine. Individual ranks still sit idle while the serving iteration as a whole stays packed. Long-prompt prefill is especially promising because expert work lasts long enough for an imbalance to create a kernel-sized window. Decode can also be imbalanced, but these long-window gains do not generalize to short decode steps.
 
 The paper uses a simple tile estimator. Let M be the token-tile height of a grouped GEMM and n(e) the tokens routed to expert e. Estimate rank g’s work as the sum of ceil(n(e)/M) across local experts, denoted tiles(g). The busiest rank in the group determines when the compute phase finishes, giving:
 
@@ -38,7 +41,7 @@ For example, four GPUs with [20, 20, 24, 36] tiles at an assumed 8 μs/tile yiel
 
 BubbleTea compiles a LoRA fine-tuning graph into chunks targeting at most about 50 μs, makes communication dependencies explicit and schedules CUDA Graphs in advance. A separate fine-tuning process reads serving’s loaded base weights through CUDA IPC, avoiding a second base model. LoRA parameters, gradients, intermediates and buffers still need memory. The paper estimates a second Qwen3-30B-A3B base would need about 15 GB/GPU, space that can instead hold KV. After expert compute, the serving stream sets a flag opening the window. The training stream waits for both a device-side gate and ready data. A device-side mailbox coordinates GPUs without a CPU round trip per chunk. Two training chains allow one to advance while the other waits for data, but execute serially when prefill occupied a large fraction of the preceding second, limiting bandwidth contention.
 
-A crucial limit is that **closing the window cannot preempt an already launched chunk**. In this configuration, the paper closes admission 60 μs early, skips bubble filling for prefill shorter than 4k and forbids new work on the busiest rank. Median prediction error is about 8.9 μs. It gives no tail guarantee, and the thresholds of 60 μs, 4k and 70% require retesting elsewhere. A compute-idle rank may still be combining outputs, using HBM, links or communication kernels. [Paper §§3.2–3.3](https://arxiv.org/html/2611.24496v1#S3.SS3)
+A crucial limit is that **closing the window cannot preempt an already launched chunk**. In this setup, the paper uses three guardrails: close admission 60 μs early, skip bubble filling for prefills shorter than 4k, and block new work on the heaviest rank. Median prediction error is about 8.9 μs. It gives no tail guarantee, and the thresholds of 60 μs, 4k and 70% require retesting elsewhere. A compute-idle rank may still be combining outputs, using HBM, links or communication kernels. [Paper §§3.2–3.3](https://arxiv.org/html/2611.24496v1#S3.SS3)
 
 ## 3. How much comes from the whole system, and how much from bubbles?
 
@@ -57,8 +60,8 @@ The baselines have implementation tradeoffs. The authors ported LLMStation to cu
 
 ## 4. Three assumptions to test before porting to a supernode
 
-1. **Reconstruct the critical path.** For each layer and rank, record useful tokens, actual expert tiles, dispatch/combine start and finish, HBM bytes and link traffic. Recompute the heaviest rank and plot p50/p95 windows and the prediction-error tail. Output combination in single-node TP/EP differs from cross-node EP All-to-All. Communication waits are not automatically usable windows.
+1. **Reconstruct the real critical path.** Log effective tokens, actual expert tiles, dispatch/combine start and end timestamps, HBM bytes, and link traffic per layer and per rank. Recompute the heaviest rank and plot p50/p95 windows alongside the prediction-error tail. Output combination in single-node TP/EP differs from cross-node EP All-to-All. Communication waits are not automatically usable windows.
 2. **Establish Tea before enabling BubbleTea.** With model, kernels, topology and arrivals fixed, compare serving alone, filling only decode/idle windows, and adding prefill filling. Also compare with EPLB and congestion. Report p99 TTFT/TPOT, SLO goodput, fine-tuning throughput, HBM headroom, communication tails and per-rank overrun rates. The policy needs to withdraw fine-tuning automatically when prediction degrades, interconnects get busy or serving approaches saturation.
-3. **Account for both resource budgets.** The paper did not test energy use, newer hardware or full-parameter training. It verifies colocated LoRA on a shared frozen base. RL weight updates, optimizer-state synchronization and cross-node bandwidth still cost resources. At fixed serving quality, measure board/module joules before and after filling, incremental energy per fine-tuning sample, peak power and power changes on adjacent GPUs. Minimum useful compiled chunk size, observability of communication completion and cross-stream isolation all require device/runtime measurements.
+3. **Account for both resource budgets.** The paper did not test energy use, newer hardware or full-parameter training. It verifies colocated LoRA on a shared frozen base. RL weight updates, optimizer-state synchronization and cross-node bandwidth still cost resources. At fixed serving quality, measure board/module joules (J) before and after filling, incremental energy per fine-tuning sample, peak power, and power swings on neighboring GPUs. Minimum useful compiled chunk size, observability of communication completion and cross-stream isolation all require device/runtime measurements.
 
 My assessment is to **optimize the slow rank first, then value the remaining bubbles**. Shortening the true critical path on the slowest rank often helps serving more than filling gaps. For long prefill at high load after balancing, reversible background fine-tuning can recover residual capacity. BubbleTea’s contribution extends beyond a 6× figure. It moves the scheduling question from average GPU utilization to the safe time remaining on each layer and rank before its next dependency.

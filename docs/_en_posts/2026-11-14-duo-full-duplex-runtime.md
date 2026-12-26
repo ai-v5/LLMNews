@@ -16,9 +16,12 @@ sources:
     url: "https://github.com/inclusionAI/Duo/blob/main/docs/architecture.md"
   - title: "vLLM-Omni online inference branch"
     url: "https://github.com/inclusionAI/Duo/tree/inference/vllm-omni-duo"
-translated_on: "2026-12-03"
-source_sha256: "2e89d150805ca3843126a02c27982d41ab900940b0bce6a1fdcc2430a291984b"
+translated_on: '2026-12-26'
+source_sha256: b5bb11045ef09b51b28259620383f90b1af269fad2361051c4ee28f61969a6e2
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 > Reporting cutoff: November 14, 2026, 05:36 Beijing time. This article draws on the code and release notes published on November 13 and the earlier v1 paper. The first code commit, `b2f308c`, is dated November 13 at 09:13:02 UTC. Performance and evaluation results are the authors'. We did not run the model.
 
@@ -26,13 +29,13 @@ source_sha256: "2e89d150805ca3843126a02c27982d41ab900940b0bce6a1fdcc2430a291984b
 
 Conventional video generation resembles making a short film: you provide instructions and receive the finished piece. A typical voice assistant works more like passing a microphone. You finish speaking, then it takes its turn.
 
-Duo targets another situation. While it is answering, you interrupt, look puzzled or hold something up. The system must keep receiving input while deciding whether to keep speaking, what to say next and how to keep sound and picture in step.
+Duo targets another situation. While it is speaking, you interrupt, look puzzled, or hold something up. The system has to keep taking input, decide whether to keep talking and what to say next, and keep audio and video moving in step.
 
-In my view, **Duo's contribution lies in the constraints that let these modules run continuously together**. Individual modules need not be unprecedented. The release is still a preview of basic audiovisual conversation, some distance from a mature general-purpose interactive world. [Project release notes](https://github.com/inclusionAI/Duo)
+In my view, **Duo's contribution lies in the constraints that let these modules run continuously together**. Individual modules need not be unprecedented. What landed publicly is still a preview of basic audiovisual conversation, well short of a mature general-purpose interactive world. [Project release notes](https://github.com/inclusionAI/Duo)
 
 ## What is publicly available?
 
-The repository lists causal base, distilled and quantized versions of Duo 1.0, plus Duo 1.2 causal base weights. The main branch provides an offline research workflow. Separate vLLM-Omni and SGLang-Omni branches implement online streaming execution.
+On the weights side, the repo lists Duo 1.0 causal base, distilled, and quantized checkpoints, plus Duo 1.2 causal base. The main branch provides an offline research workflow. Separate vLLM-Omni and SGLang-Omni branches implement online streaming execution.
 
 **The main-branch demo accepts prerecorded video.** It performs speech recognition and alignment, followed in sequence by understanding, generation and decoding. That differs from a live video call. The offline default allocates two CUDA GPUs, while the online vLLM-Omni example targets eight NVIDIA GPUs.
 
@@ -40,7 +43,7 @@ The availability of runnable code does not mean any pair of GPUs will deliver th
 
 ## First, decide when to speak
 
-Duo splits the job into Intent and Realization. Intent decides how to participate. Realization turns that decision into sound and pictures.
+Duo splits the system into Intent and Realization. Intent decides how to participate. Realization turns that decision into sound and pictures.
 
 Interaction advances in fixed chunks of 17 frames at 24 FPS, about 708 milliseconds. A chunk need not contain a sentence or even a whole word. From the visible user video, speech transcript and history, Intent chooses to speak or wait. It passes the corresponding hidden states to Realization, giving it more than just text.
 
@@ -50,34 +53,34 @@ That 708 milliseconds is the chunk length. It does not measure end-to-end respon
 
 ## Second, prevent the model from seeing the future
 
-Offline training data contains the entire video and the dialogue that follows. A live system can use only what has happened. A model that sees into the next second during training might score well offline and fail during deployment.
+Offline training data contains the entire video and the dialogue that follows. Live systems only have what has already happened. A model that sees into the next second during training might score well offline and fail during deployment.
 
-Duo's architecture specifies what is visible: generation of the current chunk can use references, current intent and completed history. It cannot see the current clean target or future chunks.
+The architecture docs lock down visibility tightly: generating the current chunk may read references, current intent, and completed history. It cannot see the current clean target or future chunks.
 
 The design also separates two kinds of state.
 
 - **Intermediate generation state.** The current audiovisual chunk may be revised repeatedly during denoising.
-- **Committed clean history.** Only after completion does the chunk pass to the next one as a dependency for subsequent generation.
+- **Committed clean history.** Only once finished does a chunk pass forward as a dependency for what comes next.
 
-Think of a document's draft and published versions. Readers downstream should not treat each keystroke as the final record.
+Think of a draft versus a published doc. Readers downstream should not treat each keystroke as the final record.
 
 There is a further boundary. A completed latent does not guarantee playable media. A codec may need later latents to reconstruct earlier pictures or sounds. A `push()` may produce nothing publishable yet, or several chunks. The stream needs a final `flush()`. Model frames per second and smooth playback therefore answer different questions. [Causality and media publication protocol](https://github.com/inclusionAI/Duo/blob/main/docs/architecture.md)
 
-## Third, schedule the entire pipeline for real time
+## Third layer: a deadline-driven pipeline
 
-The online configuration includes Intent TP4, Realization TP8, parallel audio and video decoding, four-step sampling and a bounded KV history. It supports live camera and microphone input, recordings and reference-image updates. [Online implementation](https://github.com/inclusionAI/Duo/tree/inference/vllm-omni-duo)
+The vLLM-Omni online branch ships with this configuration: Intent TP4, Realization TP8, parallel audio and video decoding, four-step sampling, and bounded KV history. It accepts live camera and mic feeds, recordings, and reference-image updates. [Online implementation](https://github.com/inclusionAI/Duo/tree/inference/vllm-omni-duo)
 
 Optimizing individual modules in isolation can miss the user experience. Audio generation can be fast while a decoder stall breaks playback. Generating many chunks ahead can also leave a queue of inappropriate responses after a user interjects.
 
-The engineering question is **which work can overlap within each time budget, which stage requires a committed predecessor, and how far output may run ahead of playback**. This is continuous scheduling with deadlines, distinct from maximizing offline throughput.
+This looks less like maximizing offline throughput and more like continuous scheduling under deadlines. I would start with three questions: inside each time budget, which stages can overlap? Which ones have to wait for a committed predecessor? And how far ahead may output run past playback?
 
-Quantization has separate requirements as well. The online documentation distinguishes FP8 linear computation from FP8 attention. Weights and scales for the former do not supply calibration for the latter. An attention profile must match the weights, parallel layout, geometry and sampling settings. A quantized checkpoint alone does not establish that all attention runs in FP8. [FP8 configuration notes](https://github.com/inclusionAI/Duo/blob/inference/vllm-omni-duo/docs/fp8.md)
+Quantization has separate requirements as well. The online documentation distinguishes FP8 linear computation from FP8 attention. Weights and scales for the former do not supply calibration for the latter. An attention profile also has to match the weights, parallel layout, geometry, and sampling settings. A quantized checkpoint alone does not establish that all attention runs in FP8. [FP8 configuration notes](https://github.com/inclusionAI/Duo/blob/inference/vllm-omni-duo/docs/fp8.md)
 
-## The training idea worth a closer look
+## The training idea worth reading closely
 
-During training, models often see ideal answers and clean history. In use, they inherit their own output. They must keep speaking after a slightly off-target sentence and generate future frames from pictures that already contain small errors.
+During training, models usually see ground-truth answers and clean history. In use, they inherit their own output. They must keep speaking after a slightly off-target sentence and generate future frames from pictures that already contain small errors.
 
-Duo's dual rollout distillation addresses both gaps by training with Intent outputs generated by the model and audiovisual history generated by Realization. The paper combines this with distribution-matching distillation to produce a four-step streaming generator.
+Duo's dual rollout distillation tackles both gaps at once, training on model-generated Intent outputs and Realization-generated audiovisual history. The paper combines this with distribution-matching distillation to produce a four-step streaming generator.
 
 The authors report six binary checks on 30 real-time interaction cases. The system passed 168/180 checks (93.3%), but content responsiveness passed in only 22/30 cases (73.3%). **The 93.3% figure counts checks. It measures neither the percentage of successful conversations nor general intelligence.** [Training and evaluation in the technical report](https://arxiv.org/html/2611.15131v1)
 
@@ -93,8 +96,8 @@ I read this result as the distance between looking conversational and picking up
 
 ## Questions for the next round
 
-For researchers, reproducible comparisons would tell us more than additional polished clips. How much do long sessions degrade with dual rollout disabled? How does recovery time vary with the point of interruption? On the same hardware, at the same resolution and precision, what are the first-packet and steady-state latency distributions?
+For researchers, reproducible comparisons would tell us more than additional polished clips. How much do long sessions degrade with dual rollout disabled? How does recovery time vary with the point of interruption? At fixed hardware, resolution, and precision, what do the first-packet and steady-state latency distributions look like?
 
-For deployers, cancellation and session switching matter. Can an old chunk still play in a new session? What happens to existing history after a reference-image update? During network jitter, does playback pause, catch up or drop stale output? After quantization, do voice, lip sync or response content deteriorate even if generation gets faster?
+For deployers, the hard questions sit around cancellation and session switching. Can old chunks leak into a new session and keep playing? What happens to existing history after a reference-image update? On network jitter, does playback pause, catch up, or drop stale output? Beyond speedups, how much do voice, lip sync, and response quality move after quantization?
 
 **Duo makes simultaneous listening and speaking inspectable through a timeline, a history-commit rule and a streaming execution protocol.** It is a research system worth following, with broader video-assistant claims still awaiting validation. The most revealing questions concern what each stage may see, when its output is actually complete, and how the system continues after delay or misunderstanding.

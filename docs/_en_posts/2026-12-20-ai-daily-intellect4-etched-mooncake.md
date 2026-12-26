@@ -7,8 +7,8 @@ label: "AI Daily"
 tags: [Systems, Open source]
 demo: false
 permalink: /en/2026/12/20/ai-daily-intellect4-etched-mooncake/
-translated_on: "2026-12-20"
-source_sha256: "b53d0864d92ffcf19993e1d5011cd0d4482d7d50a44d06bca3c40c492aaad806"
+translated_on: '2026-12-26'
+source_sha256: b4573703ec47c230e8e5649f5cb70b332996ee5f2733306a0cbe92561656401f
 sources:
   - title: "Prime Intellect release"
     url: "https://www.primeintellect.ai/blog/intellect-4"
@@ -22,26 +22,28 @@ sources:
     url: "https://github.com/sgl-project/sglang/pull/54885"
   - title: "vLLM sub-block matching proposal"
     url: "https://github.com/vllm-project/vllm/pull/75743"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Research cutoff: December 20, 05:29 Beijing time, primarily covering the preceding 24 hours. GitHub event times below are Beijing time; announcement dates are as labeled by the source.
+Execution environments are now part of long-task agent training, and kernel optimization on new chips has yielded concrete data. Research cutoff: December 20, 05:29 Beijing time, primarily the preceding 24 hours; GitHub times are Beijing time and announcements follow their sources' dates.
 
-## 1. INTELLECT-4: The execution environment is part of post-training
+## 1. INTELLECT-4 learns with persistent execution state
 
-**The official announcement is dated December 18; weights and the report were verifiable December 19.** Prime Intellect reports 284B total and 13B active parameters, a 1M context, and post-training from DeepSeek-V4-Flash-Base. The [weights](https://huggingface.co/PrimeIntellect/INTELLECT-4) are MIT-licensed. Training uses Prime Agent, where Python variables persist across calls and code can invoke tools or delegate to sub-agents. The report lists 136B SFT tokens and an asynchronous RL stage of 1,130 steps over 9.5 days on 456 B200s. Continuing past 1M depends on the environment, compaction and rereading, not on unlimited visibility in one forward pass. Compare task acceptance at equal tools and budgets, counting both serving and sandbox cost. [Technical report](https://www.primeintellect.ai/papers/intellect-4.pdf)
+According to the December 18 announcement, with weights and report verifiable December 19, Prime Intellect reports 284B total and 13B active parameters with 1M context, post-trained from DeepSeek-V4-Flash-Base, and releases MIT-licensed [weights](https://huggingface.co/PrimeIntellect/INTELLECT-4). Training incorporates Prime Agent, which preserves Python variables across calls and invokes tools or delegates through code; it uses 136B SFT tokens, then asynchronous RL for 1,130 steps over 9.5 days on 456 B200s. Work beyond 1M relies on the environment, compaction and rereading with bounded forward-pass visibility; assess accepted tasks against equal tools and budgets while including serving and sandbox costs. [Technical report](https://www.primeintellect.ai/papers/intellect-4.pdf)
 
-## 2. OpenAI and Etched: 97% is a kernel’s share of an estimated ceiling
+## 2. OpenAI and Etched's 97% result concerns one estimated kernel roofline
 
-**OpenAI’s article is dated December 18.** Given architecture and programming-model documentation, the models reportedly built and tuned a Kimi K3 gated MLA kernel in 28 hours, reaching 97% of the estimated roofline with cosine similarity above 0.999. In a separate case with a previously optimized baseline, Kimi K3 2.8T prefill throughput per chip rose 14.2%. The first figure is not model-wide MFU, the second is not serving goodput under live traffic, and wall time does not reveal accelerator-hours spent in trials. A chip bring-up evaluation should require shape coverage, reference errors and P95, with failed trials and human effort counted separately. [Original report](https://openai.com/index/faster-inference-with-etched/)
+OpenAI's December 18 article reports that with architecture and programming-model documentation, models wrote and tuned a Kimi K3 gated MLA kernel in 28 hours, achieving 97% of estimated roofline and cosine similarity above 0.999. In the distinct, previously optimized case, Kimi K3 2.8T prefill per-chip throughput rose 14.2%; the first result concerns a single kernel, with model-wide MFU unknown, while the second lacks live serving-goodput validation. Since wall time leaves accelerator trial hours unknown, chip bring-up should test shapes, reference error and P95, with failed trials and human effort counted separately. [Original report](https://openai.com/index/faster-inference-with-etched/)
 
-## 3. Mooncake: Fewer adjacent-layer GETs do not imply fewer KV bytes
+## 3. Mooncake coalesces adjacent-layer GETs, leaving KV volume separate
 
-**Merged December 19 at 22:38.** vLLM-Ascend can coalesce adjacent layer reads within the prefetch window and start preparing the first layer’s transfer earlier. An earlier pairwise prototype on 32 A5s with GLM-5.3, concurrency 16 and roughly 128K input reduced sampled per-rank GET counts from 42 to 23 and 37 to 20 across the two prefill stages; mean TTFT was 6.305→6.109 s. Decode-local hit rates differed, 67.38% vs. 72.55%, and this was not a hardware rerun of the merged combination. Neither attribute all of the TTFT change to grouping nor add it to gains from other cache layers. [Merge record](https://github.com/vllm-project/vllm-ascend/pull/27136)
+Merged December 19 at 22:38, vLLM-Ascend can combine adjacent layer reads in the prefetch window and begin first-layer transfer setup earlier. An earlier pairwise prototype used 32 A5s, GLM-5.3, concurrency 16 and roughly 128K input; sampled per-rank GET counts fell from 42 to 23 and 37 to 20 across two prefill stages, with mean TTFT 6.305→6.109 s. Decode-local hits differed at 67.38% vs. 72.55% and the final merged combination still awaits a hardware rerun; disentangle TTFT contributions and avoid adding this timing gain to separate cache-layer results. [Merge record](https://github.com/vllm-project/vllm-ascend/pull/27136)
 
-## 4. SGLang: Store KDA state in BF16, compute the recurrence in FP32
+## 4. SGLang's BF16 KDA state retains FP32 recurrence arithmetic
 
-**Merged December 19 at 23:31.** CUDA fused KDA decode can now read and write BF16 recurrent state while widening recurrence computation to FP32. The contributor reports 6,079→6,315 output tok/s on four B200s, GLM-5.3-Flash, explicit Triton decode, synthetic 1,024 input/1,024 output and maximum concurrency 128. Crossover differs on H100 NVL and H200: their BF16 fused limits are 640 and 2,048 token-head blocks, respectively. This result does not establish the gain for default SM100 dispatch or arbitrary batches. [Merge record](https://github.com/sgl-project/sglang/pull/54885)
+Merged December 19 at 23:31, CUDA fused KDA decode reads and writes BF16 recurrence state, widening to FP32 for the recurrence itself. Contributor data give 6,079→6,315 output tok/s on four B200s with GLM-5.3-Flash, explicit Triton decode, synthetic 1,024 input/1,024 output and maximum concurrency 128; crossover points differ between H100 NVL and H200, whose BF16 fused limits are 640 and 2,048 token-head blocks respectively. Default SM100 dispatch and other batches require separate gain measurements. [Merge record](https://github.com/sgl-project/sglang/pull/54885)
 
-## 5. vLLM: Pick a prefix match unit at startup, not by profiling live throughput
+## 5. vLLM selects prefix matching granularity after cache configuration
 
-**Opened December 19 at 11:23 and unmerged at cutoff.** Hybrid models can have different block sizes across cache groups. The proposal waits for group configuration to settle, then chooses a legal sub-block matching unit. On 8×H800 with TP8, GLM-5.3-Flash selected 64 in the contributor’s logs, falling back to full-block matching when the external store chunk was configured to 8. This is a deterministic configuration decision, not a live performance test or evidence that any given branch has a recoverable recurrent state. [Proposal](https://github.com/vllm-project/vllm/pull/75743)
+Because hybrid cache groups may have differing block sizes, the proposal, opened December 19 at 11:23 and still unmerged at cutoff, waits for configured groups and picks a legal sub-block match unit; contributor logs show 8×H800 with TP8, GLM-5.3-Flash selecting 64, reverting to full-block matching for external store chunk 8. The choice is deterministic configuration; quantify live performance and verify recoverable recurrent state along any branch separately. [Proposal](https://github.com/vllm-project/vllm/pull/75743)

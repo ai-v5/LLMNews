@@ -1,15 +1,15 @@
 ---
 title: "GPT-6.3 Astra: When Native Media and Longer Reasoning Are Worth It"
 date: 2026-12-12T08:20:16+08:00
-last_modified_at: "2026-12-12"
+last_modified_at: '2026-12-26'
 summary: "The launch post, system card, Tibo's comments and independent benchmarks tell different stories about media perception, long-running work, allowance and cost."
 section: explainer
 label: "Models and Engineering"
 tags: [OpenAI, Astra, Multimodal, Agents, Kernel optimization]
 demo: false
 permalink: /en/2026/12/12/gpt-6-3-astra-persistent-multimodal/
-translated_on: "2026-12-12"
-source_sha256: "46226a4187ccfb9e5468edca882f18c6a75a56a85f05b03d8e036f2732e7faa4"
+translated_on: '2026-12-26'
+source_sha256: 2c1c49d1ec68fd05f5e0ea8e9c1e6a933d99423dd44644c8fa366b9860b7b5a0
 sources:
   - title: "OpenAI: Introducing GPT-6.3 Astra"
     url: "https://openai.com/index/introducing-gpt-6-3-astra/"
@@ -41,7 +41,9 @@ sources:
     url: "https://github.com/openai/codex/pull/67314"
   - title: "OpenAI API: background responses, polling and cancellation"
     url: "https://developers.openai.com/api/docs/guides/background"
+editorial_version: v2
 ---
+
 
 OpenAI released GPT-6.3 Astra on December 11 in the US. Our [daily brief]({{ '/en/2026/12/12/ai-daily-gpt63-astra-swarms-s3ream/' | relative_url }}) covered its ability to reason directly about audio and video and work longer on a task. This article asks three practical questions: **What evidence can the model see that earlier workflows lost? When does extra time help the same model? What does the 3× subscription allowance have to do with the API bill?**
 
@@ -49,13 +51,13 @@ The practical recommendation: try Astra early for reviewing recordings, migratio
 
 ## 1. What Tibo said: 3× is a subscription allowance
 
-In his [launch post on X](https://x.com/thsottiaux/status/2131473806346813510) ([public mirror](https://www.teapawt.net/thsottiaux/status/2131473806346813510)), Tibo Sottiaux advised people to update the desktop app or CLI and described Persistent as a way to explore difficult tasks longer. A [mirrored follow-up](https://www.teapawt.net/thsottiaux/status/2131494304573215049) mentioned an allowance reset by 8 p.m. PST, noon on December 12 in Beijing. That was a stated plan, not a per-account verification. The launch post was checked against its public mirror; the [official announcement](https://openai.com/index/introducing-gpt-6-3-astra/) takes precedence on plan eligibility.
+In his [launch post on X](https://x.com/thsottiaux/status/2131473806346813510) ([public mirror](https://www.teapawt.net/thsottiaux/status/2131473806346813510)), Tibo Sottiaux told users to update the desktop app or CLI and framed Persistent as a mode that explores harder tasks for longer. A [mirrored follow-up](https://www.teapawt.net/thsottiaux/status/2131494304573215049) mentioned an allowance reset by 8 p.m. PST, noon on December 12 in Beijing. That was a stated plan, not a per-account verification. The launch post was checked against its public mirror; the [official announcement](https://openai.com/index/introducing-gpt-6-3-astra/) takes precedence on plan eligibility.
 
-OpenAI says Plus, Pro and Business get **three times the subscription usage** of GPT-6.2 Astra on the same plan. Edu and Enterprise are in the rollout too, but the announcement does not include them in that 3× promise. OpenAI did not specify how many calls or tokens that translates to, and it does not triple API rate limits. A separate claim is that OpenAI increased serving speed by 25% on both Standard and Fast API tiers. The announcement lacks the workload distribution, tool wait times and latency definitions needed to reconstruct production p99 or end-to-end speed. Updating your client does not establish that your account has received the feature.
+OpenAI says Plus, Pro and Business get **three times the subscription usage** of GPT-6.2 Astra on the same plan. Edu and Enterprise are in the rollout too, but the announcement does not include them in that 3× promise. OpenAI did not specify how many calls or tokens that translates to, and it does not triple API rate limits. On the API side, OpenAI separately claims 25% faster serving on both Standard and Fast tiers. The announcement lacks the workload distribution, tool wait times and latency definitions needed to reconstruct production p99 or end-to-end speed. Updating your client does not establish that your account has received the feature.
 
 ## 2. Media: hearing and seeing what a transcript and stills omit
 
-A familiar pipeline transcribes a recording or extracts frames before asking a model about it. It can tell you what was said, but may miss two people talking over each other, an unusual machine sound, or whether a sound coincides with an action. Astra accepts [audio directly in Responses](https://developers.openai.com/api/docs/guides/audio-understanding). For video it can use [`video_read`](https://developers.openai.com/api/docs/guides/tools-video-understanding) to revisit specific time ranges at chosen frame rates. You can upload a file or host it yourself and answer the tool calls. Native understanding concerns the evidence the model can process; the tool determines how it retrieves the relevant slice. The model page lists text as its own output. The animations, clips and rendered artifacts in the announcement do not establish native audio or video generation by this model ID.
+A familiar pipeline transcribes a recording or extracts frames before asking a model about it. It can tell you what was said, but may miss two people talking over each other, an unusual machine sound, or whether a sound coincides with an action. Astra accepts [audio directly in Responses](https://developers.openai.com/api/docs/guides/audio-understanding). For video it can use [`video_read`](https://developers.openai.com/api/docs/guides/tools-video-understanding) to revisit specific time ranges at chosen frame rates. You can upload media directly or host it yourself and answer tool calls. Native understanding concerns the evidence the model can process; the tool determines how it retrieves the relevant slice. The model page lists text as its own output. The animations, clips and rendered artifacts in the announcement do not establish native audio or video generation by this model ID.
 
 ![Astra’s media inspection and Persistent verification loops]({{ '/assets/en/diagrams/gpt-6-3-astra-persistent-multimodal.svg' | relative_url }})
 
@@ -80,17 +82,17 @@ Sources: [launch post](https://openai.com/index/introducing-gpt-6-3-astra/), [AA
 
 **Kernel engineers should keep the two KernelGen comparisons separate.** The launch post’s 60.8→76.5 compares two modes of one model. [System card §2.1.3, Table 5](https://deploymentsafety.openai.com/gpt-6-3-astra) selects the highest observed result across tested budgets for each evaluation. Its KernelGen mean rubric scores are **76.92%** for 6.2 and **90.04%** for 6.3. The public materials do not provide a complete mapping to reproduce one set of figures from the other. The rubric covers correctness and performance relative to a reference. It is neither a mean speedup nor a GEMM result for B200 or Ascend. On NanoGPT, the card reports **42.87% / 89.43%** of baseline training time saved for 6.2/6.3 on a small-model task with one H100. On PostTrainBench Lite, the share of the performance gap closed moves from **74.79% to 73.22%**. Neither supports extrapolating a speedup to frontier model training.
 
-To accept a generated kernel, start both modes from the same reference with the same hardware, compiler and data. Develop on known shapes, then check correctness and performance on held-out shapes. Randomize execution order, separate compilation from steady-state performance, and finally test the real layer or application. **Cost and turnaround per accepted implementation, and the worst regression across shapes,** matter more than patch count. The system card also reports greater persistence past warnings or beyond user scope in some cases. Keep long tasks least-privileged and require human approval for purchases, public releases, deletions and production writes.
+For kernel acceptance, I would pin both modes to the same reference implementation, hardware, compiler, and inputs. Develop on known shapes, hold out unseen shapes for correctness and performance, randomize run order, log compile time separately from steady-state speed, and finish on a real layer or end-to-end workload. Cost per accepted implementation, turnaround time, and worst-shape regression matter far more than patch count. The system card also flags that Astra is sometimes more willing to push past warnings or act beyond the user's request. Run long tasks with least privilege and keep human sign-off on spending, public releases, deletions, and production writes—the longer a job runs, the tighter the fence needs to be.
 
-## Persistent deep dive: how to hand off a long Codex task {#persistent-deep-dive}
+## Persistent deep dive: handing long tasks to Codex {#persistent-deep-dive}
 
 ### One task, multiple experiments
 
-Fixed Max already gives the model a high reasoning budget. Persistent gives it **a goal it can test through successive actions**. For a kernel optimization, keep a reference implementation and error tolerance, try a candidate, run correctness and performance tests, read the results, then decide whether to iterate or deliver. Feedback can steer the same task. OpenAI says the desktop **Resting** state uses no model tokens between checks; resumed checks and actions use tokens. External test machines, sandboxes and tools follow their own billing rules. The diagram shows public behavior and suggested control points. OpenAI does not disclose the internal scheduling algorithm, how resting state is saved, or a guarantee of resuming after a local network disconnect. [Codex long-running work guide](https://learn.chatgpt.com/docs/long-running-work)
+Fixed Max already gives the model a high reasoning budget. Persistent gives it **a goal it can test through successive actions**. For kernel tuning: keep the reference implementation and error tolerance, edit a candidate, run correctness and performance checks, read the output, then decide whether to keep tuning or deliver. Feedback can steer the same task. OpenAI says the desktop **Resting** state uses no model tokens between checks; resumed checks and actions use tokens. External test boxes, sandboxes, and tools bill under their own rules. The diagram shows public behavior and suggested control points. OpenAI does not disclose the internal scheduling algorithm, how resting state is saved, or a guarantee of resuming after a local network disconnect. [Codex long-running work guide](https://learn.chatgpt.com/docs/long-running-work)
 
 ![Persistent task states: try, verify, wait and stop]({{ '/assets/en/diagrams/astra-persistent-task-loop.svg' | relative_url }})
 
-### Three surfaces, three ways to verify the mode
+### Three surfaces, three switches to confirm
 
 | Surface | How to confirm it is on | What not to assume |
 |---|---|---|
@@ -100,15 +102,15 @@ Fixed Max already gives the model a high reasoning budget. Persistent gives it *
 
 Sources: [desktop steps](https://learn.chatgpt.com/docs/long-running-work#get-started), [CLI model-version requirements](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex), [0.177.3 command table](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/tui/src/slash_command.rs), main [#67312](https://github.com/openai/codex/pull/67312) and [#67314](https://github.com/openai/codex/pull/67314), [API parameters](https://developers.openai.com/api/docs/guides/persistent-reasoning), and [background responses](https://developers.openai.com/api/docs/guides/background). API integrations should handle cancellation and timeouts independently. After canceling a response, check or stop any external jobs launched by the application separately.
 
-### When it pays: start at Max, escalate the jobs that get stuck
+### Break-even math: run Max first, escalate only stuck jobs
 
-For a kernel experiment, pin the starting code, permissions, hardware, compiler and checks. Compare three arms: **one Max attempt, repeated Max attempts with the same resource budget as Persistent, and one Persistent attempt**. Hold out shapes for acceptance so the model cannot merely tune to the development samples. Measure time to first accepted artifact, candidate count, tool/compile/device time, total cost and timeout rate. Include failures in the denominator. Longer generation does not establish better work when there is no automated check.
+For a kernel experiment, pin the starting code, permissions, hardware, compiler and checks. Compare three arms: **one Max attempt, repeated Max attempts with the same resource budget as Persistent, and one Persistent attempt**. Hold out unseen shapes for acceptance so the model cannot simply tune for the dev set. Measure time to first accepted artifact, candidate count, tool/compile/device time, total cost and timeout rate. Include failures in the denominator. Longer generation does not establish better work when there is no automated check.
 
-If an attempt costs `C` on average and passes acceptance with probability `p`, the long-run cost per accepted result is roughly `C/p`. Use the AA figures above, **$6.13 and $18.53**, just to illustrate the arithmetic. If the same **3.02×** cost ratio applies to a given workload and accepted results have equal value, Persistent needs more than **3.02×** the pass rate to be cheaper. If Max already passes more than roughly **33%**, even 100% acceptance cannot erase that cost gap through pass rate alone. **AA’s overall index is not a pass rate.** This is an illustrative break-even, not a measured threshold. Good escalation candidates are costly failures where the model can still obtain new evidence and the result is valuable enough to justify the extra spend.
+The math is simple: with mean cost `C` per attempt and pass probability `p`, long-run cost per accepted result is roughly `C/p`. Use the AA figures above, **$6.13 and $18.53**, just to illustrate the arithmetic. If the same **3.02×** cost ratio applies to a given workload and accepted results have equal value, Persistent needs more than **3.02×** the pass rate to be cheaper. If Max already passes more than roughly **33%**, even 100% acceptance cannot erase that cost gap through pass rate alone. **AA’s overall index is not a pass rate.** This is an illustrative break-even, not a measured threshold. Good escalation candidates are costly failures where the model can still obtain new evidence and the result is valuable enough to justify the extra spend.
 
 A trial brief you can copy: **“Make changes only in a scratch worktree. Run the baseline first, then try at most three approaches. Record the hypothesis, commands and measurements for each. Verify on held-out shapes. Stop on success, or after two consecutive trials without new evidence. Return the diff and logs without committing or publishing.”** A prompt expresses intent; it does not enforce a hard spending limit. For a hard cap, control tools, external resources and cancellation outside the model. Check the mode before launch, and check the deliverable at acceptance.
 
-## 4. Why the bill can nearly double at unchanged base prices
+## 4. Same headline rate, double the bill
 
 | Standard API text, per million tokens | Input | Cached input | Output | Cache writes: 30 minutes / 12 hours |
 |---|---:|---:|---:|---:|
@@ -117,17 +119,17 @@ A trial brief you can copy: **“Make changes only in a scratch worktree. Run th
 
 The [API model page](https://developers.openai.com/api/docs/models/gpt-6.3-astra) specifies that long-context prices apply to the **entire request**, not just tokens over the threshold. It lists 1,050,000 tokens of context, a 922,000-token input limit, a 128,000-token output limit, and a May 18, 2026 knowledge cutoff. Fast is supported; Ultrafast is not. Fast costs twice Standard for the same context length, and Batch half, but do not assume every tool and mode combines with those tiers. The table is for text; confirm any separately billed tools against the actual path.
 
-A simple uncached request with 270K input and 10K billable output costs **$2.56**. At 280K input and the same output, it costs **$5.08**. The extra 10K input nearly doubles the bill because the entire request crosses a tier. Long-running agents can repeatedly read logs, media evidence and tool results. Track uncached input, cache hits, explicit cache writes, output including billed reasoning, and tool charges separately. Filling the 1M window on every step is rarely a sensible objective.
+A quick example: one uncached request with 270K input and 10K billable output costs about $2.56. At 280K input and the same output, it costs **$5.08**. The extra 10K input nearly doubles the bill because the entire request crosses a tier. Long-running agents can repeatedly read logs, media evidence and tool results. Track uncached input, cache hits, explicit cache writes, output including billed reasoning, and tool charges separately. Filling the 1M window on every step is rarely a sensible objective.
 
 ## 5. Competitive position: cost per accepted result
 
-In AA's launch test, 6.3 Astra Max was **64 / $6.13**, Claude Fable 5.2 **about 65 / $26.54**, and Gemini 4 Neon **about 62 / $6.44**. Those costs are mean costs per task on that suite. Fable cost about **4.33×** as much there, not on every workload. In OpenAI’s Terminal-Bench 4.1 slice, Astra scored **67.3% / $4.40** against Fable’s **65.8% / $49.98**; in FrontierCode-AA 2.0, Astra scored **48.4%** to Fable’s **48.8%**. On Vals Code Migration, Astra was **89.6% / $46.77** versus Neon at **75.8% / $18.09**. Whether the better migration score is worth the extra spend depends on targets and rework costs. AA also reported an Omniscience hallucination rate of **64%**, above **59%** for 6.2 and Fable. A composite score is not verification for a domain fact.
+In AA's launch test, 6.3 Astra Max was **64 / $6.13**, Claude Fable 5.2 **about 65 / $26.54**, and Gemini 4 Neon **about 62 / $6.44**. Those costs are mean costs per task on that suite. Fable cost about **4.33×** as much there, not on every workload. In OpenAI’s Terminal-Bench 4.1 slice, Astra scored **67.3% / $4.40** against Fable’s **65.8% / $49.98**; in FrontierCode-AA 2.0, Astra scored **48.4%** to Fable’s **48.8%**. On Vals Code Migration, Astra was **89.6% / $46.77** versus Neon at **75.8% / $18.09**. Whether the better migration score is worth the extra spend depends on targets and rework costs. AA also measured an Omniscience hallucination rate of 64% on Astra, above 59% for both 6.2 and Fable. A composite score is not verification for a domain fact.
 
 Three starting points make sense:
 
 1. **Day-to-day interaction, code explanation and small edits:** Start at a fixed middle effort. Measure first-pass acceptance, p50/p95 time to result and minutes of manual edits. Serving speed omits tool waits and wasted retries.
 2. **Video diagnosis, language migrations and complex engineering:** Run a small comparison at high or Max. Check whether the artifact runs, whether the system localized the right event, and whether edge cases still pass.
-3. **Hard tasks with repeatable checks:** Escalate cases that previously missed the bar to Persistent. Cap spend, forbid unilateral permission expansion, and record hypotheses, trials, evidence and final changes. Divide total cost including failures, tools and rework by the number of accepted results. Longer runtime does not justify a higher bill on its own.
+3. **Hard tasks with repeatable checks:** Escalate cases that previously missed the bar to Persistent. Cap spend, forbid unilateral permission expansion, and record hypotheses, trials, evidence and final changes. Judge ROI on total spend (failures, tools, rework included) divided by accepted results. Longer runtime does not justify a higher bill on its own.
 
 **What remains unknown:** The launch, system card and API docs establish capabilities, usage and pricing conventions. They do not disclose total or active parameters, training FLOPs, or the deployed serving hardware. Pricing, 25% serving speed and a 3× subscription allowance do not identify model size. This article uses public sources and third-party launch tests; LLMNews did not independently rerun API, media or hardware benchmarks.
 

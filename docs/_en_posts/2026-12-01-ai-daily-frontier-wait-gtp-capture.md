@@ -3,7 +3,7 @@ layout: post
 permalink: /en/2026/12/01/ai-daily-frontier-wait-gtp-capture/
 title: "AI Daily: Anthropic Sets a Waiting Period for Recursive Self-Improvement and Megatron Shortens Initial Graph Capture"
 date: 2026-12-01T05:31:00+08:00
-last_modified_at: "2026-12-01"
+last_modified_at: '2026-12-26'
 summary: "Anthropic announces an experimental 14-day wait. A GTP proxy experiment on eight GB300s cuts initial graph construction time. Other updates cover Ascend sparse KV addressing, RL draft-weight refresh, and training-sample cleanup."
 section: daily
 label: "AI systems daily"
@@ -24,15 +24,17 @@ sources:
     url: "https://github.com/vllm-project/vllm-ascend/pull/23831"
   - title: "TransferQueue #243: Cleaning up unready fields"
     url: "https://github.com/Ascend/TransferQueue/pull/243"
-translated_on: "2026-12-03"
-source_sha256: "ef88a378590437dbc11aff117f426b438ba24b5857300f9324f36afa1745d4a9"
+translated_on: '2026-12-26'
+source_sha256: 63798b1be7473ed9e8cbed2fc0993b91add1b758590ded50704441eb975e599c
+editorial_version: v2
 ---
+
 
 **Two durations deserve separate attention today: how long a newly trained model waits before it can contribute to successor capability research, and how many steps a training job can reuse a graph after capturing it once.** The first is a policy experiment announced by Anthropic. The second concerns Megatron system measurements. The review window ran from 05:31 November 30 to 05:31 December 1, Beijing time. Open-source times denote merges, and experiment data come from the respective contributors.
 
-## 1. Anthropic sets a 14-day wait before a new model can work on successor capabilities
+## 1. Anthropic sets a 14-day internal wait for new models
 
-**Made public November 30.** In [Dario Amodei’s article](https://darioamodei.com/post/we-must-pace-the-frontier-part-2), Anthropic says it will try withholding each newly trained frontier-advancing model from research to improve future model capabilities for 14 days after training finishes. Once a model is cleared for internal use, safety and alignment work can use it earlier. The article separately says pretraining of the next-generation model moved from the planned November start to January, a delay of at least six weeks, to raise weight-security and alignment standards. These are two decisions. The 14 days do not set an external release date or put proposed regulation into force. A [November 30 Reuters report](https://www.reuters.com/business/anthropic-adopt-waiting-period-before-using-frontier-ai-improve-future-ai-models-2026-11-30/) confirms the article was public. The notable change is that capability admission is becoming an explicit training-roadmap constraint beyond prerelease evaluation.
+**Made public November 30.** In [Dario Amodei’s article](https://darioamodei.com/post/we-must-pace-the-frontier-part-2), Anthropic says it will try withholding each newly trained frontier-advancing model from research to improve future model capabilities for 14 days after training finishes. Once a model is cleared for internal use, safety and alignment work can use it earlier. Second, to raise weight-security and alignment standards, pretraining for the next-generation model has moved from its planned November start to January—a delay of at least six weeks. These are two decisions. The 14 days do not set an external release date or put proposed regulation into force. A [November 30 Reuters report](https://www.reuters.com/business/anthropic-adopt-waiting-period-before-using-frontier-ai-improve-future-ai-models-2026-11-30/) confirms the article was public. The notable change is that capability admission is becoming an explicit training-roadmap constraint beyond prerelease evaluation.
 
 ## 2. Megatron keeps 89,775 nodes while cutting initial graph construction from 86.86 to 8.99 seconds
 
@@ -40,12 +42,12 @@ source_sha256: "ef88a378590437dbc11aff117f426b438ba24b5857300f9324f36afa1745d4a9
 
 ## 3. Ascend sparse attention precomputes KV addresses for the same Top-k
 
-**November 30, 13:34.** On the applicable 528-byte FP8 NoPE KV path for A5, [vLLM-Ascend #22467](https://github.com/vllm-project/vllm-ascend/pull/22467) separates **logical token index → page table and in-page offset → 64-bit address table → sparse read**. Gather avoids repeated address resolution and Top-k remains unchanged. The address table alone needs **512 KiB of temporary space** for 32 rows × 2,048 entries. In an early A5 build, isolated operator latency fell about **22%** at 32 rows and only **0.01%–1.05%** at one row. In an eight-card colocated synthetic serving test with GLM-5.3-Flash W4A4, FP8 KV, and MTP5, batch output throughput rose **from 296.84 to 314.43 tok/s**. Prefix hit rates matched across four runs and TTFT was inconsistent. The final upstream operator received a separate correctness regression. [SGLang #52774](https://github.com/sgl-project/sglang/pull/52774), merged at **14:53**, adds reads for a similar compact KV format. It does not establish use of the same addressing optimization or provide directly comparable serving throughput.
+**November 30, 13:34.** On the applicable 528-byte FP8 NoPE KV path for A5, [vLLM-Ascend #22467](https://github.com/vllm-project/vllm-ascend/pull/22467) separates **logical token index → page table and in-page offset → 64-bit address table → sparse read**. Gather avoids repeated address resolution and Top-k remains unchanged. The address table alone needs **512 KiB of temporary space** for 32 rows × 2,048 entries. In an early A5 build, isolated operator latency dropped about 22% at 32 rows, versus only 0.01%–1.05% for a single row. In an eight-card colocated synthetic serving test with GLM-5.3-Flash W4A4, FP8 KV, and MTP5, batch output throughput rose **from 296.84 to 314.43 tok/s**. Prefix hit rates matched across four runs and TTFT was inconsistent. The final upstream operator received a separate correctness regression. [SGLang #52774](https://github.com/sgl-project/sglang/pull/52774), merged at **14:53**, adds reads for a similar compact KV format. It does not establish use of the same addressing optimization or provide directly comparable serving throughput.
 
-## 4. RL draft models can update separately, and verification belongs before target-model correction
+## 4. RL draft models refresh independently, verified before target correction
 
-**November 30, 09:18.** [vLLM-Ascend #20205](https://github.com/vllm-project/vllm-ascend/pull/20205) enables an independent HCCL session for draft-weight updates that cannot overlap a target-model update session. An early test revision alternated **draft D1 → target T1 → draft D2** updates, compared each with the corresponding cold load, and checked the draft candidates before target acceptance. Checking final outputs alone may miss a draft still using old weights. [#23831](https://github.com/vllm-project/vllm-ascend/pull/23831), merged at **14:47**, temporarily skips the DeepSeek MTP/DSpark test group after post-merge CI failures. It leaves the production code in place. Current coverage and historical hardware validation are separate. Neither merge provides a rollout throughput or acceptance-length gain.
+**November 30, 09:18.** [vLLM-Ascend #20205](https://github.com/vllm-project/vllm-ascend/pull/20205) enables an independent HCCL session for draft-weight updates that cannot overlap a target-model update session. An early test revision alternated draft D1 → target T1 → draft D2 updates, compared each stage against a matching cold load, and checked draft candidates before target acceptance. Checking final outputs alone may miss a draft still using old weights. [#23831](https://github.com/vllm-project/vllm-ascend/pull/23831), merged at **14:47**, temporarily skips the DeepSeek MTP/DSpark test group after post-merge CI failures. It leaves the production code in place. Current coverage and historical hardware validation are separate. Neither merge provides a rollout throughput or acceptance-length gain.
 
-## 5. TransferQueue separates fields a reader can see from fields cleanup must delete
+## 5. TransferQueue splits reader visibility from cleanup metadata
 
-**November 30, 10:34.** [TransferQueue #243](https://github.com/Ascend/TransferQueue/pull/243) makes the Python and Rust controllers return complete deletion metadata for each partition when entering cleanup state. This includes fields already stored but not marked ready for readers. The client first deletes the actual payload, then frees the index. It skips storage deletion only when the controller confirms a tag-only row. The author reports passing 24 real Mooncake TCP cleanup cases. In asynchronous rollout, filtering the read path to available fields makes sense. Reusing that view for cleanup can leave orphan payloads from partially written trajectories. This change has no measured write bandwidth or training throughput result.
+**November 30, 10:34.** [TransferQueue #243](https://github.com/Ascend/TransferQueue/pull/243) makes the Python and Rust controllers return complete deletion metadata for each partition when entering cleanup state. This includes fields already stored but not marked ready for readers. The client first deletes the actual payload, then frees the index. It skips storage deletion only when the controller confirms a tag-only row. The author reports all 24 real Mooncake TCP cleanup cases passing. In asynchronous rollout, filtering the read path to available fields makes sense. Reusing that view for cleanup can leave orphan payloads from partially written trajectories. This change has no measured write bandwidth or training throughput result.

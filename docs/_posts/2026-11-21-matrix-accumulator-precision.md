@@ -19,13 +19,16 @@ sources:
     url: "https://sf-tensor.com/engineering/bitwise-tcgen05"
   - title: "AMD CDNA4 ISA"
     url: "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **最容易读错的一行是「FP8 输入、FP32 累加」：它可能只告诉你 MMA 接口用 FP32 接收和保存部分和，不代表硬件内部逐项执行 IEEE FP32 FMA，也没告诉你沿 K 连跑几百条指令、切给多个 CTA、最后跨卡求和时用的精度。** H100 就有官方明确的反例：原生 FP8 WGMMA 即便选择 FP32 结果，中间累加精度仍介于半精度和单精度之间。B200 的低精度路径也不只一种，普通 FP8、MXFP8、MXFP4 和 NVFP4，不能共用一个所谓的「内部累加位宽」。
 
 ## 1. 先把「多少位」问完整
 
-矩阵指令 MMA（matrix multiply-accumulate）做的是一个小块的 **D = A × B + C**。C 是进入该指令的部分和，D 是本次结果；库最后写回的输出也经常被叫 D，但不是同一层的 D。要读一张规格表，至少补齐以下几栏：
+矩阵指令 MMA（matrix multiply-accumulate）算的是一个小块 D = A × B + C。这里的 C 是传入指令的部分和，D 是这条指令的输出；库最后写回显存的结果也常叫 D，但两者处在不同层级。读规格表时，至少把下面五栏问齐：
 
 | 边界 | 应该问什么 | 常见误读 |
 |---|---|---|
@@ -35,7 +38,7 @@ sources:
 | 跨 MMA / Split-K | 每个输出 tile 局部和存哪里？何时提升？部分和怎么跨 CTA 汇总？ | tile 数越多，归约层数必然越多 |
 | 跨卡与写回 | send/recv dtype、通信算法、归约、bias 和最终 cast 顺序？ | 单卡 FP32 局部和足以保证端到端 FP32 |
 
-这里的「有效位」要和「存储位」分开。FP32 是 1 符号位、8 指数位、23 个显式小数位，正规数含隐含首位共 **24 个有效二进制位**；FP16 是 1/5/10（11 个有效位），BF16 是 1/8/7（8 个），TF32 是 1/8/10（11 个）；常见 FP8 E4M3、E5M2 分别是 4、3 个有效位，FP4 E2M1 是 2 个。这里描述的是正规数的格式，不意味着不同 FP8 编码对特殊值、指数偏置或次正规数处理相同。算浮点数时，两个正规乘数的完整有效数乘积，最多需要两者有效位数之和；接下来把不同指数的乘积对齐相加，又是另外一个精度和动态范围问题。**「FP32 有效位 24」「实验看到 14 个有效位」「固定点归约器总宽 33 位」是三种口径，不能相减或横比。** [CUDA 浮点说明](https://docs.nvidia.com/cuda/floating-point/index.html) · [PTX 数据类型与矩阵指令](https://docs.nvidia.com/cuda/parallel-thread-execution/)
+这里的「有效位」要和「存储位」分开。FP32 是 1 符号位、8 指数位、23 显式小数位，正规数算上隐含首位共 24 个有效二进制位；FP16 是 1/5/10（11 个有效位），BF16 是 1/8/7（8 个），TF32 是 1/8/10（11 个）；常见 FP8 E4M3、E5M2 分别是 4 和 3 个有效位，FP4 E2M1 是 2 个。以上按正规数算，不同 FP8 编码对特殊值、指数偏置和次正规数各有各的定义。算浮点数时，两个正规乘数的完整有效数乘积，最多要占两者有效位数之和；把不同指数的乘积对齐相加，则是另一道精度和动态范围的关口。**「FP32 有效位 24」「实验看到 14 个有效位」「固定点归约器总宽 33 位」是三种口径，不能相减或横比。** [CUDA 浮点说明](https://docs.nvidia.com/cuda/floating-point/index.html) · [PTX 数据类型与矩阵指令](https://docs.nvidia.com/cuda/parallel-thread-execution/)
 
 ## 2. H100、B200：逐格式对照
 
@@ -52,30 +55,30 @@ sources:
 | **TF32** | TF32 乘数，WGMMA FP32 累加槽 | TF32 乘数，tcgen05 FP32 D | 不是 FP32 × FP32。Hopper PTX 还列明 WGMMA 发起乘法前对 TF32 操作数位的截取；把 FP32 准备成 TF32 时的舍入是独立步骤 |
 | **真 FP32 × FP32** | 标量/向量 FP32 FMA 是基本路径；不可直接拿 TF32 矩阵峰值 | 同理。例如库可采用 BF16 多分量仿真，要按具体算法和误差看 | FP32 张量类型不保证乘法实际用了真 FP32；检查[库的 compute 策略](https://docs.nvidia.com/cuda/cublas/#cublascomputetype-t) |
 
-核对源：[Hopper WGMMA 的类型、K 形状与精度说明](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions-wgmma-mma-async)；[PTX warp-level MMA](https://docs.nvidia.com/cuda/parallel-thread-execution/#warp-level-matrix-instructions-mma)；[Blackwell 指令描述符](https://docs.nvidia.com/cuda/parallel-thread-execution/#tcgen05-instruction-descriptor)；[CUTLASS SM100 支持矩阵](https://github.com/NVIDIA/cutlass/blob/main/python/CuTeDSL/cutlass/cute/nvgpu/tcgen05/mma.py)及[原生 NVFP4 示例](https://github.com/NVIDIA/cutlass/blob/main/examples/72_blackwell_narrow_precision_gemm/72b_blackwell_nvfp4_nvfp4_gemm.cu)。当接口给出精度下限但未规定加法顺序、舍入或次正规数行为时，不能据此写出逐位一致的仿真公式。对后一代同品牌产品，也不能从营销规格反推同一微架构。
+核对源：[Hopper WGMMA 的类型、K 形状与精度说明](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions-wgmma-mma-async)、[PTX warp-level MMA](https://docs.nvidia.com/cuda/parallel-thread-execution/#warp-level-matrix-instructions-mma)、[Blackwell 指令描述符](https://docs.nvidia.com/cuda/parallel-thread-execution/#tcgen05-instruction-descriptor)、[CUTLASS SM100 支持矩阵](https://github.com/NVIDIA/cutlass/blob/main/python/CuTeDSL/cutlass/cute/nvgpu/tcgen05/mma.py)及[原生 NVFP4 示例](https://github.com/NVIDIA/cutlass/blob/main/examples/72_blackwell_narrow_precision_gemm/72b_blackwell_nvfp4_nvfp4_gemm.cu)。当接口给出精度下限但未规定加法顺序、舍入或次正规数行为时，不能据此写出逐位一致的仿真公式。对后一代同品牌产品，也不能从营销规格反推同一微架构。
 
 ### H100/H800 的 FP8：为什么已经写回 FP32 还要再加一次？
 
-[NVIDIA PTX 9.5](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions-wgmma-mma-async) 的特例明确限定 FP8 E4M3/E5M2、FP32 D 型 WGMMA：当前实现的中间累加宽于半精度、窄于单精度。[NVIDIA Tile IR 数值文档](https://docs.nvidia.com/cuda/tile-ir/latest/sections/stability.html#execution-numerical-guarantees) 也把 Hopper 的快速累加与周期性提升分开。这里不能仅看 PTX 泛化段落而忽略特例。Hopper 的 WGMMA 由四个 warp（128 线程）协同发起；以密集 FP8 m64nNk32 为例，一个指令逻辑上为每个输出元素合入 32 个 K 项，不等于公开了这 32 项的门级加法树。
+[NVIDIA PTX 9.5](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions-wgmma-mma-async) 的特例明确限定 FP8 E4M3/E5M2、FP32 D 型 WGMMA：当前实现的中间累加宽于半精度、窄于单精度。[NVIDIA Tile IR 数值文档](https://docs.nvidia.com/cuda/tile-ir/latest/sections/stability.html#execution-numerical-guarantees)同样把 Hopper 的快速累加与周期性提升分开列。这里不能仅看 PTX 泛化段落而忽略特例。Hopper 的 WGMMA 由四个 warp（128 线程）协同发起；以密集 FP8 m64nNk32 为例，一个指令逻辑上为每个输出元素合入 32 个 K 项，不等于公开了这 32 项的门级加法树。
 
-- **H100 实测**：[PyTorch 托管的原始微基准](https://pytorch.org/blog/some-matrix-multiplication-engines-are-not-as-accurate-as-we-thought/)在其 native QGMMA 的 K=32/128 探针上，观察到 FP32 结果低 10 个小数位已无有效信息，留下约 13 个显式小数位，含隐含首位约 14 个有效位。不是一个对外可读写的 FP22 类型。
-- **H800 实测与训练做法**：[DeepSeek-V3 §3.3.2/§3.5.2](https://arxiv.org/html/2412.19437v2)观察到相近问题，其随机 K=4096 示例报告最大相对误差接近 2%，不是所有层的误差上限。做法是先在 Tensor Core 做 128 个 K 元素的局部点积（4 条 K32 WGMMA），再把 chunk 的 FP32 表示送 CUDA Core，用 FP32 把块级部分和相加，并在相应位置合入 K 分块缩放。**提升保护的是不同块之间的和，不会复原块内已丢的位。** 128 是该实现的选择，不是 H100 的硬件精度定律。
-- **库的开关**：[cuBLASLt](https://docs.nvidia.com/cuda/cublas/#cublasltmatmuldescattributes-t) 的 FAST_ACCUM 属性文档把跳过周期性较高精度提升与速度/精度权衡相连，注明当前影响 Ada/Hopper；不要拿它推断其他架构的内部行为，也不要把关闭它写成「每项严格 IEEE FP32」。[CUTLASS 实现](https://github.com/NVIDIA/cutlass/blob/main/include/cutlass/gemm/collective/fp8_accumulation.hpp)能看到独立的临时累加器、提升间隔以及何时将余下部分和并入。
+- **H100 实测**：[PyTorch 托管的原始微基准](https://pytorch.org/blog/some-matrix-multiplication-engines-are-not-as-accurate-as-we-thought/)在 native QGMMA 的 K=32/128 探针上看到，FP32 结果低 10 个小数位已无有效信息，只剩约 13 个显式小数位，加上隐含首位约 14 个有效位。不是一个对外可读写的 FP22 类型。
+- **H800 实测与训练做法**：[DeepSeek-V3 §3.3.2/§3.5.2](https://arxiv.org/html/2412.19437v2) 测到相近现象，在其随机 K=4096 示例里最大相对误差接近 2%（具体到每一层误差会不同）。做法是在 Tensor Core 先算 128 个 K 元素的局部点积（4 条 K32 WGMMA），再把 chunk 的 FP32 结果送进 CUDA Core，用 FP32 累加块级部分和，并在对应位置合入 K 分块缩放。**提升保护的是不同块之间的和，不会复原块内已丢的位。** 128 是该实现的选择，不是 H100 的硬件精度定律。
+- **库的开关**：[cuBLASLt](https://docs.nvidia.com/cuda/cublas/#cublasltmatmuldescattributes-t) 的 FAST_ACCUM 属性文档把跳过周期性较高精度提升与速度/精度权衡相连，注明当前影响 Ada/Hopper；不要拿它推断其他架构的内部行为，也不要把关闭它写成「每项严格 IEEE FP32」。想看细节可以直接翻 [CUTLASS 实现](https://github.com/NVIDIA/cutlass/blob/main/include/cutlass/gemm/collective/fp8_accumulation.hpp)：独立的临时累加器、提升间隔和余下部分和的并入位置都写得很直白。
 
 ### B200 的块缩放：scale 并不是片尾乘一次就完了
 
 Blackwell tcgen05 可由单线程发起，架构可见的部分和放 Tensor Memory（TMEM），而不是 Hopper WGMMA 那样呈现为线程寄存器片段。TMEM 的槽是接口；单线程发起也不意味着单线程顺序做所有乘加。[NVIDIA tcgen05 编程指南](https://docs.nvidia.com/cutlass/4.8.0/media/docs/pythonDSL/guides/mma/tcgen05_programming.html)
 
-以同一输出元素为例，每个 K 分段 b 有各自的 A/B scale（可以随输出行或列变化）。数学等价式如下，硬件不必按这段伪代码实现：
+拿同一个输出元素来看，每个 K 分段 b 有各自的 A/B scale（可随输出行或列变化）。数学等价式如下，硬件实现可以采用等价变形：
 
 ```text
 P[b] = sum over k in block b of qA[i,k] * qB[k,j]
 Y[i,j] = C[i,j] + sum over b of sA[i,b] * sB[b,j] * P[b]
 ```
 
-只有 scale 对这条点积的所有 K 项恒定时，才可在整条点积之后乘同一个 scale。取两个块 P₀=8、P₁=8，两块 scale 乘积分别为 1 和 1/8，则结果是 9，不是 16 再乘某个块的 scale。MXFP4 通常是 32 个元素配 E8M0 scale；NVFP4 典型是 16 个元素配 E4M3 scale，软件格式还可配独立的张量级缩放；MXFP8 典型是 32 个元素配 E8M0。**量化分组大小不是整条 MMA 的 K 大小，也不是软件跨 MMA 提升间隔。** [PTX 块缩放语义](https://docs.nvidia.com/cuda/parallel-thread-execution/#tcgen05-block-scaling) · [NVIDIA NVFP4 格式说明](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)
+只有当 scale 在整条点积的所有 K 项上都恒定时，才能算完整条点积再乘一次 scale。取两个块 P₀=8、P₁=8，两块 scale 乘积分别为 1 和 1/8，则结果是 9，不是 16 再乘某个块的 scale。常见配置：MXFP4 通常是 32 个元素配 E8M0 scale；NVFP4 典型是 16 个元素配 E4M3 scale，软件格式还能再叠一层张量级缩放；MXFP8 典型是 32 个元素配 E8M0。**量化分组大小不是整条 MMA 的 K 大小，也不是软件跨 MMA 提升间隔。** [PTX 块缩放语义](https://docs.nvidia.com/cuda/parallel-thread-execution/#tcgen05-block-scaling) · [NVIDIA NVFP4 格式说明](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)
 
-内部细节目前最好的公开证据来自**指定指令的数值探针**：
+目前关于内部细节最硬的公开证据，来自针对指定指令的数值探针：
 
 | 独立原始研究 | 实验拟合到了什么 | 为什么不能升格为芯片通用规格 |
 |---|---|---|
@@ -101,22 +104,22 @@ MMA 指令内部：若干乘积 / 块部分和 → 对齐 → 局部归约 → C
 ```
 
 1. **指令内部**：可以把典型做法想成并行生成乘积，依据指数对齐到共同或分组的固定点空间，再归约、进入下一阶段。对齐时小项可能丢低位，树或阵列如何分组决定哪里舍入。由多操作数归约构成的 MMA 不能等同于标量 FMA 链。一个标量 IEEE FMA 只保证单个 ab+c 融合后舍入一次，不能让长点积只舍入一次。
-2. **CTA 内沿 K**：给同一个 tile 的一条线程束/线程块持续发 MMA。示意：K=4096，K32 指令，需 128 条逻辑 MMA 贡献；每 4 条提升一次则外层合入 32 个部分和。如果局部 C 在每条指令都会重新对齐，不能因槽叫 FP32 就把整个序列按 FP32 标量加法估误差。流水重叠/双缓冲是执行调度，亦不代表数值上存在独立部分和。 [CUTLASS GEMM 分块](https://docs.nvidia.com/cutlass/4.8.1/media/docs/cpp/efficient_gemm.html)
-3. **单设备跨 CTA**：M/N 小、K 大时 Split-K 可让更多 CTA 同时跑，代价是额外的部分和归约、workspace 或原子更新。问清 partial 从哪种格式写出、归约是否又窄化、最后何时 cast。[cuBLAS 数值行为](https://docs.nvidia.com/cuda/cublas/#gemm-algorithms-numerical-behavior)举出计算类型高于输出类型时的中间溢出；CUBLAS_MATH_DISALLOW_REDUCED_PRECISION_REDUCTION 约束对应 cuBLAS 路径的低精归约，不等于关闭 Split-K，也不是 Tensor Core 内部精度开关。cuBLASLt 应另核算法及 reduction scheme。
-4. **跨设备**：行并行线性层前向分 K，得把 rank partial 合起来；列并行前向通常是切 N，合并的是不同输出分片（不等于同一元素的 K 求和，反向还需另看）。各 rank 可以先在 FP32 形成局部和但以 BF16 发送；通信 API 的 datatype 是可见接口，不能据此推断所有协议/算法的内部临时精度。拓扑、树/环、分块可改变加法顺序。 [Megatron Core 并行层](https://docs.nvidia.com/megatron-core/developer-guide/latest/apidocs/core/core.tensor_parallel.layers.html) · [NCCL 集合接口](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/colls.html)
-5. **片尾**：完整归约后再算应当只应用一次的 bias、βC；非线性通常也要等全和。库可能融合这一阶段，请单独记录 epilogue 计算和最终存储类型。最后写 BF16 不等于前面 BF16 累加；反过来，最后转成 FP32 也不能救回前面的丢位。
+2. **CTA 内沿 K**：同一个 tile 由同一条 warp 或线程块持续发 MMA。示意：K=4096，K32 指令，需 128 条逻辑 MMA 贡献；每 4 条提升一次则外层合入 32 个部分和。只要局部 C 在每条指令里都重新对齐，就不能光看槽位叫 FP32 就按标量 FP32 加法估误差。流水重叠/双缓冲是执行调度，亦不代表数值上存在独立部分和。 [CUTLASS GEMM 分块](https://docs.nvidia.com/cutlass/4.8.1/media/docs/cpp/efficient_gemm.html)
+3. **单设备跨 CTA**：M/N 小、K 大时，Split-K 能多拉起 CTA 提并行度，代价是多出部分和归约、workspace 或原子更新。排查时盯紧三点：partial 用哪种格式写出、归约途中是否又窄化、最后哪一步做 cast。[cuBLAS 数值行为](https://docs.nvidia.com/cuda/cublas/#gemm-algorithms-numerical-behavior)举出计算类型高于输出类型时的中间溢出；CUBLAS_MATH_DISALLOW_REDUCED_PRECISION_REDUCTION 约束对应 cuBLAS 路径的低精归约，不等于关闭 Split-K，也不是 Tensor Core 内部精度开关。cuBLASLt 应另核算法及 reduction scheme。
+4. **跨设备**：行并行线性层前向切 K，必须汇总各 rank 的 partial；列并行前向通常切 N，拼的是不同输出分片（反向要另看）。各 rank 可以先在 FP32 形成局部和但以 BF16 发送；通信 API 的 datatype 是可见接口，不能据此推断所有协议/算法的内部临时精度。拓扑、树/环、分块可改变加法顺序。 [Megatron Core 并行层](https://docs.nvidia.com/megatron-core/developer-guide/latest/apidocs/core/core.tensor_parallel.layers.html) · [NCCL 集合接口](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/colls.html)
+5. **片尾**：bias 和 βC 只应作用一次，要等完整归约完成；非线性通常也如此。库可能融合这一阶段，请单独记录 epilogue 计算和最终存储类型。最后写 BF16 不等于前面 BF16 累加；反过来，最后转成 FP32 也不能救回前面的丢位。
 
-再深一层：固定点对齐后，若同号项幅度相近，要无溢出地合并 p 项，整数侧最坏约多留 ⌈log₂ p⌉ 个增长位；但增加整数侧空间并不能救回指数对齐时截掉的小数位。可以用树并行合并，也可以让部分和停在处理单元里，随 A/B 沿阵列流动而更新（输出驻留的脉动阵列）。两者都可实现同一个矩阵乘法，却不必有相同的中间舍入点。Hopper/Blackwell 的门级具体拓扑没有从这些公开接口中得到证明。以阵列数据流作直觉模型，某个输出留在一个 PE 时，PE 可逐拍收到新的 aₖ、bₖ 更新局部和；如果做空间并行的 K 分段，则多个局部和还需合并。前者少搬部分和，后者可提高小 M/N 下的并行度。不能光看 PE 个数倒推出归约位宽。
+再深一层：固定点对齐后，若同号项幅度相近，要无溢出地合并 p 项，整数侧最坏约多留 ⌈log₂ p⌉ 个增长位；但增加整数侧空间并不能救回指数对齐时截掉的小数位。硬件既能用归约树并行合并，也能用输出驻留的脉动阵列，让部分和留在处理单元（PE）里、随 A/B 沿阵列流动逐拍更新。两种做法算出同一个矩阵乘法，中间舍入点却可以不同。Hopper/Blackwell 的门级具体拓扑没有从这些公开接口中得到证明。按阵列数据流打个比方：输出驻留在一个 PE 里，每拍吃进新的 aₖ、bₖ 更新局部和，搬运部分和少；在空间上并行切开 K 分段，则需要再把多个局部和合起来，换取小 M/N 下的并行度。前者少搬部分和，后者可提高小 M/N 下的并行度。不能光看 PE 个数倒推出归约位宽。
 
-三个可手算的边界案例：
+三个可以手算的边界案例：
 
-- **即使全是标准 FP32 加法也依赖顺序。** RNE 下，(2²⁴+1)−2²⁴ 得 0，(2²⁴−2²⁴)+1 得 1。
-- **跨卡 cast 可独立造成误差。** 精确的 rank partial 为 257 和 −256，应得 1；第一个数转 BF16 时恰在 256 与 258 中间，RNE 得 256。之后即使用 FP32 归约也只剩 0。
-- **Split-K 的半精度 workspace 可让有限值变 NaN。** 取四个可由 FP16 乘数构成的贡献 40000、40000、−40000、−40000。两个 FP32 局部和为 ±80000，先合再转 FP16 得 0；若各自先写 FP16，RNE 下变成 ±Inf，再相加得 NaN。
+- **标准 FP32 加法也看顺序。** RNE 下，(2²⁴+1)−2²⁴ 得 0，(2²⁴−2²⁴)+1 得 1。
+- **跨卡 cast 自己就能制造误差。** 精确的 rank partial 为 257 和 −256，应得 1；第一个数转 BF16 时恰在 256 与 258 中间，RNE 得 256。之后即使用 FP32 归约也只剩 0。
+- **Split-K 的半精度 workspace 可让有限值变 NaN。** 取四个可由 FP16 乘数构成的贡献：40000、40000、−40000、−40000。两个 FP32 局部和是 ±80000，先合再转 FP16 得 0；各自先写进 FP16 的话，RNE 下直接变 ±Inf，再相加就成了 NaN。
 
 整数更容易算边界，而非自动安全。S8×S8 的最坏同号积可达 16384，从 C=0 开始，连续 131072 项取该值就超过有符号 32 位正上限。实际还要计已有 C、zero point 修正和中间归约；S32 出口既不代表无限 K，也不说明具体指令选择了饱和还是回绕。Hopper WGMMA INT8 的普通形式溢出回绕，加 satfinite 才饱和；B200 查看 i8 描述符对应模式。对于 INT4，兼容 warp-level PTX 不是芯片有原生双 INT4 高吞吐路径的证明，依目标查看编译后的机器指令。
 
-## 4. 其他芯片：可以对比的规格，与不能对比的位宽
+## 4. 其他芯片：公开规格与未披露细节
 
 | 芯片/单元 | 可从公开资料核到的路径 | 不能顺手推断什么 |
 |---|---|---|
@@ -140,6 +143,6 @@ MMA 指令内部：若干乘积 / 块部分和 → 对齐 → 局部归约 → C
 | 4. 确认跨卡归约 | 固定每个 rank 的部分和语义和业务输入 | 比较写回前后、发送前后及归约输出；对相同部分和另做高精度主机参考，扫通信 dtype、算法、TP 规模与拓扑 |
 | 5. 回到训练/推理业务 | 相同模型与质量条件 | 训练分别测 fwd、dgrad、wgrad，覆盖真实 K/长尾梯度和收敛；推理分别测 prefill/decode、长上下文、MoE 小/大 batch，评估质量和性能的 Pareto |
 
-给性能建模的落点：为每条 GEMM 记清 **存储格式 → 真实乘数 → MMA C/D → 周期提升 → Split-K partial → collective dtype → epilogue/output**。按真实指令选峰值代表计算上限，按真实物理 dtype 和 scale、workspace、通信 buffer 算带宽；需要软件 FP32 提升或额外归约时，单算其开销，不能藏进同一张低精 TFLOPS 规格表。平台对比可以先拿单卡 FP32 输出、固定真实输入的探针锁定数值路径，再到相同精度目标下比较吞吐。**能查清的是指令契约与部分实测；不能查清的晶体管级加法宽度，不用一个看起来精确的数字填空。**
+做性能建模时，我会给每条 GEMM 记齐这条链路：**存储格式 → 真实乘数 → MMA C/D → 周期提升 → Split-K partial → collective dtype → epilogue/output**。按真实指令选峰值代表计算上限，按真实物理 dtype 和 scale、workspace、通信 buffer 算带宽；需要软件 FP32 提升或额外归约时，单算其开销，不能藏进同一张低精 TFLOPS 规格表。跨平台对比也用同一套起手式：先跑单卡、FP32 输出、固定真实输入的探针锁住各自数值路径，再到相同精度目标下比吞吐。**能查清的是指令契约与部分实测；不能查清的晶体管级加法宽度，不用一个看起来精确的数字填空。**
 
 本文使用公开文档和他人发布的原始实验，未做独立上卡复测。同品牌不等于同数值实现。比如 [NVIDIA Rubin 架构说明](https://developer.nvidia.com/blog/inside-the-NVIDIA-rubin-platform-six-new-chips-one-ai-supercomputer/)公开格式与编程兼容性，不等于给出了与 B200 逐位一致的实现；本文不移植前述内部位宽。

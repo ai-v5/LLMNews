@@ -88,15 +88,18 @@ sources:
     url: "https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/006-deployment.md#L133-L141"
   - title: "Execution directory and process setup"
     url: "https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/executor/dsh.ts#L242-L261"
-translated_on: "2026-12-03"
-source_sha256: "efd829ab10ee50cdfac881d03384ba8e44bda587e095fb9dd0e603b7d5a1a2a8"
+translated_on: '2026-12-26'
+source_sha256: 2a09e218d52ee44974e6f85ca45bae2e5b39c6218a3db94f71d65f1f8f8c7d99
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Once a coding agent can fix a problem on its own, a team runs into another set of questions. Who assigns the incoming requests? How does an issue stay connected to a group chat and a code review? If new feedback arrives days after completion, should the agent resume the old task or accept a new one? How can it avoid duplicate replies and actions after a machine restarts?
 
-DeepSeek’s public `dsh-superagent-prototype` brings those questions into one engineering prototype. Its most interesting decision is to model **work state, the grounds for authorization, and human attention** explicitly. Which messages deserve action, why work can begin, who owns follow-up information, and when a person needs to intervene no longer depend entirely on a judgment made in a chat window. [Project philosophy](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/000-philosophy.md)
+Once a coding agent can fix a problem on its own, a team runs into another set of questions. Who assigns the incoming requests? How do an issue, a group chat, and a code review stay tied to the same piece of work? If feedback arrives days after completion, should the agent reopen the old task or file a new one? How can it avoid duplicate replies and actions after a machine restarts?
 
-This approach points to a competitive question for agent products. Can a system organize things a model already knows how to do into sustained, traceable workflows that interrupt people less often?
+DeepSeek’s public `dsh-superagent-prototype` brings those questions into one engineering prototype. The sharpest move in this prototype is modeling **work state, authorization grounds, and human attention** directly in data. Which messages deserve action, why work can begin, who owns follow-up information, and when a person needs to intervene no longer depend entirely on a judgment made in a chat window. [Project philosophy](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/000-philosophy.md)
+
+That points to the next fault line for agent products. Raw model capability is already on the table; the winner will be the system that turns it into durable, traceable workflows that interrupt people less often.
 
 As of November 3, 2026, this analysis covers public repository commit `8c32a9dc5d72c033816c6a8110b37f40cf94fba4`. We read the source and documentation without independently deploying the code or running tests. We consulted a public third-party English mirror of the design article, identified on the page as a machine translation of the Chinese original. We distinguish the open implementation, proposed designs, authors’ experiments, and community experience. [Pinned revision](https://github.com/deepseek-ai/dsh-superagent-prototype/tree/8c32a9dc5d72c033816c6a8110b37f40cf94fba4) · [Design article mirror](https://xitter.cf/DeepSeekHarness/article/2116857257245987236)
 
@@ -106,39 +109,39 @@ The repository makes its scope explicit. This is a research prototype for refere
 
 Three layers help explain the project.
 
-- The **model** provides comprehension, reasoning, and generation. The repository releases no new foundation-model weights and reports no model-training result.
-- **DeepSeek Harness** provides the facilities for running agents, including sessions, tools, model calls, and background tasks.
+- **Model**: handles comprehension, reasoning, and generation. The repository releases no new foundation-model weights and reports no model-training result.
+- **DeepSeek Harness**: the runtime layer providing sessions, tools, model calls, and background tasks.
 - **dsh-superagent** is a bundle running on the Harness. It receives events associated with one GitHub repository and can also connect to Feishu. It turns messages into authorized tickets and coordinates execution and replies.
 
-The model configuration illustrates the division. In `src/app/role-models.ts` the host resolves the provider, model, and reasoning effort and sets the role model for a new session, leaving the global default intact. Coordination and execution can use different configurations. The models available ultimately depend on the actual connections and capabilities of the Harness. [Role model implementation](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/role-models.ts#L8-L43)
+The model configuration illustrates the division. `src/app/role-models.ts` reinforces that boundary: the host resolves provider, model, and reasoning effort to set a role model for each new session while leaving the global default untouched. Coordination and execution can use different configurations. The models available ultimately depend on the actual connections and capabilities of the Harness. [Role model implementation](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/role-models.ts#L8-L43)
 
 Better concurrent scheduling would tell us little by itself about a model’s coding ability. Nor does an architectural exploration establish the features of a commercial service. Our concern here is what verifiable capabilities this software layer adds around existing models.
 
 ## 2. A ticket ledger at the center of the code
 
-A diagram with two boxes labeled Router and Worker would miss much of the engineering.
+Draw two boxes labeled Router and Worker and you miss where the engineering weight actually sits.
 
-`docs/001-domain.md` defines objects used across code, tools, and the interface. A Source supplies external events. A Trigger is an immutable event. A Thread orders events in the same discussion. A Ticket represents authorized work. A Mandate records the scope and basis of authorization. An Assignment gives a ticket to an executor. A Subscription links a ticket to a discussion. [Domain model](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/001-domain.md)
+`docs/001-domain.md` defines a domain model shared across code, tools, and UI: a Source feeds external events, a Trigger is an immutable event, a Thread orders events inside one discussion, a Ticket is an authorized unit of work, a Mandate records the scope and basis of authorization, an Assignment hands a ticket to an executor, and a Subscription binds a ticket to a discussion. [Domain model](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/001-domain.md)
 
 The central distinction is that **a ticket, a discussion, and a model session each have their own identity.**
 
 One discussion may produce several jobs and one ticket may follow several related discussions. A ticket can be assigned more than once and resumed after completion. The end of a model turn does not establish that the business task has ended. Independent Ticket state expresses these relationships without making Session state stand in for project status.
 
-This addresses an easily overlooked issue. Facts about the work should determine an agent’s progress. Whether the model has stopped generating output is only one signal. Code ready for review and a completed task are different states. Conflating them leaves a person to reinterpret approvals, CI changes, and follow-up comments.
+This addresses an easily overlooked issue. Facts about the work should determine an agent’s progress. Whether the model has stopped generating output is only one signal. Code sitting in review and a finished task are distinct states. Conflating them leaves a person to reinterpret approvals, CI changes, and follow-up comments.
 
 A complete event path runs through `src/core/engine.ts` and `src/core/intake.ts`.
 
 1. A Source converts a platform event into a Trigger. The entry point checks duplicates and source scope first.
 2. The system records the Trigger and delivers it as follow-up context to tickets subscribed to the relevant Thread.
 3. Human messages that a ticket executor has not taken up, and other events that need independent judgment, enter the Eval path.
-4. When admission succeeds, the system creates a Ticket with a Mandate, then launches an executor through an Assignment.
+4. Once admitted, the system creates a Ticket with a Mandate and launches an executor through an Assignment.
 5. Execution produces a structured report, which the system uses to organize the reply and subsequent state.
 
 Delivery to subscribers precedes the decision to create new work. An existing task can therefore receive successive review comments, CI events, and discussion updates without a new dispatch decision for each message. [Engine entry point](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/engine.ts#L19-L48) · [Trigger intake and fan-out](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/intake.ts#L19-L60)
 
 In my view, this comes closer to reusable infrastructure than having multiple agents chat. The models doing the work may change. A team still needs to see where each request went, why it was accepted, and who owns it now.
 
-## 3. Proactive work combines admission rules with semantic judgment
+## 3. Proactive work splits deterministic gates from semantic judgment
 
 It is easy to read “proactive” as giving the model discretion to act on anything it sees. The public implementation has a much narrower default.
 
@@ -154,11 +157,11 @@ This division puts checkable conditions around probabilistic judgments. Code can
 
 Structured fields make a decision inspectable without guaranteeing that the model understood the request. The model must still interpret whether a goal is settled. Observe mode therefore gives the team a period in which to collect misclassifications, adjust rules, and test their boundaries.
 
-## 4. The Mandate carries authorization across the task lifecycle
+## 4. A Mandate carries authorization across the task lifecycle
 
 The source goes further than a typical agent demo in explaining how permission changes after a task is accepted.
 
-A Mandate stores the policy version at intake, work scope, request strength, matched rules, and details such as the sender’s identity at the source. Completion preserves that evidence. A later human message can resume an eligible closed ticket after revalidation against the current policy. A human stop withdraws authorization. The old ticket no longer resumes automatically, and continuing requires fresh admission. [Mandate data structure](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/model.ts#L125-L133) · [Validation before resumption](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/tickets.ts#L246-L269)
+A Mandate captures the policy version at intake, scope of work, request strength, matched rules, and source sender identity. Completion preserves that evidence. A later human message can resume an eligible closed ticket once it passes revalidation against current policy. A human stop withdraws authorization. The old ticket no longer resumes automatically, and continuing requires fresh admission. [Mandate data structure](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/model.ts#L125-L133) · [Validation before resumption](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/tickets.ts#L246-L269)
 
 The system both remembers what it was asked to do and checks whether the authorization still holds. That fits coding work spanning days and several review rounds better than starting from zero on every message.
 
@@ -170,7 +173,7 @@ A policy change invalidates and requeues candidates under evaluation and notifie
 
 For engineering teams, this calls for several layers. The business layer retains the basis for authorization, the execution layer constrains actual capabilities, and the code-hosting platform enforces review and merge requirements. Relying on prompts for all three can leave an apparently complete workflow without enforceable constraints.
 
-## 5. Concurrency gives human follow-ups priority over new jobs
+## 5. Concurrency puts human interruptions ahead of new jobs
 
 Each Ticket gets its own Executor Session and working directory. The executor handles task details while the main session coordinates. The default allows 3 ordinary workers concurrently and reserves an extra slot for a human follow-up or status request. New jobs cannot continually fill every slot and prevent someone from continuing existing work. [Executor implementation](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/executor/dsh.ts#L24-L110) · [Concurrency rules](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/003-execution.md#concurrency)
 
@@ -180,17 +183,17 @@ Long commands also count as a responsiveness issue. Router and worker presets li
 
 The main session has wait limits too. The instruction that the coordinator should avoid reading code and doing heavy work itself is only partly enforced by tool permissions. The public main session retains some shell and read tools, and the documentation acknowledges the role of prompt rules. To understand a division of responsibilities in a diagram, one has to ask which parts code, presets, and prompts actually enforce. [Main session tools and wait limits](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md#main-session-tools)
 
-## 6. Reliability depends on durable effects and visible failures
+## 6. Reliability rests on durable side effects and visible failures
 
 Demos often hide the problems that occur after a multi-agent system has already made its decision.
 
 If the system crashes between accepting a ticket and starting an executor, will the task remain unattended forever? If the network drops after a reply is sent, will a retry send it twice? If the work has finished but its result has not been recorded, will restarting repeat the modification?
 
-The prototype persists state and queues side effects. `src/app/store.ts` uses SQLite with WAL and `synchronous=FULL`. It records business state and pending effects in a transaction, then performs external actions after commit. `src/app/effects.ts` handles keyed coalescing, generation checks, retries, and backoff. [SQLite Store](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/store.ts#L51-L89) · [Persistent effects](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/effects.ts#L40-L68)
+The prototype answers with transactional state and an effect queue. `src/app/store.ts` runs SQLite with WAL and `synchronous=FULL`, committing business state and pending effects in one transaction before touching external systems. `src/app/effects.ts` handles keyed coalescing, generation checks, retries, and backoff. [SQLite Store](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/store.ts#L51-L89) · [Persistent effects](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/effects.ts#L40-L68)
 
-External replies have a separate Outbox that tracks pending, sent, and dropped states, among others. Messages from one ticket to the same conversation normally wait in order. After three consecutive failures, an earlier message is flagged and stops blocking later messages. The GitHub channel checks message markers, while Feishu uses idempotency identifiers to reduce duplicate sends during retries. [Outbox](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/outbox.ts#L21-L51) · [GitHub channel](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/sources/github-channel.ts#L18-L46) · [Feishu channel](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/sources/feishu-channel.ts#L19-L27)
+Outgoing messages pass through a separate Outbox tracking pending, sent, and dropped states, among others. Messages from one ticket to the same conversation normally wait in order. After three consecutive failures, an earlier message is flagged and stops blocking later messages. GitHub checks message markers and Feishu passes idempotency IDs to drive down duplicate sends on retry. [Outbox](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/outbox.ts#L21-L51) · [GitHub channel](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/sources/github-channel.ts#L18-L46) · [Feishu channel](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/sources/feishu-channel.ts#L19-L27)
 
-These mechanisms have real engineering value, but they do not guarantee exactly-once execution for all external actions. Posting a comment, pushing code, and calling a remote service cross boundaries outside the local database transaction. An uncertain outcome requires checking external facts. The recovery instructions tell executors to inspect the directory, Git history, and GitHub before deciding whether to repeat an action. [Restart and recovery](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/003-execution.md#restart)
+These mechanisms have real engineering value, but they do not guarantee exactly-once execution for all external actions. Posting a comment, pushing code, and calling a remote service cross boundaries outside the local database transaction. An uncertain outcome requires checking external facts. The repo's own restart docs tell executors to inspect the working directory, git history, and GitHub before repeating any action. [Restart and recovery](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/003-execution.md#restart)
 
 Another deliberate choice makes failure visible. `ready`, `blocked`, `failed`, waiting for an answer, and delivery failure mean different things. The panel uses structured records to determine what needs a person. A failure cannot become a success simply because the agent can keep generating text.
 
@@ -200,7 +203,7 @@ This creates an operational view. People should be able to distinguish work awai
 
 The project invites claims that agents now have permanent memory. The code supports a more specific conclusion.
 
-The public version stores business state including Triggers, Threads, Tickets, Decisions, authorization grounds, delivery receipts, and versioned configuration. The Harness manages session history. The model can also read relevant tickets, messages, threads, and reports by resource identifier. Compact previews and pagination limit how much enters context at once. [Persistence structure](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md#persistence) · [Model read interface](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md#read-resources)
+The public build persists business records: Triggers, Threads, Tickets, Decisions, authorization grounds, delivery receipts, and versioned configuration. The Harness manages session history. The model can also read relevant tickets, messages, threads, and reports by resource identifier. Compact previews and pagination limit how much enters context at once. [Persistence structure](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md#persistence) · [Model read interface](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md#read-resources)
 
 These facilities allow work to continue across turns. Long-term knowledge integration remains an open problem. In particular, `src/core/memory.ts` implements an in-memory store for domain tests and temporary Engine instances. It is not a learned long-term memory system. [memory.ts](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/core/memory.ts#L1-L16)
 
@@ -208,9 +211,9 @@ The documentation explicitly records the absence of an old-record cleanup mechan
 
 The broader point applies across vendors. **Keeping the full history answers whether data still exists. Long-term memory also requires deciding what to retrieve, what has expired, and what cannot be used across a boundary.** As a system runs longer, retrieval quality, conflict resolution, forgetting, and permission changes matter more. More context alone cannot ensure better judgment.
 
-## 8. Experiments show both scheduling gains and a token cost
+## 8. Experiments show scheduling gains—and a token bill
 
-The design article reports end-to-end experiments with about 300 messages per round, including around 20 work requests. Each design ran 5 times. A time-consuming tool simulated coding. Completion time ran from the work request to the result message, while cache-read tokens were aggregated across all sessions. The experiment therefore tests scheduling and coordination. It does not measure real code quality. [Experiment, section 7.1, third-party mirror](https://xitter.cf/DeepSeekHarness/article/2116857257245987236)
+The design article reports end-to-end experiments with about 300 messages per round, including around 20 work requests. Each design ran 5 times. A time-consuming tool simulated coding. Completion time runs from request to result message, and cache-read tokens sum across every session. The experiment therefore tests scheduling and coordination. It does not measure real code quality. [Experiment, section 7.1, third-party mirror](https://xitter.cf/DeepSeekHarness/article/2116857257245987236)
 
 | Design | Completion time p50 | Completion time p95 | Cache-read tokens per round |
 | --- | ---: | ---: | ---: |
@@ -225,9 +228,9 @@ Second, latency alone favors an incomplete reading. Separate sessions carry a co
 
 Third, the table does not establish that direct delivery accelerates completion. The two Super-agent variants have similar times. Removing direct delivery mainly raises cache reads. From the table, enabling it reduces reads by about 27%. With the other denominator, disabling it increases reads by about 37%. Both describe the same observations and require different wording.
 
-The sample size and simulated tasks limit generalization. Establishing an engineering benefit would require correctness, regressions, human review time, rework, and total cost in real repositories. Establishing attention savings would require counting interruptions, human takeovers, and false alerts directly. p95 latency is a poor substitute.
+The sample size and simulated tasks limit generalization. For real engineering adoption, I would track correctness, regressions, human review time, rework rate, and total cost on live repositories. To measure human attention saved, count interruptions, takeovers, and false alerts directly rather than using p95 latency as a rough proxy.
 
-## 9. The community debate centers on how explicitly work context is represented
+## 9. Community debate hinges on how explicit work context stays
 
 Most relevant external discussion consists of architectural commentary and small trials. It does not yet establish industry consensus.
 
@@ -235,17 +238,17 @@ Ruohang Feng acknowledges the engineering value of asynchronous dispatch but arg
 
 The criticism points to a product principle worth keeping. Users can be spared the details of managing Sessions while retaining visibility into the project, execution environment, and permissions for the current work. Hiding implementation details is compatible with showing business boundaries.
 
-The code also rules out saying that one Router guesses everything. It already has explicit Sources, Threads, Tickets, Mandates, and Subscriptions. Will the mapping and authorization stay clear as one repository expands to multiple projects and teams? How much explicit interface support and how many deterministic rules will the model need to judge scope? Those product and engineering questions follow from the implementation.
+The code also rules out saying that one Router guesses everything. It already has explicit Sources, Threads, Tickets, Mandates, and Subscriptions. Will the mapping and authorization stay clear as one repository expands to multiple projects and teams? How much explicit UI and deterministic policy will the model need to hold scope straight? Those product and engineering questions follow from the implementation.
 
 GeekCoding101 reports a small-repository trial on an Apple Silicon Mac. The first ticket took about 25 minutes. A PR with a regression test took about 1 minute 42 seconds, and the author reports total API spending of $0.06. The trial used a few preconfigured issues and pinned `6337fc8`, different from the snapshot examined here. It is one account, insufficient to establish typical cost or performance against competitors. [Individual field report](https://geekcoding101.com/posts/deepseek-dsh-superagent-deep-dive)
 
 The report shows that someone tried the actual path from admission through repair, follow-up, and resumption. It supplies insufficient evidence that a complex repository would sustain the same speed. Changes in task size, verification difficulty, and cache conditions also prevent carrying the reported costs and times over unchanged.
 
-Anthropic’s April 2026 engineering article on Managed Agents likewise separates durable session logs, the Harness, and the execution environment. It emphasizes independent component recovery and keeping credentials outside the execution environment. [Anthropic engineering article](https://www.anthropic.com/research/managed-agents)
+On the vendor side, Anthropic's April 2026 Managed Agents engineering post draws a parallel split across durable session logs, the Harness, and the execution environment, stressing independent component recovery and keeping credentials outside the execution environment. [Anthropic engineering article](https://www.anthropic.com/research/managed-agents)
 
-One limited industry inference follows. Engineering long-running agents increasingly encompasses state, execution environments, and identity boundaries beyond the session. Products can expose different entry points yet face similar recovery and isolation problems. That commonality does not establish a winning architecture.
+One limited industry inference follows. Engineering long-running agents increasingly encompasses state, execution environments, and identity boundaries beyond the session. Products pick different entry points and still collide with the same recovery and isolation problems. That commonality does not establish a winning architecture.
 
-## 10. Security boundaries determine where the prototype can work
+## 10. Security boundaries decide where this prototype fits
 
 The public prototype describes the risks plainly. The Executor runs commands with the operator’s OS identity without requesting approval per command. Working directories and command wrappers supply defaults, with no security isolation. The source configures a corresponding broad-permission execution mode. [Execution documentation](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/003-execution.md#the-executor) · [Session permission settings](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/sessions.ts#L137-L154)
 
@@ -257,7 +260,7 @@ Teams evaluating this kind of prototype should therefore define the trusted scop
 
 Likewise, a functioning recovery queue and a live process cannot establish that work is heading in the right direction. A technically healthy agent may repeat ineffective attempts. Operational reliability and meaningful progress need separate observation.
 
-## 11. Future development should address verifiable gaps
+## 11. Next steps should target verifiable gaps
 
 The design article explores an independent Watchdog, separating execution from state, scaling the Router, long-term memory, and collaboration across agent boundaries. These directions go beyond the capabilities delivered in the public bundle. [Design article, sections 5–8, third-party mirror](https://xitter.cf/DeepSeekHarness/article/2116857257245987236)
 
@@ -271,9 +274,9 @@ The source suggests five questions worth following ahead of how many more agents
 
 **Third, execution constraints alongside ticket authorization.** Recording a Mandate matters. High-risk actions also need independent permission checks, reliable revocation, and credential isolation. When recorded authority diverges from execution capabilities, the system may know it should refrain from acting while still having the means to act.
 
-**Fourth, governance for long-lived state.** Retention, archiving, retrieval, obsolete knowledge, and changing permissions need rules. Whether a replacement model or executor can accurately interpret past work is also a test of portability.
+**Fourth, add governance to long-lived state.** Retention windows, archiving, retrieval, stale knowledge, and permission drift all need explicit rules. Portability gets tested the day you swap the model or executor and ask whether it can still read past work accurately.
 
-**Fifth, end-to-end value beyond scheduling experiments.** A subsequent public evaluation should report success, human intervention, rework, latency, and full cost together. It should cover cancellation, permission changes, outages, and cross-thread collaboration. Measuring failure paths alongside success paths can show which added complexity earns its keep.
+**Fifth, widen evaluation from scheduling to end-to-end value.** The next public benchmark should put success rate, human intervention, rework, latency, and full cost on one table—covering cancellations, policy shifts, outages, and cross-thread coordination. Measuring failure paths beside happy paths tells you which complexity pays for itself.
 
 ## Conclusion
 

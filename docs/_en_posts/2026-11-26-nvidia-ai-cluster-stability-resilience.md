@@ -3,7 +3,7 @@ layout: post
 permalink: /en/2026/11/26/nvidia-ai-cluster-stability-resilience/
 title: "Accepting a 10,000-GPU Cluster, Finding Stragglers, and Restarting Training: NVIDIA's 31-Minute Resilience Talk"
 date: 2026-11-26T11:42:47+08:00
-last_modified_at: "2026-11-26"
+last_modified_at: '2026-12-26'
 summary: "A timestamped guide to NVIDIA China AI Infra Day's training and inference resilience talk, from the acceptance checklist at 23:29 to kernels, NCCL, and three restart levels, followed by measurable training and inference recovery criteria."
 section: explainer
 label: "Cluster resilience"
@@ -22,21 +22,23 @@ sources:
     url: "https://github.com/NVIDIA/nccl/blob/master/plugins/profiler/README.md"
   - title: "NVIDIA Dynamo Shadow Engine Recovery (later example, outside the talk)"
     url: "https://developer.nvidia.com/blog/restore-llm-inference-capacity-in-seconds-with-shadow-engine-recovery-in-nvidia-dynamo/"
-translated_on: "2026-12-03"
-source_sha256: "cad9a33840808551d340a175ab9f3c4dfa7b8b4eb5f15f007670595aff503be6"
+translated_on: '2026-12-26'
+source_sha256: a3a00e00cf4f1b14251bd717ab0d26d6deee88088182f5c39b44f6a03030146b
+editorial_version: v2
 ---
+
 
 The [original talk, “Improving Stability and Resilience in Large Training and Inference Clusters,”](https://www.bilibili.com/video/BV1dT1xBkEKe/) runs **31:25**. At [23:29](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1409), NVIDIA's acceptance slide gives a sequence: **on one machine, validate compute, PCIe, NCCL, and burn-in. Across machines, scale up gradually, testing communication first and then GPT training at the application layer.** That order still fits today's multiplane RoCE clusters. When host and port performance fall short of their individual baselines, averages over 10,000 GPUs reveal little about the cause.
 
 The first half follows the video timeline. The second translates its methods into engineering acceptance tests and quantitative metrics. The original recording is linked above. We do not reproduce the whole transcript or slide deck.
 
-## 1. A guided timeline of the 31-minute, 25-second talk
+## 1. Timeline walkthrough of the talk (31:25)
 
-The approximate timestamps follow visible slide changes. This account uses the video and legible slide content, with numerical claims cross-checked against primary sources. Unverifiable spoken asides and small print are omitted. The talk was recorded at China AI Infra Day on October 24, 2025, and published on Bilibili on November 5, 2025. The opening credits name NVIDIA solutions architect Yang Guanglou. Software versions and roadmaps are contemporary to the talk.
+Timestamps follow approximate slide transitions. This account uses the video and legible slide content, with numerical claims cross-checked against primary sources. Unverifiable spoken asides and small print are omitted. The talk was recorded at China AI Infra Day on October 24, 2025, and published on Bilibili on November 5, 2025. The opening credits name NVIDIA solutions architect Yang Guanglou. Software versions and roadmaps are contemporary to the talk.
 
 ### [00:00–05:04 | Opening and AI Factory infrastructure](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=0)
 
-The opening asks whether systems can run reliably and efficiently as they grow. Starting around 00:47, the AI factory diagram builds from power distribution, liquid cooling, and heat removal through rack layout and cabling, host CPU/memory/PCIe, GPU/NVSwitch/NVLink, and finally east–west compute networking, north–south service networking, storage, and management. East–west traffic carries internode training and inference communication over rail-optimized fat trees, with InfiniBand or RDMA networks as examples. A separate BlueField SmartNIC handles north–south storage, multitenancy, offload, and isolation. Out-of-band management enables monitoring and intervention independently of application processes. Hundreds of thousands of GPUs are presented as a build-out across scalable units and networks. The slides give neither a single-job topology nor measured results for one job of that size.
+The opening asks whether systems can run reliably and efficiently as they grow. Around 00:47, an AI factory diagram builds from the ground up: power distribution, liquid cooling and thermals, rack layout and cabling, host CPU/memory/PCIe, GPU/NVSwitch/NVLink, then east–west compute fabric, north–south service networking, storage, and out-of-band management. East–west traffic carries internode training and inference communication over rail-optimized fat trees, with InfiniBand or RDMA networks as examples. A separate BlueField SmartNIC handles north–south storage, multitenancy, offload, and isolation. Out-of-band management enables monitoring and intervention independently of application processes. Hundreds of thousands of GPUs are presented as a build-out across scalable units and networks. The slides give neither a single-job topology nor measured results for one job of that size.
 
 ### [05:04–08:08 | Two problems in large training runs: downtime and slow machines](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=304)
 
@@ -48,7 +50,7 @@ Prefill and decode can occupy separate homogeneous or heterogeneous pools. Decod
 
 ### [10:04–11:43 | Related work and which layers the tools observe](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=604)
 
-The survey extends beyond NVIDIA: Meta's OPT and Llama 3 reports and training logs, ByteDance's MegaScale and veScale, Ant's DLRover and xpu_timer, Alibaba's AICB and C4D, Tencent's CUDA hooks for slow/hung GPUs and TCCL, Shanghai AI Lab's study of data-center LLM development workloads, Microsoft's NPKit, and NVIDIA's NVRx and NCCL profiler. They cover failure characterization, scheduling and recovery, communication simulation/benchmarking, and operator/communication event diagnosis. This segment maps the literature without benchmarking every tool in a common scenario.
+The speaker maps tools across the industry: Meta's OPT and Llama 3 reports and training logs, ByteDance's MegaScale and veScale, Ant's DLRover and xpu_timer, Alibaba's AICB and C4D, Tencent's CUDA hooks for slow/hung GPUs and TCCL, Shanghai AI Lab's datacenter LLM workload study, Microsoft's NPKit, and NVIDIA's NVRx and NCCL profiler. Together they span failure characterization, scheduling and recovery, communication simulation/benchmarking, and operator/communication event tracing. This segment maps the literature without benchmarking every tool in a common scenario.
 
 ### [11:43–16:01 | Meta's experience: spares and repeatable troubleshooting](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=703)
 
@@ -61,13 +63,13 @@ The sequence starts with platform introduction, stress benchmarks, infrastructur
 
 ### [18:23–22:41 | Resilience profiling: account for the whole wall-clock interval](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1103)
 
-The timeline covers admission health checks, scheduling, container startup, framework/communication initialization, checkpoint loading, steady training, saves, work lost after a failure, shutdown, and health checks. The slides group opportunities into five areas: cluster delivery (architecture, topology, storage, software/hardware consistency, burn-in, and GEMM/communication/application benchmarks), runtime monitoring of hangs, loss, and GPU/network signals, failure-specific health diagnostics, startup and restart at Kubernetes/framework/process levels, and distributed parallel or asynchronous saves with hierarchical checkpoints from memory to global storage. Minutes and seconds in the diagrams illustrate design targets at different levels, without promising measured times at arbitrary scale.
+Wall-clock time breaks down into admission checks, scheduling, container startup, framework/communication init, checkpoint load, steady training, saves, rollback loss after failure, shutdown, and health checks. The slides group opportunities into five areas: cluster delivery (architecture, topology, storage, software/hardware consistency, burn-in, and GEMM/communication/application benchmarks), runtime monitoring of hangs, loss, and GPU/network signals, failure-specific health diagnostics, startup and restart at Kubernetes/framework/process levels, and distributed parallel or asynchronous saves with hierarchical checkpoints from memory to global storage. Minutes and seconds in the diagrams illustrate design targets at different levels, without promising measured times at arbitrary scale.
 
 ### [22:41–23:39 | Stability: from deployment order to the 23:29 acceptance checklist](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1361)
 
-The preceding slide covers network bring-up, environment deployment, Kubernetes installation, training/inference on Kubernetes, and performance validation. It includes BF3/DOCA, RoCE and GPUDirect RDMA, GPU drivers, Fabric Manager, containers, DCGM, then NeMo, Triton, TensorRT-LLM, and relevant benchmarks. It provides a reference deployment sequence for its time.
+The preceding slide covers network bring-up, environment deployment, Kubernetes installation, training/inference on Kubernetes, and performance validation. Named components include BF3/DOCA, RoCE and GPUDirect RDMA, GPU drivers, Fabric Manager, containers, and DCGM, topped by NeMo, Triton, TensorRT-LLM, and their benchmarks. It provides a reference deployment sequence for its time.
 
-The [23:29 frame](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1409) shows delivery checks and tests. The left side covers **distributed checks on every node and aggregation of results**, including versions, enumeration, memory, and interconnect configuration to identify outliers. The right groups tests into two levels:
+The [23:29 frame](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1409) shows delivery checks and tests. The left half runs distributed checks across every node and aggregates the results—versions, enumeration, memory, and interconnect config—to surface outliers. The right groups tests into two levels:
 
 | Acceptance level on slide | Verifiable items on the right |
 |---|---|
@@ -79,19 +81,19 @@ The bottom shows example cluster-wide results. The video resolution does not per
 ### [23:39–24:53 | Monitoring suite and two troubleshooting slides](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1419)
 
 - **Monitoring.** Out-of-band SMBPBI checks links, power, temperature, clocks, and ECC. DCGM Exporter feeds GPU runtime metrics into Prometheus. Inspect system logs for driver modules, Fabric Manager, processes stuck in D state, and Xids invisible to a single metric. In IB environments, UFM/Grafana supplies port traffic and error counts. Ethernet/RoCE needs counters appropriate to its own equipment.
-- **First set of cases.** Handle NVLink/NVSwitch faults, driver issues, abnormal performance, and GPU silent data corruption separately. Examples include SXids or bus errors, driver hangs or disappearing devices, misidentified topology/low clocks/PCIe settings/GDR paths, and NaNs during training. Narrow the cause using logs, single- and multinode AllReduce, targeted diagnostics, and application loss/gradient consistency. A NaN alone does not identify hardware damage.
+- **First set of cases.** Handle NVLink/NVSwitch faults, driver issues, abnormal performance, and GPU silent data corruption separately. Examples include SXids or bus errors, driver hangs or disappearing devices, misidentified topology/low clocks/PCIe settings/GDR paths, and NaNs during training. Narrow the cause step by step with logs, single- and multinode AllReduce, targeted diagnostics, and loss/gradient consistency checks. A NaN alone does not identify hardware damage.
 - **Second set.** Consider dropped GPUs, ECC/UCE, job hangs, network link flaps, and jitter introduced by observation tools. Examples include prelaunch configuration checks, runtime progress and system-log checks, timeout/exit mechanisms, and restarting with problem nodes removed. Xid, firmware, and driver examples depend on the period and platform. Consult support guidance for the actual GPU, firmware, or NIC before applying version-specific instructions.
 
 ### [24:53–28:08 | From GPU kernels to NCCL and network events](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1493)
 
 - **24:53, GPU kernels.** MegaScale records key operations with CUDA events and uses TP/PP/DP heatmaps to locate slow ranks and inter-rank dependencies. See [the MegaScale paper](https://arxiv.org/abs/2402.15627) for context. xpu_timer records compute and communication through CUDA Runtime, cuBLAS, NCCL, and other interfaces, helping inspect healthy, degraded, or hung timelines and stacks.
 - **26:01, NVRx straggler detection.** For PyTorch distributed jobs, first inspect CPU wall time in selected regions. GPU kernel times can optionally be aggregated via CUPTI. The slides distinguish performance relative to the fastest current rank from performance against a rank's own history. These answer “behind peers?” and “slower than before?” respectively.
-- **26:44, network kernels.** NPKit places GPU transport and CPU send/receive events in NCCL on one timeline, allowing comparisons by channel and size. C4D locates slowdowns, hangs, and failures by communication domain, rank, device, collective type/algorithm, and other dimensions, producing diagnostic matrices.
-- **27:36, NCCL Profiler plugin.** The slide shows a context per communicator, start/end and progress events, and an event mask selecting what to collect. The group/collective, P2P, proxy, and network-plugin layers break a long communication wait into diagnosable stages. Check environment variables and event coverage against the actual NCCL version and [plugin interface documentation](https://github.com/NVIDIA/nccl/blob/master/plugins/profiler/README.md).
+- **26:44, network kernel level.** NPKit puts NCCL's GPU transfers and CPU send/receive events onto a single timeline, sliceable by channel and message size. C4D slices across communication domain, rank, device, and collective type/algorithm to build diagnostic matrices for slowdowns, hangs, and faults.
+- **27:36, NCCL Profiler plugin.** The plugin creates a context per communicator, logs start/stop and progress events, and filters capture scope via event masks. The group/collective, P2P, proxy, and network-plugin layers break a long communication wait into diagnosable stages. Check environment variables and event coverage against the actual NCCL version and [plugin interface documentation](https://github.com/NVIDIA/nccl/blob/master/plugins/profiler/README.md).
 
 ### [28:08–30:19 | NVRx and three levels of restart](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1688)
 
-The slides describe NVRx as an open-source Python extension with four capabilities: automatic restart, hierarchical checkpoints, failure detection, and GPU/NVLink/NIC health checks. The restart diagram gives three **target time ranges**:
+The slides present NVRx as an open-source Python extension bundling four capabilities: automatic restart, hierarchical checkpointing, failure detection, and GPU/NVLink/NIC health checks. The restart diagram gives three **target time ranges**:
 
 | Level | Slide target | Applicable failures |
 |---|---|---|
@@ -103,7 +105,7 @@ The policy begins with health checks and rendezvous of healthy workers. Dependin
 
 ### [30:19–31:25 | OAIC and the roadmap at the time](https://www.bilibili.com/video/BV1dT1xBkEKe/?t=1819)
 
-The closing OAIC (Open AI Cloud) discussion describes a deployable software stack spanning bare metal/virtualization, OpenStack/Kubernetes, scheduling and job management, monitoring, performance, and useful training-time goals. The last slide divides plans among IaaS, PaaS, stability, and frameworks, including GB200 support, monitoring/health checks, training, disaggregated prefill/decode, and LargeEP. **OAIC roadmap v0.4** and the earlier **NVRx open-source version** have different contexts. Neither establishes current availability. The talk closes with links to a GPU systems knowledge base and supporting materials.
+The closing segment introduces OAIC (Open AI Cloud), packaging bare metal/virtualization, OpenStack/Kubernetes, scheduling and job management, monitoring, performance, and effective training-time targets as a deployable software stack. The last slide divides plans among IaaS, PaaS, stability, and frameworks, including GB200 support, monitoring/health checks, training, disaggregated prefill/decode, and LargeEP. **OAIC roadmap v0.4** and the earlier **NVRx open-source version** have different contexts. Neither establishes current availability. The talk closes with links to a GPU systems knowledge base and companion materials.
 
 ## 2. Turning stability and resilience into acceptance metrics
 
@@ -111,15 +113,15 @@ The closing OAIC (Open AI Cloud) discussion describes a deployable software stac
 
 Stability reduces the incidence and spread of faults. Resilience cuts downtime and rollback while preserving correctness after recovery. Simply accommodating more GPUs guarantees neither. Training dashboards may report a healthy network while ranks still wait on peers, rebuild communicators, reload optimizer state, or replay an uncommitted step. Inference has the converse blind spot: a healthy replica may accept new requests while old streams disconnect or KV state becomes invalid during prefill/decode handoff.
 
-Record four timestamps: **alarm detection, traffic restoration, first correct collective/training step, and return to target throughput or SLO**. Track two losses as well: computed training tokens/steps discarded, and the fraction of in-flight inference requests completed without client retry. Separate “useful training time” from MFU. The former includes scheduling, downtime, recovery, and replay in the denominator. MFU based on useful FLOPs in steady steps omits those losses. At 45% steady MFU and 90% useful training time, long-run effective compute utilization is approximately 40.5%.
+Track **alarm detection, traffic restoration, first correct collective or training step, and return to target throughput or SLO**. Track two losses as well: computed training tokens/steps discarded, and the fraction of in-flight inference requests completed without client retry. Separate “useful training time” from MFU. The former includes scheduling, downtime, recovery, and replay in the denominator. MFU based on useful FLOPs in steady steps omits those losses. At 45% steady MFU and 90% useful training time, long-run effective compute utilization is approximately 40.5%.
 
 The [Meta Llama 3 report §3.3.4](https://arxiv.org/html/2407.21783#S3.SS3.SSS4) provides a checkable scale. Over 54 days on 16K GPUs, it recorded 466 job interruptions, 47 planned and 419 unplanned. The window-average unplanned interruption interval was about **3.09 hours**. The paper reports over 90% useful training time, showing how automation, fast diagnosis, and recovery limited failure cost. GPU issues accounted for approximately 58.7% of unplanned interruptions. That denominator excludes planned events and the fraction is specific to this cluster. Linearly extrapolating the interval to 400K GPUs ignores correlated failures, job partitioning, hot spares, and facility-level common causes.
 
-A first-order model makes the assumptions explicit. Let M be the mean interval between relevant failures, T the interval between successful durable checkpoints, C the synchronous foreground cost, and R the time from failure to the first correct step. For approximately independent failures, small losses, and uniform failure times within a checkpoint interval, long-run loss is roughly **C/T + (R + T/2)/M**, with optimal interval about **√(2CM)**. For async writes, C counts only stalls exposed on the critical path. An undurable async copy is not yet a successful checkpoint. When rack/power common causes dominate, snapshot writes queue, or repeated failures trigger multiple restarts, use measured distributions and failure-domain simulations. For **M=3 hours, C=20 seconds, R=120 seconds**, the model yields T of about 11 minutes and expected loss near 7.2%, including about 3.0% each for foreground checkpoint stalls and rollback, plus about 1.1% for recovery. These are illustrations, not Meta or NVIDIA measurements.
+A first-order model makes the assumptions explicit. Let M be the mean interval between relevant failures, T the durable checkpoint interval, C the synchronous foreground stall, and R the time to the first correct step after failure. For approximately independent failures, small losses, and uniform failure times within a checkpoint interval, long-run loss is roughly **C/T + (R + T/2)/M**, with optimal interval about **√(2CM)**. For async writes, C counts only stalls exposed on the critical path. An undurable async copy is not yet a successful checkpoint. Once rack/power common causes dominate, snapshot writes queue up, or cascading restarts appear, replace the formula with measured distributions and fault-domain simulation. For **M=3 hours, C=20 seconds, R=120 seconds**, the model yields T of about 11 minutes and expected loss near 7.2%, including about 3.0% each for foreground checkpoint stalls and rollback, plus about 1.1% for recovery. These are illustrations, not Meta or NVIDIA measurements.
 
-### 2. Accept clusters in topology-sized increments and check the worst path first
+### 2. Accept clusters in topology-sized steps, testing the worst path first
 
-The value of the 23:29 slide is its placement of delivery checks before recovery. Each level should have pass criteria with retained raw results, software versions, rank→GPU→NIC→switch-port mappings, cable/transceiver models, and the stress matrix. The following is our engineering template, separate from the speaker's slide.
+The value of the 23:29 slide is its placement of delivery checks before recovery. Keep raw artifacts at every gate alongside software versions, rank→GPU→NIC→switch-port mappings, cable/transceiver models, and the stress matrix. The following is our engineering template, separate from the speaker's slide.
 
 | Gate | What to run | Failures averages can hide |
 |---|---|---|
@@ -133,7 +135,7 @@ The value of the 23:29 slide is its placement of delivery checks before recovery
 
 ### 3. Correlate layers before attributing an NCCL wait to an optic
 
-A useful trace connects job → step → rank → kernel/collective → communicator/channel → physical port. **First see who entered late, then who entered on time but failed to exit promptly.** Late entry commonly comes from data loading, CPU scheduling, model branches, or MoE expert skew. When all ranks enter together but a few paths have long tails, inspect networking, queues, retries, FEC, PCIe, or NVLink. A GPU waiting in a communication kernel may be the victim. Kernel duration shows where it waited. Cross-rank timelines and network events reveal what caused the wait.
+A useful trace connects job → step → rank → kernel/collective → communicator/channel → physical port. **First see who entered late, then who entered on time but failed to exit promptly.** Late entry commonly comes from data loading, CPU scheduling, model branches, or MoE expert skew. When all ranks arrive together and a few tails drag on, inspect networking, queues, retries, FEC, PCIe, or NVLink. A GPU waiting in a communication kernel may be the victim. Kernel duration shows where it waited. Cross-rank timelines and network events reveal what caused the wait.
 
 Continuously collect low-overhead rank/step percentiles and topology counters. Trigger sampled traces or a profiler as needed so continuous full capture does not change the workload or bottleneck storage. [NCCL RAS](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/ras.html) emphasizes communicator state and hang diagnosis. The [NCCL Profiler plugin](https://github.com/NVIDIA/nccl/blob/master/plugins/profiler/README.md) emphasizes event timelines. Neither performs automatic recovery. Compare training stragglers against comparable ranks and their own histories. Different PP stages, expert loads, and GPU frequency ranges need different thresholds. Corroborate with process progress, fault counters, and topology proximity so a restart does not mask normal model-load variation.
 
@@ -149,7 +151,7 @@ Continuously collect low-overhead rank/step percentiles and topology counters. T
 
 Network plane failover, NCCL communicator reformation, and job-state rollback occur at different layers. The [NCCL communicator API](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#ncclcommshrink) allows surviving ranks to form a new communicator, but does not establish correct TP/EP/PP model or optimizer sharding on fewer GPUs. Remapping and restoration remain runtime responsibilities. Check [NVRx](https://github.com/NVIDIA/nvidia-resiliency-ext) against the actual version and backend. A 2025 roadmap slide cannot serve as today's support matrix.
 
-**Disaggregated prefill/decode recovery needs checks at three boundaries.** After P fails, re-routing and repeating prefill depend on retained input, spare P capacity, and the TTFT budget. On P→D transfer failure, verify KV handoff completion markers, destination layout, and retry deduplication. When D fails, even a surviving P need not retain generated tokens, sampling state, session state, or the stream boundary. Measure KV transfer P99 separately from decode-side EP A2A P99. Both can look like a stalled long response, but point to different pools.
+**Disaggregated prefill/decode adds three more edges to test.** On P failure, rerouting and recomputing prefill hinges on retained inputs, spare P capacity, and the TTFT budget. On P→D transfer failure, verify KV handoff completion markers, destination layout, and retry deduplication. On D failure, even a healthy P may not keep generated tokens, sampling state, session state, or stream boundaries. In monitoring, split KV-transfer P99 from decode-side EP A2A P99—both look like stalled long outputs, yet they point at entirely different pools.
 
 A later inference example **outside the talk** is [NVIDIA Dynamo's GLM-5.2 two-worker B200 experiment](https://developer.nvidia.com/blog/restore-llm-inference-capacity-in-seconds-with-shadow-engine-recovery-in-nvidia-dynamo/). After killing a worker, the second worker restored service in **7.3 seconds**, compared with **283 seconds** for cold start. This relied on a preinitialized shadow process and shared weights on the same healthy GPUs. The [version documentation](https://docs.nvidia.com/dynamo/v1.6.1/kubernetes/fault-tolerance/shadow-engine-failover) distinguishes process failure from GPU/node failure. It does not promise lossless preservation of those in-flight requests or their KV. The measured claim is “capacity restored in 7.3 seconds,” with in-flight correctness a separate criterion.
 

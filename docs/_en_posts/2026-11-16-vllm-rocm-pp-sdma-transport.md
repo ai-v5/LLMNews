@@ -18,11 +18,14 @@ sources:
     url: "https://github.com/vllm-project/vllm/pull/65658#pullrequestreview-5866318805"
   - title: "Merged version: PP transport tests"
     url: "https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/tests/distributed/test_pp_transport.py"
-translated_on: "2026-12-03"
-source_sha256: "1d84dbf939ed3967ed8f48b28754d12064f290549dc34c481a6ba68b9d91682f"
+translated_on: '2026-12-26'
+source_sha256: e12f3293325ca34150fd76baab985ed3f1123f48de2d869b253c4036aa84452c
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-## The point is to keep data movement from crowding out computation
+
+## Keep Data Movement Off the Compute Path
 
 Pipeline parallelism (PP) places different model layers on different GPUs. After the first GPU finishes, the next needs the intermediate result before it can continue.
 
@@ -36,9 +39,9 @@ One point matters more than the headline number. **The PR description still pres
 
 Consider three questions separately.
 
-1. How long does a block take to move? This measures transfer bandwidth.
-2. How much does concurrent computation slow down? This measures resource interference.
-3. How much do throughput and time to first token improve in a complete service? This measures system benefit.
+1. How long does moving one block of data take? That is transfer bandwidth.
+2. How much does concurrent compute slow down while it moves? That is resource interference.
+3. Once inside a full serving stack, how much do throughput and time to first token (TTFT) improve? That is system gain.
 
 The same inter-GPU communication can use a kernel running on compute units or a separate copy engine. A kernel uses interconnect and device-memory bandwidth and may also compete for CUs needed by the model. SDMA seeks to reduce that compute contention.
 
@@ -64,7 +67,7 @@ The old three-slot mechanism and the new signal ring therefore cannot be combine
 
 On ROCm, the default `auto` still takes the existing NCCL path. The new transport requires an explicit choice. The [mode selection code](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/vllm/distributed/pp_transport/__init__.py) contains the branch.
 
-## 3. Follow one tensor through the actual design
+## 3. Follow One Tensor Across Three Boundaries
 
 The final code does more than hand an output pointer to SDMA. It puts controlled staging buffers between the model and inter-GPU transfers.
 
@@ -81,40 +84,40 @@ Sender model output
 
 The two additional local copies cost something. They buy explicit ownership. The design defines when the model may modify its output and when communication may overwrite a buffer.
 
-### First boundary: the next step must not overwrite the send buffer early
+### First boundary: Never overwrite the send buffer mid-transfer
 
-The sender’s main stream first waits for the previous `peer_done` event, then puts new output in the send staging area. It records `packed` after packing finishes.
+The sender's main stream waits for the previous `peer_done` event before writing new output into the send staging buffer, then records `packed` when packing finishes.
 
 The transport-side stream waits for `packed` so SDMA cannot read a partially written result. Conversely, the next packing operation cannot overwrite old data while SDMA is reading it.
 
 This is the sender’s lifetime rule: **finish producing data before transferring it, and keep the source buffer reserved until transfer completes.**
 
-### Second boundary: only the receiver can say the receive buffer is free
+### Second boundary: Only the receiver frees the receive buffer
 
-Each round has an increasing sequence number N. The send-side stream waits for `empty >= N-1`, confirming the receiver released the previous round, before overwriting it.
+Each transfer step carries an incrementing sequence number N. The send side stream waits for `empty >= N-1`, confirming the receiver has freed the prior round's buffer, before writing again.
 
-The receiver waits for `full >= N` to confirm completion of this round’s cross-device copy. It copies the receive buffer into a persistent input tensor and writes `empty = N`.
+The receiver waits for `full >= N` to confirm the cross-GPU copy has landed, copies the payload into its persistent input tensor, and writes `empty = N`.
 
-The release point matters. The new design need not wait for the receiver’s entire model segment. **Once the data is safely in an independent persistent input tensor, the shared receive buffer is available for the next round.** This gives it a different lifetime from a shared slot the model reads directly.
+That release point is the key design choice. Compared with having the model read straight out of a shared slot, the new code hands the shared receive buffer back as soon as the data is safely in an independent persistent input tensor, without waiting for the receiver's entire model segment to finish.
 
 With `AsyncIntermediateTensors`, the receive wait and local copy are queued only when `.tensors` is actually accessed. Earlier input preparation may then overlap with transfer. The dependency remains, but the wait moves to the point of use. [Send and receive implementation](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/vllm/distributed/pp_transport/copy_engine.py)
 
-### Third boundary: proving completion across runtimes
+### Third boundary: Proving completion across runtimes
 
-SDMA submission uses ROCr’s HSA interface while the model runs on HIP/PyTorch streams. A CPU call returning does not establish ordering between those queueing systems.
+SDMA submissions go through ROCr's HSA interface while the model runs on HIP/PyTorch streams. The two queue systems run independently, so a returning CPU call establishes no ordering between them.
 
-The [SDMA implementation](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/vllm/distributed/pp_transport/rocm_sdma.py) connects them as follows.
+The [SDMA implementation](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/vllm/distributed/pp_transport/rocm_sdma.py) ties both sides together in four steps:
 
-1. The CPU queues data copies on SDMA with a dependency signal that has yet to be released.
+1. The CPU enqueues data copies onto SDMA queues behind an unreleased dependency signal.
 2. Once the HIP-side stream has waited for packing and receive-buffer availability, it writes 0 to the dependency signal, releasing the transfers.
 3. After both engines finish their data copies, two 8-byte sequence numbers are written: remote `full` and local `sent`.
-4. The side stream waits for `sent >= N`, so the subsequent `peer_done` event covers the actual transfer.
+4. The side stream waits for `sent >= N`, so the `peer_done` event recorded afterward covers the actual cross-GPU transfer.
 
 This gives checkable dependencies both between model production and SDMA transfer and between SDMA completion and the receiver’s read.
 
-Signals use a 16-entry ring. Before reusing an entry, the code waits for its preceding `sent` copy to finish. Resetting a signal too early could invalidate a condition for a queued operation. **Sixteen is the number of reusable signal entries, not the number of model activation buffers.**
+Signals live in a 16-entry ring. Before reusing an entry, the code waits for its preceding `sent` copy to finish. Resetting a signal too early could invalidate a condition for a queued operation. **Sixteen is the number of reusable signal entries, not the number of model activation buffers.**
 
-## 4. Why not call a HIP asynchronous copy function?
+## 4. Why Skip HIP Async Copy and Call HSA Directly
 
 This is where a single API call can conceal the hardest part of adapting to hardware.
 
@@ -124,9 +127,9 @@ The merged implementation calls `hsa_amd_memory_async_copy_on_engine` directly, 
 
 These choices apply to this hardware, software version, and implementation. They do not establish a general prescription for every AMD GPU. An API labeled asynchronous or NoCU cannot prove its hardware path. Data correctness, engine selection, and the impact on concurrent computation must also be checked.
 
-SDMA leaves compute CUs free, but memory and interconnect resources are still consumed, and the local packing and copying remain. The change alters the form of resource contention. Data movement still costs time and energy.
+The cost is still plain to see: SDMA frees compute CUs, yet memory and interconnect bandwidth are still consumed, and the two local staging copies remain. The change alters the form of resource contention. Data movement still costs time and energy.
 
-## 5. How fast is it? Three kinds of evidence
+## 5. How Fast Is It? Three Layers of Evidence
 
 **First, code facts.** The merged code integrates explicit SDMA on gfx950 with the corresponding signal and stream synchronization. The pinned commit can verify this directly.
 
@@ -138,9 +141,9 @@ The same description reports that the early design increased mean request throug
 
 A plausible mechanism, positive early data, and verification of the final implementation are three distinct claims. Distinguishing them leaves the optimization’s rationale intact.
 
-## 6. What do the tests verify and what remains?
+## 6. Test Coverage and Deployment Boundaries
 
-The final [test code](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/tests/distributed/test_pp_transport.py) includes PP2 and PP4 transfer chains and a case checking whether all ranks make a consistent choice when initialization fails on one rank.
+The [test code](https://github.com/vllm-project/vllm/blob/4244a09e4d403d688c43dad19b895ec95ee2fa18/tests/distributed/test_pp_transport.py) covers PP2 and PP4 transfer chains plus a case verifying that ranks reach a consistent choice when initialization fails on one rank.
 
 The chain test runs 40 steps, alternating row counts and deliberately slowing the sender or receiver. The final stage checks tensor shape and values. It specifically stresses early reads and premature overwrites, beyond confirming an ordinary successful copy.
 

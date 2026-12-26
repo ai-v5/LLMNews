@@ -7,8 +7,8 @@ label: "Training Systems"
 tags: [DeepSeek, Ascend, GRPO, RL]
 demo: false
 permalink: /en/2026/12/09/deepseek-v41-ascend-grpo-memory-and-restart/
-translated_on: "2026-12-09"
-source_sha256: "d93e13866a7a4b6d606eb8a5d7bc7a254b3c8fc7d324e2042f0b978ae8ad418c"
+translated_on: '2026-12-26'
+source_sha256: 6c3e5797b7ec5a1fedbc0cb436fb5678592119e2c63965e556a5371548640d34
 sources:
   - title: "verl PR #9104: reported validation"
     url: "https://github.com/verl-project/verl/pull/9104"
@@ -18,7 +18,10 @@ sources:
     url: "https://github.com/menjiantong/verl/blob/b971505a4587694427fcb835a5fbba00fc10983e/verl/workers/engine/fsdp/fsdp_turbo_dsv41_impl.py"
   - title: "Pinned optimizer"
     url: "https://github.com/menjiantong/verl/blob/b971505a4587694427fcb835a5fbba00fc10983e/verl/workers/engine/fsdp/utils/dsv41_swap_optim.py"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Public sources checked through December 9, 2026 at 05:36 Beijing time (UTC+8). Code review pinned to verl PR #9104 revision `b971505a`; the PR is open. The reported run is not an independently verified rerun of that revision.
 
@@ -44,13 +47,13 @@ Evidence: [PR validation](https://github.com/verl-project/verl/pull/9104) · [Pi
 
 **Document-aware packing.** Think of TND here as one row of token positions with document boundaries attached. The model first rounds each document up to a multiple of its own compression unit; it does not pad every document to the same maximum. For an illustration, lengths 5 and 9 at alignment 4 become 8 and 12, or 20 positions in total. Padding both to the longest aligned length requires 24. The engine removes each document's padding tail before the loss, using the original offsets. This example shows the layout, not the actual compression multiple or measured savings.
 
-**Model-owned CP4.** verl passes a packed stream with boundary metadata to the model's FSDP-Turbo runtime. That runtime decides the slice for each CP rank, and attention obtains the information it needs via KV AllGather. The engine enables a gradient-aware output gather to realign the results with training tokens. This is not an additional Ulysses group. The code also rejects image inputs in packed multi-rank CP; the vision path separately requires CP1. CP reduces the local token work per rank at a communication and alignment cost; CP4 does not imply fourfold memory savings or speed.
+**Model-owned CP4.** verl passes a packed stream with boundary metadata to the model's FSDP-Turbo runtime. The FSDP-Turbo runtime decides which slice each CP rank takes, and attention gathers context via KV AllGather. The engine also turns on a gradient-supporting output gather so results align back to training tokens. This is not an additional Ulysses group. The multi-rank packed CP path rejects image inputs outright; vision runs separately on CP1. CP reduces the local token work per rank at a communication and alignment cost; CP4 does not imply fourfold memory savings or speed.
 
-**Vocabulary scoring in chunks.** Normalizing the probability of a selected token still requires the vocabulary. Processing chunks of token positions avoids keeping scores for the entire microbatch in FP32 HBM at once. For 8,192 positions and a vocabulary of 129,280, the fully materialized tensor alone would be 8,192 × 129,280 × 4 bytes, or about **3.95 GiB**. That is illustrative tensor size, not measured memory saved per chip. CP, chunk size, activations and temporary operator buffers affect the peak. The chunked path also uses one temperature for the whole packed microbatch, not different per-sample temperatures.
+**Vocabulary scoring in chunks.** Normalizing the probability of a selected token still requires the vocabulary. Chunking by token avoids materializing the entire microbatch's FP32 logits in HBM at once. For 8,192 positions and a vocabulary of 129,280, the fully materialized tensor alone would be 8,192 × 129,280 × 4 bytes, or about **3.95 GiB**. That is illustrative tensor size, not measured memory saved per chip. CP, chunk size, activations and temporary operator buffers affect the peak. The chunked path also applies one temperature across the whole microbatch, without mixed per-sample temperatures.
 
 Evidence: [Pinned training engine](https://github.com/menjiantong/verl/blob/b971505a4587694427fcb835a5fbba00fc10983e/verl/workers/engine/fsdp/fsdp_turbo_dsv41_impl.py) · [Launcher and dependencies](https://github.com/menjiantong/verl/blob/b971505a4587694427fcb835a5fbba00fc10983e/examples/ascend_extras/grpo_trainer/run_deepseek_v4_1_flash_fsdp_turbo.sh).
 
-## 3. Why does saving memory not make the job resumable?
+## 3. Why saving memory still leaves resume broken
 
 Parameters and gradients stay on the device. Adam's history, such as its first and second gradient moments, lives in host memory. The optimizer brings state over in batches for an update and writes it back. **This changes where optimizer state lives; it does not turn parameters, gradients or training math into 2-bit values.** Check host capacity, effective copy bandwidth, transient HBM, NUMA placement and stalls during updates.
 
@@ -62,8 +65,8 @@ Evidence: [Optimizer implementation](https://github.com/menjiantong/verl/blob/b9
 
 ## 4. Three gates before a long run
 
-1. **Verify numerical behavior.** On the same fixed text batch, compare CP1 and CP4 loss, log-probs, gradients and unpadding boundaries. Include mixed lengths and documents near compression or CP partition boundaries. Test eager versus graph replay and same-version trainer versus rollout separately. Freeze the model, operator packages and FSDP-Turbo versions first.
-2. **Look at the real resource use.** Track time and device-memory peaks for generation, reference model, actor forward/backward, optimizer step and rollout refresh. For host state swaps, record H2D/D2H bytes, non-overlapped time and host memory. Compare effective loss tokens/s and accelerator-hours to the same validation target at matched sampling and update settings.
-3. **Prove interruption recovery.** Use a checkpointable optimizer or implement validated sharded state restoration. Save, kill the job and resume in a new process. Check model weights, Adam moments, steps, RNG, data cursor and the weights used for rollout. Compare the following updates against an uninterrupted run with the same seed. Only then does the 100-step pilot make a sound starting point for a longer run.
+1. **Verify numerical behavior.** On the same fixed text batch, compare CP1 and CP4 loss, log-probs, gradients and unpadding boundaries. Include mixed lengths and documents near compression or CP partition boundaries. Keep eager versus graph-replay and same-version trainer versus rollout checks separate. Freeze the model, operator packages and FSDP-Turbo versions first.
+2. **Look at the real resource use.** Track time and device-memory peaks for generation, reference model, actor forward/backward, optimizer step and rollout refresh. For host state swaps, record H2D/D2H bytes, non-overlapped time and host memory. Compare effective loss tokens/s and total accelerator-hours to the same validation target under matched sampling and update settings.
+3. **Prove interruption recovery works.** Move to a checkpointable optimizer or build stable sharded state restoration. Save, kill the job and resume in a new process. Check model weights, Adam moments, steps, RNG, data cursor and the weights used for rollout. Then compare the next several updates against an uninterrupted run with the same seed. Only then does the 100-step pilot make a sound starting point for a longer run.
 
 This is a review of the public PR and pinned code, not a rerun on hardware. The [same-day AI Daily](/LLMNews/en/2026/12/09/ai-daily-nano-banana-3-agent-isolation-specter3/) reports the news; this article explains how the pilot works and what is missing for recovery.

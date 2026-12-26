@@ -14,21 +14,24 @@ sources:
   - title: "SGLang #54934"
     url: "https://github.com/sgl-project/sglang/pull/54934"
 permalink: /en/2026/12/21/hopper-deepseek-verification-candidate-reuse/
-translated_on: "2026-12-21"
-source_sha256: "faa6652079e47c32dd17bd59996de7c050dba777771e5bbae28c5190bb59e44a"
+translated_on: '2026-12-26'
+source_sha256: bec212c85f4481b7a12e2684228e1344115f1816989648730367dff925880103
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-In DeepSeek-V4.1-Flash verification, four layers touch the same candidate blocks. The new H200 path **prepares the candidate columns once but computes scores separately per layer**. That is not equivalent to turning four layers into one. The serving result has a second lesson: the full package improved synthetic throughput by about a third, but the final GPU Engram arm gained only **0.59%** over the CPU arm on the same schedule while the reported per-rank KV capacity fell **37.2%**. Peak tokens per second are not enough to pick a long-session deployment.
 
-## Share columns first, then compute each layer's scores
+In each DeepSeek-V4.1-Flash verification round, four layers visit the same set of candidate blocks. The new H200 path **prepares the candidate columns once but computes scores separately per layer**. That is not equivalent to turning four layers into one. The serving result has a second lesson: the full package improved synthetic throughput by about a third, but the final GPU Engram arm gained only **0.59%** over the CPU arm on the same schedule while the reported per-rank KV capacity fell **37.2%**. Peak tokens per second are not enough to pick a long-session deployment.
+
+## Share the column list, score per layer
 
 ![Shared block union, per-layer score overwrite, and per-layer top-k]({{ '/assets/en/hopper-deepseek-verification-candidate-reuse.svg' | relative_url }})
 
-DSpark proposes tokens, and the target processes several verification rows together. The indexer searches visible candidate blocks in long context. Taking the union of blocks used by the rows creates a shared column map for this step, not shared attention results.
+DSpark proposes candidate tokens, and the main model processes several verification rows together. The indexer searches visible candidate blocks in long context. Taking the union of blocks used by the rows creates a shared column map for this step, not shared attention results.
 
 In [SGLang #59930](https://github.com/sgl-project/sglang/pull/59930) and [the candidate-union proposal](https://github.com/sgl-project/sglang/pull/57808), the first consumer compacts the columns and initializes scratch space. Each consumer uses its own queries and row masks to write the visible scores before its own top-k. Reusing a score buffer is not reusing another layer's scores: layers can disagree on relevance, and rows can differ in visibility. Graph replay also reads live device lengths rather than treating capture capacity as actual context length.
 
-## A 73.62% local time reduction is not a serving speedup
+## 73.62% is a kernel gain; the system gain is separate
 
 At **128K/192K/240K** context and six verification rows per request, the four masked ratio-1 consumers took **73.62%** less GPU time, based on geometric means of per-shape median ratios. At 128K graph capacity with only 8K live context, ratio 1 took just **1.66%** less time and ratio 2 took **4.96%** more. Ratio 2 is not this Flash model's masked setting.
 
@@ -57,4 +60,4 @@ An illustrative break-even is useful: if useful output were raw output throughpu
 
 Audit accuracy separately. The matching visible FP4 scores cover the tested indexer cases only. At service level, GSM8K correct counts moved **12,763→12,754 out of 13,190** with a difference interval crossing zero, but reasoning reached the output cap **28→48** times. An inconclusive accuracy change can coexist with a change in the output tail.
 
-I would start with CPU Engram and the kernel bundle for long sessions, then change only placement with the same snapshot, schedule and memory budget before comparing tuned variants. Replay across context and KV occupancy buckets, preserving real outputs, tool waits, evictions and restores. If GPU Engram wins only with spare HBM, use it for that traffic rather than making it the default. Evidence cutoff: December 21, 2026, 05:30 Beijing time; no independent rerun.
+I would start with CPU Engram and the kernel bundle for long sessions, then change only placement with the same snapshot, schedule and memory budget before comparing tuned variants. Replay should sweep context buckets and KV occupancy and keep real task outputs, tool waits, evictions and reloads. If GPU Engram wins only with spare HBM, use it for that traffic rather than making it the default. Evidence cutoff: December 21, 2026, 05:30 Beijing time; no independent rerun.

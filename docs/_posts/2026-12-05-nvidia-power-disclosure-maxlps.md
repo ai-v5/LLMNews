@@ -1,7 +1,7 @@
 ---
 title: "英伟达的功耗该怎么看？从 GPU 到整座机房"
 date: 2026-12-05T12:16:00+08:00
-last_modified_at: "2026-12-05"
+last_modified_at: '2026-12-26'
 summary: "拆清 GB200 从 1,200 W 降到 800 W 为什么还能保吞吐，以及 GPU、服务器、整柜和机房的功率该怎么读、怎么验收。"
 section: explainer
 label: "基础设施与功耗"
@@ -32,32 +32,35 @@ sources:
     url: "https://arxiv.org/html/2412.08602v1"
   - title: "NLR 的 0.1 秒工作负载记录"
     url: "https://arxiv.org/html/2604.07345v1"
+editorial_version: v2
 ---
 
-## 先说结论：一个机柜可以同时有三个正确的功率数
+## 设计、运营、电费，三账各有功率
 
-**机房按设计上限和故障工况建，IT 运营按可执行的预算管，电费按实际电表算。** NVIDIA 的产品规格、参考架构和跑分分别在回答这三个问题。一个写着 120 kW 的柜、一个给业务分配了 90 kW 的柜，不一定是两个不同的柜；更不能把 90 kW 当成全天每小时的耗电量。
+设施设计看上限和故障工况，IT 运营看可执行预算，电费看电表积分。NVIDIA 的规格、参考架构和跑分对应这三本账：同一台标称 120 kW 的柜子也可能分到 90 kW 的预算；90 kW 并不说明它全天每小时耗多少电。
 
-本文把公开资料分为四类：**产品标称、部署设计、厂商负载案例、独立测量**。所有算例单独标注，不能代替所购 SKU 的电气、冷却和保护设计。
+本文分别考察产品标称、部署设计、厂商负载案例、独立测量，单列量纲算例；电气、冷却和保护设计仍以采购 SKU 为准。
 
-## 一、为什么 125→90 kW 还保住了吞吐？
+## 一、125→90 kW，保住吞吐须拆开三层机制
 {: #why-maxlps-keeps-throughput}
 
-[NVIDIA 的 MaxLPS 技术博客图 4](https://developer.nvidia.com/blog/?p=121508)以 GB200 NVL72 上的 **Kimi-K2.5 FP4 推理**为例（Dynamo + TensorRT-LLM，图中标注 8K/1K）：**单 GPU 的 TGP 设定确实从 1,200 W 降到 800 W**，报告吞吐不变；每柜规划分配功率由 125 kW 降至 **90 kW（图中星号明确是估算）**，即少 35 kW、降 **28%**；只按这项预算算，同一配电额度理论可容纳 **125/90−1≈38.9%** 更多柜位，未扣网络、配电分区、散热和整数柜位等约束。这个算式不是节电比例。图里另报约 **1.5× 每瓦性能**，不能用 125/90 直接推出来，也不能据此倒算真实 AC 电表功率。图中另一个 136→101 kW 案例正文称 Vera Rubin，图注称 GB300；本文不为该数字绑定产品或作为设计输入。
+单 GPU 的 TGP 设定从 **1,200 W 降到 800 W**，吞吐仍持平。[NVIDIA 的 MaxLPS 技术博客图 4](https://developer.nvidia.com/blog/?p=121508)报告的是 GB200 NVL72 上的 Kimi-K2.5 FP4 推理（Dynamo + TensorRT-LLM，图标 8K/1K）：每柜规划分配功率从 125 kW 降到 **90 kW（星号标为估算）**，少 35 kW，即 28%，同一配电额度理论能多排 125/90−1≈38.9% 的柜位，未计网络、配电分区、散热和整数柜位约束。
 
-多算一步：72 张 GPU 的 TGP 设定值总和从 **86.4 降到 57.6 kW**，相差 28.8 kW。这是设定值的算术，不是板卡或机柜 AC 的实测；不能把 35−28.8=6.2 kW 归给 CPU/交换机或某个策略，因为图没有对应的录表拆分。**最强证据不是“只少留冗余”，而是这项推理在 800 W 档位下没有丢厂商图里的吞吐。** 但没给吞吐绝对值、完整并发和 SLA、逐阶段功耗和时钟，无法判断 800 W 在多少时间真正限住 GPU。
+这算的是柜位密度，节电要另看电表；博客还报告约 1.5× 每瓦性能，125/90 推不出这一数字，也无法据此还原真实 AC 功率。另一个 136→101 kW 案例正文写 Vera Rubin、图注写 GB300，平台归属矛盾，暂不绑定产品或用于设计。
 
-要理解保吞吐，把三个层次分开：
+把 72 张 GPU 的 TGP 设定相加，从 86.4 降到 57.6 kW，相差 28.8 kW；这只是设定值，板卡和机柜 AC 读数未给，35−28.8=6.2 kW 也就无从分摊给 CPU/交换机或某个策略。图的关键证据是推理在 800 W 仍能保住厂商报告的吞吐，超出了单纯回收冗余额度的意义；但缺少吞吐绝对值、完整并发与 SLA、各阶段功耗和时钟，800 W 实际卡住 GPU 多久尚不得而知。
 
-1. **先回收原来为最坏工况预留、这项工作并没有用完的额度。** 静态 MaxP 按柜或组预留；动态电源软件 DPS 用所配置的配电拓扑、GPU/机柜遥测与策略来限制组预算并调整 GPU 上限。若负载原本就低于较低额度，把多分的预算收回不会让模型突然变慢。这是**分配效率**，不是等比例节电。同步训练中所有柜一起进入重计算阶段时，不能靠“别的柜刚好空闲”来兜底。
-2. **再减少不在关键路径上的芯片功耗。** WPPS 是 NVIDIA 的预调工作负载档位，APPM 可把档位施加到参与的 GPU。以常见的访存受限 Decode 为例：操作每轮在等权重/KV 或通信，继续提高核心电压与频率，未必多出 token。若 HBM、互联与必要的计算仍喂得上，降低多余的核心工作点可能几乎不伤吞吐；如果降到关键段开始等计算，曲线就会折下去。Prefill、高并发 Decode、长上下文或不同 MoE 路由都可能改变拐点。**这是原理解释，不是 NVIDIA 对该 Kimi 测试披露的具体瓶颈或档位贡献。** [WPPS 文档](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/concepts/workload-power-profiles.html) · [GB200 调优指南](https://docs.nvidia.com/multi-node-nvlink-systems/multi-node-tuning-guide/power-thermals.html)
-3. **调度和功率平滑解决的是另外两件事。** 调度可以按功率空间和请求阶段放置负载；柜级平滑可缓冲短时功率变化，不能长时间补足算力，也不保证降低总能耗。公开案例没有逐项关闭 DPS、WPPS、Dynamo 或平滑后再测，因此不能给它们分摊收益，也不能保证这个结果适用于训练、某个并发或相同 P99 延时。[DSX MaxLPS 架构与控制](https://docs.nvidia.com/dsx/maxlps/overview) · [Rubin 调优指南](https://docs.nvidia.com/dccpu/vera-mn-perf-tuning-guide/power-thermals.html)
+拆开机制看，保吞吐有三层道理：
 
-**怎么验证原因？** 同固件、同负载、同输入/输出长度与 SLA，先做固定配置的功率上限扫描，再只换 WPPS，最后让两个或多个柜在同一预算组中启用动态分配；分开记录**分配额度、强制上限、AC 实测**。同步采集核心/HBM 时钟、HBM 吞吐、通信等待、每 GPU 负载、输出 goodput、TTFT 和 TPOT 的尾部。若额度下降而实际功耗不变，是预留回收；若实际功耗降、性能仍平坦，是工作点改善的证据；若总吞吐不变但 P99 变差，不能称作同 SLO 保吞吐。公开案例未给足这组隔离实验、原始 AC 波形与完整业务配置。
+1. **先收回用不完的预留。** 静态 MaxP 按柜或组预留最坏工况余量；DPS 动态电源软件结合配置的配电拓扑、GPU/机柜遥测和策略管住组预算、调整 GPU 上限。工作负载本就低于调低后的额度，收回余量不会掉速；提高的是分配效率，节电幅度另算。同步训练各柜齐步进入重计算时，都需要功率余量，难以指望邻柜空闲兜底。
+2. **压低关键路径以外的芯片功耗。** NVIDIA 的 WPPS 提供预调工作负载档位，APPM 可把它施加到参与 GPU。常见访存受限 Decode 每轮等权重、KV 或通信，继续提高核心电压与频率未必多出 token；只要 HBM、互联和必要算力跟得上，降低核心工作点就可能几乎无损吞吐，直到关键段开始等计算、曲线折下。Prefill、高并发 Decode、长上下文或不同 MoE 路由都可能移动拐点。这里讲的是原理，厂商未披露该 Kimi 测试的具体瓶颈和档位贡献。[WPPS 文档](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/concepts/workload-power-profiles.html) · [GB200 调优指南](https://docs.nvidia.com/multi-node-nvlink-systems/multi-node-tuning-guide/power-thermals.html)
+3. **调度管负载放置，平滑管短时波动。** 调度可按功率空间和请求阶段放置负载；柜级平滑能缓冲短时功率变化，持续算力仍要靠供电容量，总能耗也未必降。公开案例缺少逐项关闭 DPS、WPPS、Dynamo 或平滑的消融实验，各策略各占多少收益、训练和其他并发的效果、是否同 P99 延时，都要再测。[DSX MaxLPS 架构与控制](https://docs.nvidia.com/dsx/maxlps/overview) · [Rubin 调优指南](https://docs.nvidia.com/dccpu/vera-mn-perf-tuning-guide/power-thermals.html)
+
+验证原因时，固定固件、负载、输入/输出长度及 SLA，先扫固定配置的功率上限，再只换 WPPS，最后让两个及以上机柜在同一预算组开启动态分配。分配额度、强制上限、AC 实测分开记，同步对齐核心/HBM 时钟、HBM 吞吐、通信等待、每 GPU 负载、输出 goodput、TTFT 和 TPOT 尾延时。额度降而实测功耗不动，说明回收预留；实测功耗降而性能平坦，工作点有改善的证据；总吞吐不变但 P99 变差，就达不到同 SLO。公开案例尚缺上述隔离实验、原始 AC 波形和完整业务配置。
 
 ![从芯片到机房：计量边界、控制面和验收数据流]({{ '/assets/nvidia-power-disclosure-flow.svg' | relative_url }})
 
-## 二、NVIDIA 把什么数写在哪里？
+## 二、从 NVIDIA 的规格到读数，各有计量边界
 
 | 哪里看 | 典型公开数字 | 不能拿来做什么 |
 | --- | --- | --- |
@@ -67,11 +70,11 @@ sources:
 | 平台运行指南：策略与遥测 | [nvidia-smi](https://docs.nvidia.com/deploy/nvidia-smi/index.html) 列功率读数、配置/执行上限和支持型号的模块、内存字段 | Default/Max/Enforced limit 是限制项；不是观测值，也不是承诺不会出现任何瞬态。单 GPU 的板级值和包含 CPU 的模块值不能相加。 |
 | 基准与论文：指定负载的功率和能耗 | [MLPerf Inference Power](https://mlcommons.org/benchmarks/inference-datacenter/) 在带 Power 的同一提交报告被测系统 AC；学术研究常发布节点或部件曲线 | 不把无功率提交的吞吐除以 TDP；不把节点直流读数或整站功率和墙上 AC 混做排名。 |
 
-拆开测量边界：**设施进线 = IT + 设施开销**；IT 中除了 GPU 柜，还有 scale-out 交换机、网络和存储柜、管理服务器等。GPU 柜的进线依次经 PSU、DC 母排、托盘与板上供电，芯片之外还包括 HBM、CPU、NVSwitch、NIC 和其他部件。液冷带走大部分热，不代表 PSU、交换模块等没有空冷余热；CDU、泵和风机计入哪个分母，要按实际物理计量边界写清。PUE 是同边界能量比，做初步设施预算可用约定的设计 PUE，不能直接拿年度平均 PUE 充当短时峰值系数。
+设施进线 = IT + 设施开销；IT 除 GPU 柜，还包括 scale-out 交换机、网络与存储柜及管理服务器等。GPU 柜进线依次经过 PSU、DC 母排、托盘和板上供电，HBM、CPU、NVSwitch、NIC 等也要耗电；液冷带走大部分热，PSU、交换模块等仍可能留有空冷余热。CDU、泵、风机按物理计量边界归账，PUE 也须按同边界能量计算：初算设施预算用约定设计 PUE，年度平均 PUE 无法充作短时峰值系数。
 
-## 三、实际工作负载为何不同？公开测试看到什么？
+## 三、算力、访存与通信消耗不同部件的功率
 
-从晶体管到服务器，动态功耗可粗略理解为 **α·C·V²·f**：切换活动、负载电容、电压和频率都在变，另有漏电和各供电域的固定负担。抬计算利用率、拉高 HBM 带宽、频繁集合通信，消耗的是不同部件的功率；一个 GPU “忙”百分比并不说是 Tensor Core 在乘，还是访存/通信拖着。
+晶体管到服务器的动态功耗近似 **α·C·V²·f**（切换活动、负载电容、电压、频率），加上漏电与各供电域固定负担。抬 Tensor Core 计算利用率、拉高 HBM 带宽、高频集合通信，消耗的是不同部件的功率；只看 GPU 忙百分比，分不清算术还是访存、通信在拖。
 
 | 场景 | 重点观察 |
 | --- | --- |
@@ -80,10 +83,10 @@ sources:
 | Prefill、低/高并发 Decode | Prefill 往往有较集中算术段；Decode 的瓶颈可随 batch、KV 长度、权重/激活量化、专家路由和网络变化，不保证功率一定比 Prefill 低，或同一档位总是最合适。 |
 | P/D 分离、Agent RL | 推理、沙盒/CPU、训练可能是不同池。需要按各池和网络分别对齐时钟并计量；一个池的节电不是整个作业的节电。 |
 
-- **独立单节点实测。** [LBNL 团队 H100 HGX 论文](https://arxiv.org/html/2412.08602v1)的 8 GPU 节点跑 Llama2-13B，节点中位 **7.92 kW**、观察到的峰值 **8.42 kW**；CPU+GPU 同时压测峰值 **8.48 kW**。论文用 **10.2 kW** 作额定参考，不是说该节点或所有 H100 节点可以降额配置到 8.48 kW。相同 ResNet 任务在两个 batch 配置的实验里，较大 batch 的中位功率 **4.68→6.26 kW**，但总能量 **123→30 kWh**；电费取决于功率曲线积分，不是最高瓦数。
-- **0.1 秒工作负载曲线。** [NLR 论文](https://arxiv.org/html/2604.07345v1)用 H100 集群比较训练、微调和推理，Llama-3 70B 的单节点离线推理在该工作负载约 325 个输入提示附近趋于 **2.8 kW**；输出上限还显著改变了运行时间。它是可复用的场景数据，不是 GB200/GB300 推理的功率表。论文整站结果来自模拟，也不能拿 **0.1 s** 数据证明捕获了亚毫秒尖峰。
+- 节点实测：[LBNL 团队 H100 HGX 论文](https://arxiv.org/html/2412.08602v1)用 8 GPU 节点跑 Llama2-13B，中位 7.92 kW、观测峰值 8.42 kW，CPU+GPU 同时压测峰值 8.48 kW；额定参考用的是 10.2 kW，报告峰值未证明该节点或所有 H100 节点可降额至 8.48 kW。同一 ResNet 任务两个 batch 的实验里，大 batch 的中位功率 4.68→6.26 kW，总能量却 123→30 kWh，电费跟着功率曲线积分走。
+- 0.1 秒负载记录：[NLR 论文](https://arxiv.org/html/2604.07345v1)在 H100 集群上比较训练、微调和推理，Llama-3 70B 单节点离线推理约 325 个输入提示时趋于 2.8 kW，输出上限显著影响运行时间。数据供该场景复用，迁到 GB200/GB300 需另测；整站结果来自模拟，0.1 s 数据也未证实抓到亚毫秒尖峰。
 
-## 四、封顶、能效档位、平滑和供电保护不是同一个开关
+## 四、封顶管上限，档位和平滑改变运行方式
 
 | 控制手段 | 实际作用 | 向供应商确认 |
 | --- | --- | --- |
@@ -93,14 +96,14 @@ sources:
 | 柜级平滑 | 减缓进线功率的爬升/回落。短时储能可把负载与上游需求解耦一小段时间 | 上/下行斜率限制、支持时长、储能状态/充电、冷却异常和储能耗尽后的行为。 |
 | DCGM Targeted Power + 设施保护 | 前者是持续功率健康测试；后者由配电器件与设施控制保证 | 不能只用持续矩阵压测验收启停冲击；需要约定瞬态工况和独立计量。 |
 
-直觉算例：负载短时比进线多拿 **50 kW**，持续 **2 秒**，理想储能需补 **100 kJ≈27.8 Wh**。电量看着小，瞬时仍要输出 50 kW；连来多次、储能未回充，就可能失去平滑空间。它不是某款 NVIDIA 机柜的规格。[DCGM Targeted Power](https://docs.nvidia.com/datacenter/dcgm/latest/reference/diagnostics/plugins/targeted-power.html) · [DPS 控制与设施责任](https://docs.nvidia.com/dsx/maxlps/overview)
+做个非型号规格的量纲算例：负载比进线多抽 50 kW、持续 2 秒，理想储能需补 100 kJ≈27.8 Wh。电量看着小，瞬时要出力 50 kW；连续多次时回充若跟不上，就可能失去平滑余量。[DCGM Targeted Power](https://docs.nvidia.com/datacenter/dcgm/latest/reference/diagnostics/plugins/targeted-power.html) · [DPS 控制与设施责任](https://docs.nvidia.com/dsx/maxlps/overview)
 
-**遥测怎么接？** 板级 Average Power Draw 在支持设备上是过去 **1 秒**均值；Instant 是最新一次测量，不代表设成 1 ms 轮询就得到 1 ms 的独立样本。管理采集用 NVML/DCGM、BMC 和 PDU 比对秒级趋势；需要定位短瞬态的，另在柜进线用足够带宽且隔离的电能质量仪，板级 VR 轨的更快分析只能在厂商支持的测点进行。记录仪器带宽、采样和聚合窗口、时钟偏差，避免对 1 秒仪表做毫秒峰值结论。详见本站[监控颗粒度解读]({{ '/2026/12/02/nvidia-gpu-nvlink-roce-telemetry/' | relative_url }})。
+支持设备的板级 Average Power Draw 取过去 1 秒均值，Instant 返回最新测量；1 ms 轮询并不保证拿到 1 ms 的独立样本。日常秒级趋势用 NVML/DCGM、BMC、PDU 对账，短瞬态靠柜进线的隔离、足带宽电能质量仪，板级 VR 轨更快分析则须用厂商支持的测点；记录仪器带宽、采样和聚合窗口及钟差，避免拿 1 秒读数判断毫秒峰值。详见本站[监控颗粒度解读]({{ '/2026/12/02/nvidia-gpu-nvlink-roce-telemetry/' | relative_url }})。
 
-## 实操补充：NVIDIA 开放了哪些可写接口？
+## NVIDIA 的实操：写上限、档位和斜率分开走
 {: #nvidia-power-control-interfaces}
 
-**先区分四种动作：** 读功率是遥测；设上限是给固件设约束；选档位或斜率是调控制行为；通断电和保护属于另一条运维链路。NVIDIA 公开了前三类的多个入口，但**没有一个通用于所有 NVIDIA/OEM 设备、可以任意改整柜进线 kW、供电电压或断路保护值的接口**。下面是公开文档能核实的写入口，不是对实机做过写入测试。
+读数是遥测，设上限给固件加约束，选档位或斜率改变控制行为，通断电和保护则属另一运维链路。NVIDIA 为前三类提供公开入口，但没有跨 NVIDIA/OEM 的通用接口能任意改柜进线 kW、供电电压或断路保护值；下表来自公开文档，本次未上实机写入测试。
 
 | 层级 / 入口 | 能实际改什么 | 权限、范围与复核 |
 | --- | --- | --- |
@@ -113,19 +116,19 @@ sources:
 
 依据：[nvidia-smi 选项与字段](https://docs.nvidia.com/deploy/nvidia-smi/index.html) · [NVML 设限与持久化](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html) · [DGX B200 功耗封顶](https://docs.nvidia.com/dgx/dgxb200-user-guide/power-capping.html) · [DGX B200 Redfish](https://docs.nvidia.com/dgx/dgxb200-user-guide/redfish-api-supp.html#power-capping) · [DCGM 字段手册](https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html) · [DPS 资源组](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/tasks/managing-resource-groups.html) · [Rubin 电源调优](https://docs.nvidia.com/dccpu/vera-mn-perf-tuning-guide/power-thermals.html) · [RMS 支持边界](https://docs.nvidia.com/infra-controller/documentation/architecture/backends/rms)。
 
-面向程序的写入口还包括 [NVML 平滑 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerSmoothing.html) 的 `nvmlDevicePowerSmoothingSetState`、`nvmlDevicePowerSmoothingActivatePresetProfile`、`nvmlDevicePowerSmoothingUpdatePresetProfileParam`，以及独立的 [NVML 负载档位 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerProfiles.html) 中读当前档位的 `nvmlDeviceWorkloadPowerProfileGetCurrentProfiles` 和较新的写入口 `nvmlDeviceWorkloadPowerProfileUpdateProfiles_v1`。头文件有符号不等于部署的 SKU 支持或允许写。
+程序控制还可用 [NVML 平滑 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerSmoothing.html) 中的 `nvmlDevicePowerSmoothingSetState`、`nvmlDevicePowerSmoothingActivatePresetProfile`、`nvmlDevicePowerSmoothingUpdatePresetProfileParam`；独立的 [NVML 负载档位 API](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlPowerProfiles.html) 则有读当前档位的 `nvmlDeviceWorkloadPowerProfileGetCurrentProfiles` 及较新的写入口 `nvmlDeviceWorkloadPowerProfileUpdateProfiles_v1`，具体硬件能否用、写权限是否开放仍需实查，头文件符号未必落实到 SKU。
 
-### 一个典型误判：宿主机写成功，为什么还是更低？
+### 宿主机写入成功，PMU 仍按最保守的限制生效
 
-以 DGX B200 为例，手册列出 **VBIOS 最大 TGP、带内 `nvidia-smi` 和带外 SMBPBI** 几个来源，GPU PMU 采用最保守的有效策略。举个例子：作业请求 800 W，机箱在当前供电条件下只分给该卡 562 W，那**写入成功不等于拿到 800 W**；也不是在 562 与 800 之间每秒取平均。562 W 是 B200 手册为整机封顶展示的读回示例，不是 800 W 对照试验。GPU 的软件窗口限制也不等于 AC 进线硬保护。另一个易误读的点：手册示例的 **200–1,000 W** 是该 B200 Redfish 资源示例范围，并提醒最低设定不等于墙上功率上界；不能拿它解释 GB200 NVL72 图中的 1,200 W。采购时用同一 BOM 的 firmware、拓扑、对象和测量窗口比。
+DGX B200 手册列出 VBIOS 最大 TGP、带内 `nvidia-smi` 和带外 SMBPBI，GPU PMU 从中取最保守的有效策略。作业请求 800 W，当前机箱仅分该卡 562 W，写入虽成功但拿不到 800 W；固件取小值，无须在 562 与 800 之间每秒平均。562 W 取自 B200 手册整机封顶的读回示例，未做 800 W 对照测试；软件窗口限制也代替不了 AC 进线硬保护。手册的 200–1,000 W 是相应 B200 Redfish 资源的示例范围，且提醒最低设定管不住墙上功率上界，GB200 NVL72 图的 1,200 W 不能用此解释。采购对照需统一 BOM 的 firmware、拓扑、对象和测量窗口。
 
-### 推荐实施顺序：先读、再试、只让一个控制面写
+### 从读回到试写，给控制面留唯一写入口
 
-1. **设备发现与基线**：按 GPU UUID/PCI ID、机箱资产和柜位建立映射；保存型号、VBIOS、驱动/BMC 版本以及 default、requested、enforced、实际 draw。确认 BMC 对象的可写 schema、RBAC，以及哪个 PSU 策略随 A/B 故障改变。启用证书校验，读写账号分离。
-2. **实验柜小范围改**：先在非生产、获批窗口中，从厂商档位做可回退的单变量功率扫描；再单独验证模块 steering、主机档位或柜组动态分配。群集侧先验证配置和 [DPS Shadow Mode](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/tasks/shadow-mode.html) 所算的上限（全局影子模式启动后不实际写硬件，不能拿它评估真实节电），再开启写控制。不要在同一设备上让 Slurm 作业、自动优化器和人工命令争抢写入口。
-3. **同时验证上限、保护与恢复**：每次写后回读实际 enforced 值，并对齐 BMC/PDU 独立计量、SLO、告警和时钟；验证重启、驱动重新加载、控制器断连、失一路和冷却降额。把旧策略与授权回退路径写进 SOP。**只给作业选择获准档位；配电和保护由设施团队按厂商范围负责。** 不把 BMC 轮询或 API 应答当亚毫秒保护回路。
+1. 建 GPU UUID/PCI ID、机箱资产与柜位映射，保存型号、VBIOS、驱动/BMC 版本、default、requested、enforced 和实测 draw。确认 BMC 可写 schema、RBAC 和 A/B 故障时的 PSU 策略变化，启用证书校验、分离读写账号。
+2. 在非生产、已批准的小范围测试窗口从厂商档位跑可回退的单变量功率扫描，分开验模块 steering、主机档位、柜组动态分配。先核对配置和 [DPS Shadow Mode](https://docs.nvidia.com/datacenter/dps/versions/latest/guides/tasks/shadow-mode.html) 算出的上限再开启写控制；全局影子模式启动后只算、不写硬件，不能评估实际节电。别让 Slurm 作业、自动优化器和人工命令争写。
+3. 写后回读 enforced，对齐 BMC/PDU 独立计量、SLO、告警和时钟，验证重启、驱动重载、控制器断连、失一路和冷却降额，同时记录 SOP 的旧策略与授权回退路径。作业仅开放获准档位；配电保护由设施团队按厂商范围负责，API 应答或 BMC 轮询承担不了亚毫秒保护。
 
-## 五、从公告数字到客户定容：三张要数表
+## 五、客户定容要过三张验收表
 {: #customer-checklist}
 
 | 阶段 | 必须要到的数据与验收场景 | 判定结果 |
@@ -134,8 +137,8 @@ sources:
 | 部署前实验 / FAT | 同模型、精度、软件、并发、ISL/OSL、请求分布与质量；扫描功率上限。验持续压测、长训同步启动/暂停/恢复、MoE、P/D、缓存冷启动和网络压测 | 输出 SLO 合格的 tok/s/kW、训练 J/有效 token 或到目标质量的 kWh；记录 P50/P95/P99，别拿不同吞吐点的瓦数横比。 |
 | 现场 / SAT | 确认正常/失一路/冷却降额/控制面失联/控制回退；保留上游与各分组同一时基 AC 曲线和每相 RMS/峰值；定期重放业务混部 | 锁定可执行的组预算与保守回退。负载变了要重验，不能只在单柜平均或均匀流量上通过。 |
 
-**量纲校验，非选型建议。** 假设一柜输入实功率 142 kW、400 V 三相线电压、平衡、功率因数 0.95，线电流约 **216 A**（I = P/(√3×V×PF)）；这不是断路器选型。再假设有 **90%** 的 142 kW 作为热由常温水带走、温升 **10 K**，取 4.18 kJ/(kg·K)，流量约 **3.06 kg/s≈184 L/min**，其余约 **14.2 kW** 需要其他散热路径。真实设备需按冷媒、进水温度、压降、海拔、配电规范和厂商降额修正；不能把 90% 当某个 SKU 的公开指标。
+量纲校验（仅示意）：取单柜输入实功率 142 kW、400 V 三相线电压、平衡、PF 0.95，I = P/(√3×V×PF) 算得线电流约 216 A，断路器须另行选型。再假设 142 kW 有 90% 热量由常温水带走、温升 10 K、比热容 4.18 kJ/(kg·K)，流量约 3.06 kg/s≈184 L/min，其余约 14.2 kW 走其他散热路径。冷媒、进水温度、压降、海拔、配电规范及厂商降额都会改变实际设计；90% 只是计算假设，非公开 SKU 指标。
 
-**最后的判据：** 规格适合画上限，业务实测适合找最省电的工作点，故障和同步峰值测试决定这个工作点能不能写进容量计划。125→90 最值得学的是这套分层方法，不是抄走 90 kW。
+规格画上限，业务实测找省电工作点，故障与同步峰值验证决定是否将它纳入容量计划。125→90 的价值在于分层验证方法，90 kW 本身不宜照抄。
 
-资料核对截至 2026-12-05。本文是基于公开资料的 LLM 辅助技术分析；厂商案例、独立实测与假设推演分别标注，不替代 OEM 和有资质的电气/暖通设计。
+以上公开资料核对截至 2026-12-05，LLM 辅助分析分别标注厂商案例、独立实测、假设推演；OEM 与有资质团队仍须负责电气和暖通设计。

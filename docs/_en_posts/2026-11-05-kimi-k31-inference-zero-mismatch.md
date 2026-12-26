@@ -27,13 +27,16 @@ sources:
     url: "https://github.com/sgl-project/sglang/blob/bf40ca98f4287347ec8d19662aa390eacc253a1e/docs/cookbook/autoregressive/Moonshotai/Kimi-K3.1-Pro.mdx"
   - title: "Miles model integration and LoRA RL recipe PR"
     url: "https://github.com/radixark/miles/pull/4667"
-translated_on: "2026-12-03"
-source_sha256: "cc14c7ced8cff915582db83072e82be6851e1fc5ed7c751f7a1a865e5efb38b7"
+translated_on: '2026-12-26'
+source_sha256: f3e0743fc75eeead24cb08cb5d724544578fd936a7a5b609e4ad3db744bb86a3
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Two questions run through the Kimi K3.1 Pro release. **How does an inference system read less data and avoid duplicate work? How does an RL system ensure the policy generating trajectories is the one whose probabilities are calculated during training?** The first affects serving cost and interactive speed. The second affects whether the training signal is trustworthy.
 
-They meet in the kernels. How matrix multiplication, cache quantization, expert reductions and linear attention execute determines both speed and the probabilities actually produced in floating point. Identical model parameters are only the starting point for alignment.
+They meet in the kernels. How matrix multiplies, cache quantization, expert reductions and linear attention actually execute sets both runtime speed and the floating-point probabilities that come out. Identical model parameters are only the starting point for alignment.
 
 We use the November 4, 2026 [vLLM release article](https://vllm.ai/blog/2026-11-04-kimi-k31-pro), together with the Inferact open-source case and pinned source checked November 5. **We did not rerun tests on a GB300 cluster.** Experimental numbers are project reports. We identify our own derivations and engineering judgments separately. The subject is K3.1 Pro inference and LoRA RL, without attempting a model capability ranking across tasks.
 
@@ -51,13 +54,13 @@ The release describes **93 layers, of which 69 use KDA and 24 use MLA. The MLA l
 
 This combination requires managing **per-token history, per-request recurrent state and distributed expert weights** together. A faster attention kernel need not speed up the whole system by the same factor.
 
-## 2. Sparse attention reduces the history read at each step
+## 2. Sparse attention cuts how much history each step reads
 
 ### 2.1 Why build a small index first?
 
-In long-context generation, each new query needs information from history. Reading full latents for all positions every time increases memory bandwidth pressure as context grows. DSA uses two levels of access. It filters with small keys and reads larger latents only for selected positions.
+During long-context decode, every new query pulls from history. Reading full latents at every position each step saturates memory bandwidth quickly as context grows. DSA uses two levels of access. It filters with small keys and reads larger latents only for selected positions.
 
-The difference in widths creates the potential saving even though history is still present. In the release's FP8 accounting, an index key with its scale occupies **132 bytes**, an MLA latent **576 bytes**, and at most **2,048** positions are selected. Let N be history length. Ignoring output, metadata and cache reuse, we derive this simplified read-traffic model:
+The difference in widths creates the potential saving even though history is still present. Under the post's FP8 layout, an index key with its scale takes 132 bytes, an MLA latent takes 576 bytes, and up to 2,048 positions are kept. Let N be history length. Ignoring output, metadata and cache reuse, we derive this simplified read-traffic model:
 
 ```text
 Dense MLA: 576 × N
@@ -76,80 +79,80 @@ The formula suggests two deployment considerations. At shorter contexts, reading
 
 There are at least two distinct meanings of exactness:
 
-- **Attention on the selected set.** The implementation can exactly evaluate the attention defined by this sparse model.
-- **Merging distributed top-k.** It can return the same result as global top-k on the same index scores.
+- Attention over the selected set: computes the exact attention defined by the sparse model.
+- Distributed top-k merge: matches a global top-k over the exact same index scores.
 
 Neither implies equality with the output of original full dense attention. DSA is the model's intended selection mechanism, and quantized keys may change scores and selected positions. A format migration needs quality and routing-stability tests beyond verifying that the kernel runs.
 
-## 3. Capacity and bandwidth are different optimization targets
+## 3. Capacity and bandwidth are two separate ledgers
 
-Adding an index has a seemingly counterintuitive effect. **Bytes read per step can fall while stored state increases.** The latent remains and now has a history index alongside it.
+Adding an index creates a counterintuitive effect: bytes read per step go down while resident memory can go up. The full latents stay put, and now an entire history index sits next to them.
 
-For a long-context system, keep three accounts:
+For long-context systems, I keep three ledgers:
 
-1. **Persistent state.** Model weights, KV for all active requests and KDA state.
-2. **Workspace.** Temporary or reserved memory for prefill, communication, quantization, CUDA graphs and other paths.
-3. **Traffic.** Bytes read and written per generation step and bytes transferred between GPUs or prefill/decode instances.
+1. Persistent state: model weights, KV for all active requests, and KDA recurrent state.
+2. Workspace: temporary and reserved memory for prefill, communication, quantization and CUDA graphs.
+3. Traffic: bytes read and written per step, plus bytes moved across GPUs and prefill/decode instances.
 
 Reducing traffic need not reduce persistent state. Additional communication workspace may even trade some cacheable tokens for lower latency. A single model-memory figure obscures these trade-offs.
 
-### 3.1 Why the hybrid cache needs a different layout
+### 3.1 Why the hybrid cache needed a new layout
 
 Per-token MLA latents, index keys and per-request KDA state differ in size. Uniform large pages can waste space by padding smaller objects. Managing each class independently can fragment scheduling and transfers.
 
-The release packs multiple kinds of state into blocks. This separates the **physical allocation unit** from **logical pages required by kernels**. The allocator manages contiguous blocks while compute entry points map to the addresses they need. This can also coalesce transfers between disaggregated prefill and decode. [Cache layout](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#a-kv-cache-for-three-kinds-of-state)
+The release packs multiple kinds of state into blocks. This separates the **physical allocation unit** from **logical pages required by kernels**. The allocator hands out contiguous chunks while compute entry points map straight to the addresses they need. This can also coalesce transfers between disaggregated prefill and decode. [Cache layout](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#a-kv-cache-for-three-kinds-of-state)
 
-In our analysis, a hybrid model's cache is a shared interface for scheduling, prefix reuse, recovery from preemption and inter-instance transfer. Adding recurrent state or changing quantization can require rechecking all those lifecycles.
+In a hybrid model, the cache is no longer a private detail inside attention—it is the shared interface under scheduling, prefix reuse, preemption recovery and cross-instance transfer. Adding a new recurrent state or swapping quantization format means auditing that entire lifecycle again.
 
 ### 3.2 How many 1M contexts fit does not measure concurrent performance
 
-The source's [interactive capacity chart](https://vllm.ai/blog-assets/interactive_pages/kimi-k31-kv-capacity.html) describes 8×GB300, dummy weights, `max-model-len=1M` and `max-num-seqs=64`. “Contexts fit” divides engine-reported KV token capacity by context length. The separate `max-num-seqs` limit still caps concurrency.
+The post's [interactive capacity chart](https://vllm.ai/blog-assets/interactive_pages/kimi-k31-kv-capacity.html) uses 8×GB300, dummy weights, `max-model-len=1M` and `max-num-seqs=64`. “Contexts fit” divides engine-reported KV token capacity by context length. The separate `max-num-seqs` limit still caps concurrency.
 
-These values measure **how much history the cache budget can hold**. They cannot establish that each such real session will meet a target speed concurrently. Capacity acceptance must include weight loading, workspace, request length distribution, KDA state, prefix sharing and fragmentation. Performance acceptance separately needs latency and throughput tests. Both should use the final production configuration.
+That figure measures how much history the cache budget holds. They cannot establish that each such real session will meet a target speed concurrently. Capacity acceptance must include weight loading, workspace, request length distribution, KDA state, prefix sharing and fragmentation. Performance acceptance separately needs latency and throughput tests. Both should use the final production configuration.
 
-## 4. Parallelism: keeping the compute savings after communication
+## 4. Parallelism: keep compute savings from leaking into communication
 
-### 4.1 Why prefill cannot rely solely on head partitioning
+### 4.1 Why prefill shards by token instead of by head
 
 MLA shares latents across heads. With head partitioning, each card may hold a few heads yet still read the entire history. Adding devices then does not evenly divide that work. Repeating the lightweight indexer makes the duplication more apparent.
 
-Token sharding assigns each card a subset of query positions and the full head set, then moves results back into the layout other modules need. Two layout exchanges replace multiple copies of work. Causal attention exposes different history lengths at different positions, so query work must also be balanced across devices.
+Token sharding hands each GPU a slice of query positions with the full head set, then shuffles outputs back to the layout downstream modules expect. Two layout exchanges replace multiple copies of work. Causal attention exposes different history lengths at different positions, so query work must also be balanced across devices.
 
 A general conclusion follows: **the parallel layout can change within the model**. When submodules favor different layouts, a conversion pays if saved compute covers communication. The name of a parallel strategy does not decide that trade-off.
 
 With **8×GB300, real weights, one request and a 340K prompt**, the source reports token-sharded prefill cutting TTFT from **15.89 to 9.42 seconds**. This is an end-to-end first-token comparison, distinct from its other single-layer attention microbenchmarks. [Test conditions](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#prefill-shard-the-attention-by-token-not-by-head)
 
-### 4.2 DCP partitions history and creates a global selection problem
+### 4.2 Splitting history with DCP makes global top-k the new wrinkle
 
 When KV is split by token, each card sees only its history slice. Sparse attention needs globally selected positions beyond local rankings.
 
 A common optimization exchanges a small number of candidates, detects any omitted elements that should qualify and sends additional candidates if necessary. **Lower average traffic must coexist with worst-case correctness.** Otherwise a traffic reduction can change the attention set. The vLLM release retains detection and supplemental transmission.
 
-History sharding makes better use of aggregate memory for long contexts while adding cross-card coordination at each layer. At low concurrency with enough cache already, that communication may not pay. Compare TP and DCP on capacity, TPOT and tail latency as well as capacity multiples.
+Sharding history pools multi-GPU memory for long contexts, at the price of cross-card coordination every layer. At low concurrency with enough cache already, that communication may not pay. Compare TP and DCP side by side on capacity, TPOT and tail latency.
 
-The source's **4.1–4.3× DCP prefill improvement measures one attention layer**. For fused decode at **DCP8, 32K context and concurrency one**, it reports TPOT of **11.48→5.96 ms**. The figures cannot be multiplied or generalized to every request. [DCP and decode results](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#long-context-decode-context-parallelism-with-a-sparse-indexer)
+The post's 4.1–4.3× DCP prefill speedup measures a single attention layer. For fused decode at **DCP8, 32K context and concurrency one**, it reports TPOT of **11.48→5.96 ms**. The figures cannot be multiplied or generalized to every request. [DCP and decode results](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#long-context-decode-context-parallelism-with-a-sparse-indexer)
 
-### 4.3 Speculative decoding and AgentX need different kinds of evidence
+### 4.3 Read speculative decoding and AgentX curves separately
 
-Speculative decoding replaces serial generation by an expensive model with proposals from a cheaper model and batched verification by the expensive one. Net gains depend on accepted length, verification cost, batch size and request lengths, beyond the draft token count.
+Speculative decoding replaces serial generation by an expensive model with proposals from a cheaper model and batched verification by the expensive one. Net gains depend on accepted length, verification cost, batch size and request length—not just draft count.
 
 The DSpark preview reported mean acceptance length **4.597** on **GSM8K, temperature 1.0, top-p 0.95 and seven draft tokens**, and roughly **3× decode speedup** on **8×GB300, TP8, batch 1**.
 
 The AgentX chart uses **synthetic acceptance length**. It controls acceptance to explore the serving system's performance frontier. It does not show that real agent tasks naturally achieve the same acceptance and end-to-end results. Per-user speed and total throughput per GPU are different metrics. The fastest interactive point and the maximum-throughput point use different configurations. In particular, preserve the original definition of total tokens/s. Aggregate workload throughput is not simply output generation speed. [Original DSpark and AgentX notes](https://vllm.ai/blog/2026-11-04-kimi-k31-pro#speculative-decoding-with-dspark)
 
-At minimum, we would read measured sampling acceptance separately from the scheduling curve. A business decision needs their joint measurement on the same real requests.
+I read measured sampling acceptance and scheduling frontier curves separately. A business decision needs their joint measurement on the same real requests.
 
-## 5. What does zero-mismatch eliminate?
+## 5. What zero-mismatch actually removes
 
-### 5.1 Matching weights can still yield different effective policies
+### 5.1 Identical weights still drift into different policies
 
-An RL rollout engine generates responses under the current policy and stores the generated tokens' log-probabilities. A trainer recomputes probabilities for the same trajectories to construct the policy update.
+An RL rollout engine samples responses under the current policy and saves each generated token's log-prob. The trainer scores those same trajectories again to build the policy update.
 
-Ideally, identical weight versions and token prefixes should yield identical probabilities in both engines. In practice inference may decode token by token, use continuous batching and read quantized KV. Training may pack full sequences into large matrices and use different attention and reduction kernels. Floating-point addition is non-associative, so changing execution order can change results.
+On paper, the same weight version and token prefix should yield identical probabilities on both sides. In practice inference may decode token by token, use continuous batching and read quantized KV. Training may pack full sequences into large matrices and use different attention and reduction kernels. Floating-point addition is non-associative, so shifting execution order shifts the mantissa.
 
 In MoE and DSA, errors can also cross discrete top-k boundaries. Two close scores swapping order can select a different expert or historical position. A difference in the final decimal place can then change the subsequent computation path.
 
-For the same prefix, let the rollout behavior probability be `p_rollout` and the trainer's probability recomputed at the same old weights be `p_train_old`. A simple diagnostic is:
+Let `p_rollout` be the behavior probability logged during rollout and `p_train_old` be the trainer's recomputed probability under the exact same old weights on the same prefix. The cleanest diagnostic is:
 
 ```text
 Numerical mismatch: Δ = log p_train_old − log p_rollout
@@ -169,47 +172,47 @@ Whenever Δ is nonzero, the training system sees a contribution from engine exec
 
 Read the blog summary's “zero PPO KL” alongside its body and code as **the reported rollout/trainer alignment metric for that run**. It does not imply every policy difference vanishes after an optimizer update or that update size no longer needs control. [Case and recipe](https://github.com/Inferact/zero-mismatch-rl/blob/abdcc241b847fc97da03e5fc05bc7c897a795de2/cases/kimi-k3.1/README.md)
 
-## 6. The implementation: reusing inference's numerical definition in the training forward pass
+## 6. Under the hood: reusing inference's numerical contract in training
 
 The approach goes beyond setting the same random seed. It constrains per-token expressions, where quantization occurs, reduction order, LoRA merging and kernel behavior across execution shapes.
 
-### 6.1 KDA illustrates the difficulty
+### 6.1 KDA is the hardest nut to crack
 
-Linear attention typically offers two efficient forms: parallel chunks for prefill and token-wise recurrence for decode. They can be equivalent over real numbers yet differ bitwise due to rounding and accumulation order. Mixed batches add another problem. If scheduling sends a given decode token down a different path, its probability can depend on other requests.
+Linear attention usually has two fast modes: parallel chunks for prefill and token-wise recurrence for decode. They match over real numbers, yet rounding and accumulation order differ enough to break bitwise parity. Mixed batches add another problem. If scheduling sends a given decode token down a different path, its probability can depend on other requests.
 
-CF-BI defines a common **row-level computation contract**. Each position depends on state at chunk entry and on earlier rows. Prefill computes the rows in batches, while decode computes the new row in the same operation order. The system therefore retains required rows and positions for the open chunk as well as final recurrent state.
+CF-BI fixes this by giving both paths the same row-level computation contract. Every position depends on chunk-entry state and prior rows; prefill batches those rows while decode computes the new row, both executing operations in the exact same order. In addition to final recurrent state, the system keeps the row cache and position for the open chunk.
 
 There is a version discrepancy. The case README and early design notes still describe **64-token chunks**, but in the pinned vLLM revision we examined, `k31_kda_cfbi.py` defaults to **contract v6 with 16-token chunks** and an FP32 `[17][256]` row cache per head. An environment variable explicitly selects v5. **Our description follows the pinned runtime's defaults.** [Current KDA runtime](https://github.com/Inferact/zero-mismatch-rl/blob/5735778f43f7d94108d432706dc5b17765bf723a/vllm/models/kimi_k3/nvidia/k31_kda_cfbi.py), [v6 CUDA implementation](https://github.com/Inferact/zero-mismatch-rl/blob/5735778f43f7d94108d432706dc5b17765bf723a/csrc/k31/kda/kda_cfbi_v6.cu)
 
 This has a concrete cost. More state must be allocated, copied and restored. Changes to prefix-cache boundaries or weight synchronization must handle all state correctly. Determinism depends on cache management.
 
-### 6.2 Keep reduction order fixed across TP/EP changes
+### 6.2 Lock summation order even when TP/EP changes
 
-Tensor parallelism splits a matrix multiplication across cards and combines local sums. If changing TP also changes local multiplication chunks and the addition tree, final low-precision rounding can change. Reproducibility within one fixed topology does not guarantee consistency when training and inference use different topologies.
+Tensor parallelism splits a matrix multiplication across cards and combines local sums. If changing TP changes the local tiles and reduction tree, low-precision rounding shifts too. Reproducibility within one fixed topology does not guarantee consistency when training and inference use different topologies.
 
-The current `k31_tp_ordered.py` combines row-parallel results in **global chunk order**, accumulates intermediates in FP32 and rounds to BF16 at the specified point. This separates where work runs from the order in which its outputs are summed. [Ordered TP implementation](https://github.com/Inferact/zero-mismatch-rl/blob/5735778f43f7d94108d432706dc5b17765bf723a/vllm/distributed/device_communicators/k31_tp_ordered.py)
+`k31_tp_ordered.py` combines row-parallel outputs in global chunk order, accumulates intermediates in FP32 and rounds back to BF16 at a fixed boundary—cleanly separating where work runs from the order in which results are summed. [Ordered TP implementation](https://github.com/Inferact/zero-mismatch-rl/blob/5735778f43f7d94108d432706dc5b17765bf723a/vllm/distributed/device_communicators/k31_tp_ordered.py)
 
-MoE similarly needs a fixed order for combining expert outputs. Expert placement is a deployment decision, but probabilities depend on placement if it changes summation order. The alignment path encodes these conventions in the shared inference and training forward implementation, beyond applying a tolerance to outputs.
+MoE similarly needs a fixed order for combining expert outputs. Placement is a deployment decision, and placement must not dictate summation order. The alignment path encodes these conventions in the shared inference and training forward implementation, beyond applying a tolerance to outputs.
 
-### 6.3 LoRA synchronization involves more than two matrices
+### 6.3 LoRA sync is more than copying two matrices
 
 The current recipe trains only adapters, freezing the base model. After updates, adapters are synchronized to persistent rollout engines. Alongside matching A/B names and values, check where `alpha/r` is applied, when BF16 conversion occurs, whether the base and delta are added before rounding and how gradients are reduced for adapter parameters shared across experts.
 
-For example, `round(base + delta)` generally differs from `round(base) + round(delta)`. Multiplying scaling into high-precision B before conversion can differ from converting first and scaling afterward. These may look like one formula on paper but are distinct algorithms for bitwise alignment. [Training linear layers and LoRA](https://github.com/Inferact/zero-mismatch-rl/blob/8dd1d2bcb8561380c0341391ecd5d1bda9a55380/experimental/lite/megatron/lite/model/k31/vllm/primitive/linear.py)
+A concrete example: `round(base + delta)` generally differs from `round(base) + round(delta)`. Multiplying scaling into high-precision B before casting also differs from casting first and scaling afterward. These may look like one formula on paper but are distinct algorithms for bitwise alignment. [Training linear layers and LoRA](https://github.com/Inferact/zero-mismatch-rl/blob/8dd1d2bcb8561380c0341391ecd5d1bda9a55380/experimental/lite/megatron/lite/model/k31/vllm/primitive/linear.py)
 
 “Whole-model LoRA” in the release means broad coverage of attention projections and all experts. **The 2.8T base parameters remain frozen, and adapters are not attached to every internal tensor.** The current implementation freezes paths such as discrete indexing and defines specific boundaries. [LoRA targets in the recipe](https://github.com/Inferact/zero-mismatch-rl/blob/4a177e27f6714942af695ab6de938aa55f540679/examples/grpo_trainer/run_k31_true_on_policy_preview_megatron.sh)
 
-### 6.4 Aligning software environments as well as the model
+### 6.4 Pin the software environment, not just the model
 
-The recipe checks `VLLM_BATCH_INVARIANT=1` together with prescribed KV dtype, attention/top-k backends, workspace and runtime environment. The image installer records file manifests and hashes and verifies that dependency installation did not replace key files. Startup also checks consistency of the packages actually imported on each Ray GPU node.
+The recipe checks `VLLM_BATCH_INVARIANT=1` alongside the required KV dtype, attention/top-k backends, workspace and runtime settings. The image installer records file manifests and hashes to confirm dependency installation did not overwrite critical files, and startup checks verify that every Ray GPU node imported the exact same packages.
 
 These checks treat one environment variable as insufficient. If training and rollout processes import different versions by mistake, the numerical contract may already be broken before training begins. [Image definition](https://github.com/Inferact/zero-mismatch-rl/blob/4a177e27f6714942af695ab6de938aa55f540679/docker/Dockerfile.k31_true_on_policy_preview), [installation checks](https://github.com/Inferact/zero-mismatch-rl/blob/4a177e27f6714942af695ab6de938aa55f540679/docker/k31/install_k31.sh)
 
 ## 7. Identical forward passes do not guarantee exact gradients
 
-This distinction in the source deserves more attention than the blog headline suggests.
+This detail from the source deserves more attention than the headline gives it.
 
-The current Megatron `primitive/kda.py` states that **CF-BI has no dedicated backward kernel**. Forward uses the rollout computation path. Backward recomputes the differentiable function graph for FLA `chunk_kda` and propagates gradients with its vector–Jacobian product. The code describes this as a straight-through gradient of a neighboring function.
+Megatron's `primitive/kda.py` states plainly that CF-BI has no dedicated backward kernel. Forward uses the rollout computation path. Forward executes the rollout path; backward recomputes the differentiable FLA `chunk_kda` graph and propagates gradients via its vector-Jacobian product. The file itself calls this a straight-through gradient of a neighboring function.
 
 These two properties can therefore hold simultaneously:
 
@@ -220,11 +223,11 @@ There is no contradiction. Low-precision training often needs useful gradient es
 
 Likewise, zero-mismatch cannot eliminate reward noise, data bias, advantage-estimation variance or excessively large policy updates. It removes one important source of systematic error from a broader set of RL instabilities.
 
-## 8. What do the experiments establish, and what remains open?
+## 8. What the experiments show, and what is still missing
 
-### 8.1 Results currently available to cite
+### 8.1 Numbers you can quote today
 
-The [pinned case README](https://github.com/Inferact/zero-mismatch-rl/blob/abdcc241b847fc97da03e5fc05bc7c897a795de2/cases/kimi-k3.1/README.md) reports that with **four nodes × four GB300s, rank-32 LoRA and 100 DAPO training steps**, rollout/trainer log-probability mismatch was zero at every step. Across AIME 2024/2025/2026, **mean@8 rose from 0.451 to 0.664 and pass@8 from 0.633 to 0.867**. Training used Megatron/mLite and verl, with vLLM for rollout.
+The [pinned case README](https://github.com/Inferact/zero-mismatch-rl/blob/abdcc241b847fc97da03e5fc05bc7c897a795de2/cases/kimi-k3.1/README.md) reports that with **four nodes × four GB300s, rank-32 LoRA and 100 DAPO training steps**, rollout/trainer log-probability mismatch was zero at every step. Across AIME 2024/2025/2026, mean@8 climbed from 0.451 to 0.664 and pass@8 from 0.633 to 0.867. Training ran on Megatron/mLite plus verl, with vLLM handling rollout.
 
 This shows that the aligned path can complete real training with improved evaluation metrics. Attributing all improvement to zero-mismatch would require full controls with the same data, seeds, compute budget, initial adapters and evaluation rules, including variation.
 
@@ -232,7 +235,7 @@ The README also gives different rollout layouts for the general supported config
 
 ### 8.2 Consistency still costs speed
 
-The case README compares BI on/off with the same image and recipe, with LoRA on each request. Rollout used two TP8/EP8 replicas on four GB300 nodes:
+The README benchmarks BI on vs off using the same image and recipe, with LoRA active on every request. Rollout runs as two TP8/EP8 replicas across four GB300 nodes:
 
 | Comparison | BI off | BI on | Project-reported change |
 |---|---:|---:|---:|
@@ -244,44 +247,44 @@ Three qualifications matter. **The first two rows measure step 1, rather than an
 
 A more informative training metric is total GPU time to target quality, beyond tokens/s during one rollout. Alignment could save diagnostic effort, reruns or compensation, but the public material does not establish a general net cost benefit.
 
-### 8.3 The public code still requires a specific integration
+### 8.3 The public code is still a snapshot, not plug-and-play
 
 The project says its three code branches are single-commit worktree snapshots. They have yet to become cleanly layered patches that can be cherry-picked onto arbitrary upstream revisions. Docker builds need matching base image, vLLM, Megatron and verl sources. Current KDA kernel targets include `sm_100a/sm_103a`. In the case study, **CP=2 has only a bitwise microbenchmark comparison against CP=1, with no verified RL run**.
 
-Day-zero inference support across hardware does not establish that the zero-mismatch RL stack has been validated across all those devices. Inference availability, fastest serving, batch invariance and training backward support are four separate capabilities to check.
+Day-zero inference support across hardware does not establish that the zero-mismatch RL stack has been validated across all those devices. Breaking capability into four buckets keeps things honest: inference availability, fastest serving path, batch invariance, and training backward support.
 
-## 9. What day-zero integration delivered, from loading to training
+## 9. What day-zero integration actually shipped
 
 A day-zero announcement can cover very different milestones: a merged model registration, an available dedicated image, a fast path on a preview branch, a training script in a draft PR or a backend requiring a source build. **Day zero commits to timing. It does not specify a uniform maturity level.**
 
 We checked the status below through **2026-11-05 02:05 UTC (10:05 Beijing time)**. It describes the public artifacts at that point. PRs may subsequently change. The main subject is **Kimi K3.1 Pro**. When other repositories use the shorthand “Kimi-K3.1,” we retain their names and take scope from their checkpoint and architecture descriptions.
 
-### 9.1 First, interpret the checkpoint correctly
+### 9.1 Step one: read the checkpoint correctly
 
-In [vllm-torchtpu #2775](https://github.com/vllm-project/vllm-torchtpu/pull/2775), the original K3 path constructed dense attention for MLA layers and had no module for K3.1 indexer weights. Integration therefore needed more than a model name:
+In [vllm-torchtpu #2775](https://github.com/vllm-project/vllm-torchtpu/pull/2775), the older K3 code built dense attention for MLA layers and had no module for K3.1's indexer weights. Proper integration took far more than adding a model name:
 
-- Recognize the new config and `dsa_config`, and construct sparse MLA at the specified layers.
-- Register the model class and map checkpoint tensors such as `indexer.wk` and `indexer.weights_proj`.
-- Preserve K3 chat rendering and tool-call token semantics so that a model producing logits also works through the application interface.
-- Reject unsupported configurations before starting a long, large-scale weight load.
+- Parse the new config and `dsa_config` to construct sparse MLA at the designated layers.
+- Register the model class and map checkpoint tensors like `indexer.wk` and `indexer.weights_proj`.
+- Preserve K3 chat rendering and tool-call token semantics so accurate logits actually produce valid API outputs.
+- Reject unsupported configs before kicking off a multi-terabyte weight load.
 
 Day-zero fundamentals are easy to overlook beneath performance claims: **load parameters correctly, define the right architecture and honor the input/output protocol**. If any of these fail, downstream throughput figures lose their comparability.
 
-### 9.2 Inference integration: bringing a new structure into an existing service
+### 9.2 vLLM: wiring the new structure into the full serving stack
 
-vLLM's contribution extends beyond its DSA kernel to making it work with hybrid cache, prefix reuse, parallel layouts and speculative verification. The packed cache, token-sharded prefill, DCP and fused decode discussed above respectively address allocation, duplicated work, capacity scaling and a low-latency path.
+vLLM's real contribution goes past writing a DSA kernel—it integrates the sparse layers with hybrid caching, prefix reuse, parallel layouts and speculative verification. Packed cache, token-sharded prefill, DCP and fused decode each tackle a concrete bottleneck: allocation, duplicate work, capacity scaling and low-latency decode.
 
-The mainline GPU integration [vLLM #65685](https://github.com/vllm-project/vllm/pull/65685) was opened **November 4 at 15:35:36 UTC** and remained **Open** when checked. The [official recipe source](https://github.com/vllm-project/vllm/blob/7ecc83a9877552a5f4be31c133ab8502dd40f50e/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml) sets `nightly_required`, disables pip installation and says the support was not yet in a wheel. Dedicated images were available as `vllm/vllm-openai:kimi-k31` for NVIDIA and `vllm/vllm-openai-rocm:kimi-k31` for AMD. A minimum-version field of 0.34.0 on the page does not establish that a directly installable stable 0.34.0 had shipped.
+The mainline GPU model PR, [vLLM #65685](https://github.com/vllm-project/vllm/pull/65685), opened November 4 at 15:35:36 UTC and was still Open at snapshot time. The [official recipe source](https://github.com/vllm-project/vllm/blob/7ecc83a9877552a5f4be31c133ab8502dd40f50e/recipes/models/moonshotai/Kimi-K3.1-Pro.yaml) sets `nightly_required`, disables pip installation and says the support was not yet in a wheel. Dedicated images were available as `vllm/vllm-openai:kimi-k31` for NVIDIA and `vllm/vllm-openai-rocm:kimi-k31` for AMD. A minimum-version field of 0.34.0 on the page does not establish that a directly installable stable 0.34.0 had shipped.
 
 The recipe limits its low-latency path to specific TP/DCP layouts, lists NVFP4 KV and independent index precision, and generates different commands by hardware. These executable recipes are part of day-zero delivery. The optimizations in the blog cannot be combined arbitrarily.
 
-Cross-hardware integration goes beyond compiling the same CUDA kernel differently. The TPU PR must reconcile a unified cache pool with per-layer arrays, copy shared block IDs correctly during prefix-cache copy-on-write and explicitly budget dense MLA cache for the DSpark draft. The contribution is **handling the full state lifecycle** as well as completing a forward pass.
+Cross-hardware integration goes beyond compiling the same CUDA kernel differently. The TPU PR reconciles a unified cache pool with per-layer arrays, fixes copy-on-write on shared block IDs for prefix caching, and budgets dense MLA cache separately for the DSpark draft—finishing the full state lifecycle. The contribution is **handling the full state lifecycle** as well as completing a forward pass.
 
 The TPU model PR **was still Open**. [vLLM recipe #65725](https://github.com/vllm-project/vllm/pull/65725) also remained Open and said no formal release or public image yet carried support. Source installation was required and support was **text-only**. The PR lists further limits: DSpark and DCP cannot be combined, asynchronous speculative scheduling depends on another PR and P/D disaggregation is unsupported.
 
 The blog's day-zero TPU claim thus has implementation and test evidence, without implying turnkey support in every release or parity with all GPU features. We also found slightly different TPU slice chip counts in the blog and recipe, precluding a per-chip cross-platform performance conclusion here.
 
-### 9.3 How verl, Megatron and vLLM cooperate beyond a rollout training loop
+### 9.3 How verl, Megatron and vLLM split the work
 
 The zero-mismatch approach divides work among three roles:
 
@@ -295,9 +298,9 @@ The sources are **three specialized worktree snapshots in Inferact/zero-mismatch
 
 The recipe includes theta0 alignment as well as `quick_alignment_test` and a full `aligned` mode. The quick test schedules multiple updates and synchronization checks. This exercises real RL risks more directly than a single zero-error screenshot from an untrained adapter. [Recipe and startup checks](https://github.com/Inferact/zero-mismatch-rl/blob/4a177e27f6714942af695ab6de938aa55f540679/examples/grpo_trainer/run_k31_true_on_policy_preview_megatron.sh)
 
-### 9.4 Miles demonstrates another training integration
+### 9.4 Miles takes a different path
 
-Documentation in [Miles #4665](https://github.com/radixark/miles/pull/4665) merged on **November 4 at 21:44:59 UTC**, but its model implementation [#4666](https://github.com/radixark/miles/pull/4666) and W4A16 LoRA recipe [#4667](https://github.com/radixark/miles/pull/4667) remained **Draft** when checked. The docs require the `radixark/miles:kimi-k31` image and SGLang's dedicated `sglang-miles-kimi-k31` branch. Documentation merging did not put the dependent training code into main.
+Docs in [Miles #4665](https://github.com/radixark/miles/pull/4665) merged into main on November 4 at 21:44:59 UTC, while the model implementation ([#4666](https://github.com/radixark/miles/pull/4666)) and W4A16 LoRA recipe ([#4667](https://github.com/radixark/miles/pull/4667)) were still Draft at snapshot time. The docs call for the `radixark/miles:kimi-k31` image and SGLang's dedicated `sglang-miles-kimi-k31` branch. Documentation merging did not put the dependent training code into main.
 
 Three details stand out:
 
@@ -346,9 +349,9 @@ K3.1 is difficult because these layers are coupled. Some of the most consequenti
 
 The repository's [debugging-mismatch](https://github.com/Inferact/zero-mismatch-rl/tree/abdcc241b847fc97da03e5fc05bc7c897a795de2/skill/guides/debugging-mismatch) is an **evidence-driven diagnostic procedure**. It defines comparison targets, observation boundaries and attribution order, avoiding an immediate switch to higher precision or additional deterministic flags whenever KL looks unusual.
 
-### 10.1 Isolate which side exhibits the problem
+### 10.1 Isolate which side owns the drift
 
-Organize diagnosis into four experiment groups:
+Start with four experiment groups:
 
 | Group | What to hold fixed and change | Question answered |
 |---|---|---|
@@ -357,25 +360,25 @@ Organize diagnosis into four experiment groups:
 | Across training and inference | Fix tokens, policy version and scoring definition | Are there semantic or numerical differences across engines? |
 | Scorer | Feed identical logits and check dtype, temperature, logsumexp and vocabulary-shard reduction | Does the probability calculation after the model introduce the difference? |
 
-This order avoids prematurely blaming the largest model operator. If logits match but log-probabilities differ, changing attention precision will not address the cause. If several responses to the same prompt already disagree on their shared prefix, investigate engine execution before the reward function.
+This order avoids prematurely blaming the largest model operator. If logits match while log-probs differ, staring at attention precision gets you nowhere. If multiple responses to the same prompt already diverge on the shared prefix, inspect engine execution before touching the reward function.
 
-### 10.2 Find the earliest semantic divergence rather than the largest error
+### 10.2 Hunt for the earliest semantic divergence, not the biggest error
 
 The guide recommends a broad scan at block boundaries, then drilling into the first suspicious module and comparing operators on identical inputs. Comparison points must carry the same meaning: before or after normalization, before or after the residual addition, and LSE in natural logarithms or log2.
 
 “Bisect” should not mean a mechanical binary search over arbitrary layer numbers. Rounding can erase differences, so error need not grow monotonically through the stack. Even the first different output does not prove that operator is at fault without verifying its inputs matched.
 
-The diagnostic order is **inputs and mask → weights and versions → discrete paths such as top-k → kernel numerics → precision contract**. For MoE or sparse indexing, compare selected sets, order, tie-breaking and flip rate. If routes already differ, tolerances on later floating-point outputs can disguise a semantic error as numerical noise.
+Follow this order: inputs and masks → weights and versions → discrete paths like top-k → kernel numerics → precision contract. For MoE or sparse indexing, compare selected sets, order, tie-breaking and flip rate. If routes already differ, tolerances on later floating-point outputs can disguise a semantic error as numerical noise.
 
-### 10.3 Watch for hidden coupling in ablations
+### 10.3 Watch out for hidden coupling in ablations
 
 An error disappearing when CUDA graphs are disabled does not by itself prove a graph bug. The flag may also change batching, scheduling, kernel selection or workspace allocation. Fix offline inputs and batches, then use logs or counters to confirm the intended path ran.
 
 A test can print `max_abs=0` while containing no valid tokens or never reaching the path under test. The guide calls this **VACUOUS** validation. Successful cross-node initialization also fails to establish working cross-node transfers or reasonable bandwidth.
 
-Bitwise checks should preserve the original dtype and compare bits directly. Floating-point equality treats `+0.0` and `-0.0` as equal. Casting first or reconstructing values from printed logs cannot establish identity of the original bytes. Retain request IDs, valid-token masks, weight versions and packing maps so comparisons do not silently cover only the intersection of samples.
+For bitwise verification, keep the native dtype and compare raw bits directly. Floating-point equality treats `+0.0` and `-0.0` as equal. Casting first or reconstructing values from printed logs cannot establish identity of the original bytes. Retain request IDs, valid-token masks, weight versions and packing maps so comparisons do not silently cover only the intersection of samples.
 
-### 10.4 The guide does not bundle a complete automated troubleshooting toolkit
+### 10.4 It is a playbook, not a turnkey script bundle
 
 `06-artifacts.md` says the repository **does not supply generic log-probability, layer-trace or replay-comparison scripts**. Examples such as `fixed_token_oracle.py` and `rl_source_snapshot.py` belong to a companion toolkit outside the repository. Procedures, experiment templates and short examples are directly available. Each framework must still implement its collection and comparison tools. [Tools and evidence scope](https://github.com/Inferact/zero-mismatch-rl/blob/abdcc241b847fc97da03e5fc05bc7c897a795de2/skill/guides/debugging-mismatch/06-artifacts.md)
 
@@ -383,7 +386,7 @@ The guide also includes historical cases, source audits and proposed mechanisms 
 
 The link with K3.1 is direct. Zero-mismatch provides a strict alignment example. Debugging-mismatch describes how to build or refute evidence for such a claim. Its broader value is **making discrepancies reproducible, locatable and attributable**. Other projects need not pursue bitwise identity unconditionally.
 
-## 11. Designing acceptance tests beyond reproducing a headline number
+## 11. What I would check in my own acceptance suite
 
 These engineering suggestions follow from the public implementation. The project has not claimed to have run all of them.
 
@@ -404,11 +407,11 @@ These engineering suggestions follow from the public implementation. The project
 5. **Verify gradients separately.** Check finite values, reference-gradient errors, reductions of expert-shared parameters, long-run reward and validation curves.
 6. **Then compare total cost.** Compare BI on/off at the same task quality and resource budget. Different backend and cache settings cannot isolate the effect of one environment variable.
 
-## Conclusion: the inference engine is becoming part of the training method
+## Conclusion: the inference engine is becoming part of the training algorithm
 
 K3.1 redistributes data and work for long contexts. It filters with a narrower index, uses a better-fitting cache layout, chooses parallelism by module and reduces execution overhead on small-batch paths.
 
-Zero-mismatch goes further: **the training forward pass follows the deployment engine's numerical conventions directly**. The inference implementation thus becomes part of the concrete definition of the policy being optimized, beyond accelerating a finished model.
+Zero-mismatch takes the next step by making the training forward pass obey the deployment engine's numerical contract directly. The inference implementation thus becomes part of the concrete definition of the policy being optimized, beyond accelerating a finished model.
 
 This direction deserves attention. Its maturity depends on the scope of forward consistency, reliability of surrogate gradients and long runs, and total cost to target quality. The published result supplies an engineering example. Extending it to other models, precisions and hardware requires evidence for each.
 

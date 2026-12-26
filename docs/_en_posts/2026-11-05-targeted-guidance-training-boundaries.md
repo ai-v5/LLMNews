@@ -19,25 +19,28 @@ sources:
     url: "https://info.arxiv.org/help/availability.html"
   - title: "Original DeepSeekMath paper"
     url: "https://arxiv.org/abs/2402.03300"
-translated_on: "2026-12-03"
-source_sha256: "cfe7288634edd831cfc881cd5bbbd0bbd7a3c10f27c6f9b10d455b7e97d1faff"
+translated_on: '2026-12-26'
+source_sha256: 46b6fb8c3757d52b8aca4e309f1172a1bf3c57f44f0424c40143e8bb4d98816f
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
 
-Adding a requirement to a coding agent’s prompt is often easy. Getting the model to follow it reliably is harder. A team may want output that is easier to review or tool calls that follow a new protocol while preserving its code-fix success rate. For a post-training team, those goals require two acceptance tests. Has the model learned the new behavior? Has it retained its existing ability?
 
-“Stabilizing On-Policy Targeted Guidance in Agentic Reinforcement Learning,” from Cursor Research and UC Berkeley, offers an experiment worth reproducing. Its contribution concerns behavioral adaptation. It makes no claim to a new coding leaderboard record.
+Putting a new rule in a coding agent’s prompt is easy. Getting the model to follow it reliably is harder. A team may want output that is easier to review or tool calls that follow a new protocol while preserving its code-fix success rate. For a post-training team, those goals require two acceptance tests. Has the model learned the new behavior? Has it retained its existing ability?
+
+“Stabilizing On-Policy Targeted Guidance in Agentic Reinforcement Learning,” from Cursor Research and UC Berkeley, offers an experiment worth replicating. Its contribution concerns behavioral adaptation. It makes no claim to a new coding leaderboard record.
 
 ## What the paper establishes
 
-Targeted Guidance takes trajectories sampled by the model itself, inserts a hint before a failed turn and uses the same weights with the hint as a teacher. It applies token-level KL distillation only to the failed turn and retains the individual RL rewards. The teacher supplies a probability distribution without generating an entire alternative trajectory. For Qwen3-Coder-30B after additional SFT, training-time Markdown compliance reached 0.85 ± 0.09, versus 0 for the GRPO control. Coding pass rates were 0.33 ± 0.05 and 0.33 ± 0.07, respectively. The ± values are standard deviations over the last 32 training steps, distinct from confidence intervals across seeds.
+On trajectories sampled by the model itself, Targeted Guidance inserts a hint right before a failed turn and uses the same weights, with that hint in context, as the teacher. Token-level KL distillation fires only on the failed turn, while all original RL rewards stay intact. The teacher supplies a probability distribution without generating an entire alternative trajectory. For Qwen3-Coder-30B after additional SFT, training-time Markdown compliance reached 0.85 ± 0.09, versus 0 for the GRPO control. Coding pass rates were 0.33 ± 0.05 and 0.33 ± 0.07, respectively. The ± values are standard deviations over the last 32 training steps, distinct from confidence intervals across seeds.
 
 Key ablations show that continuously applying feedback to every turn, or removing the corresponding reward, can hurt coding performance. Excessive distillation weights destabilized training, while including thinking tokens reduced metric oscillations. The experiments evaluated style and format requirements in multiround software engineering. The feedback still required human design. [Method, Table 1 and ablations](https://arxiv.org/html/2611.05266v1)
 
-Replication also requires matching the training conditions. The authors ran 200 steps with 32 groups per batch and 32 rollouts per group, one epoch over tasks and asynchronous RL. The trainer calculates KL over the full vocabulary and stops gradients through the teacher branch. Avoiding a complete alternative rollout still requires an extra forward pass for the teacher distribution. [Training setup and cost](https://arxiv.org/html/2611.05266v1) At verification time, we found no explicit public link in the paper or on the authors’ websites to an official implementation, trained weights or complete reproduction data.
+Replication also requires matching the training conditions. The authors ran 200 steps with 32 groups per batch and 32 rollouts per group, one epoch over tasks and asynchronous RL. The trainer computes KL over the full vocabulary with stop-gradient on the teacher branch. Avoiding a complete alternative rollout still requires an extra forward pass for the teacher distribution. [Training setup and cost](https://arxiv.org/html/2611.05266v1) At verification time, we found no explicit public link in the paper or on the authors’ websites to an official implementation, trained weights or complete reproduction data.
 
 These results do not establish noninferiority on an independent test set. Variation over the final training steps and uncertainty about generalization to new problems are different quantities. Identical point estimates of 0.33 do not establish that coding capability was preserved.
 
-## Test what the model can do and how often it does it
+## Separate what the model can do from what it usually does
 
 Two faults can produce the same low compliance rate. The model may lack the ability to meet the requirement, or it may succeed when explicitly reminded yet rarely choose that behavior during normal operation. Each fault may call for a different fix.
 
@@ -45,9 +48,9 @@ GRPO is an existing policy optimization method introduced by DeepSeekMath. The [
 
 We propose a diagnostic that the paper has not validated. Test a normal prompt and an explicit corrective prompt on the same held-out states. If the latter consistently improves compliance without hurting code test results, the difference may provide a learning signal. If the hint still fails, investing in distillation may be premature. Tool documentation, underlying capabilities or the feedback itself may need work first.
 
-Also test for side effects. Does “explain your changes” cause the agent to stop making edits? Does “ask for approval first” stall tasks that have already been authorized? These are test designs, separate from the failures reported in the paper. Behavioral requirements need explicit conditions of applicability. Counting occurrences of a phrase misses that distinction.
+Test for side effects too. Does “explain your changes” cause the agent to stop making edits? Does “ask for approval first” stall tasks that are already authorized? These are test designs, separate from the failures reported in the paper. Behavioral requirements need explicit conditions of applicability. Counting occurrences of a phrase misses that distinction.
 
-## Policy distributions and reward supervision have different jobs
+## Policy distributions and reward supervision do different jobs
 
 A reward answers how many points an action earned. A policy distribution specifies what the model is likely to output next. Learning the distributional change caused by a hint does not establish that the final action is more accurate. A more probable answer may simply be a more fluent mistake. Conversely, a poor final score does not necessarily identify the local expression that needs changing.
 
@@ -55,7 +58,7 @@ This distinction suggests a rationale for gating distillation to failed turns. A
 
 The role of thinking tokens also admits more than one explanation. If the model plans before answering, changing only the final answer while leaving the planning process untouched could create an inconsistency. Extending supervision into planning may allow multiple requirements to affect the decision before the answer is generated. The observations fit this interpretation but do not establish causality. A requirement’s appearance in a reasoning trace alone cannot explain the improved stability. Further controls could match token budgets, hide planning text and vary reasoning length to distinguish changes to planning from extra supervision or sequence length effects.
 
-## A replication that could inform a deployment decision
+## Designing a replication that supports a launch decision
 
 The following is our proposed validation plan. We have not carried it out.
 
@@ -69,7 +72,7 @@ The following is our proposed validation plan. We have not carried it out.
 
 **Use multiple seeds and independent problems to estimate uncertainty.** Repeated training measures reproducibility of the training process. Independent test problems measure uncertainty about the task distribution. Report the two separately and avoid treating highly correlated examples from shared repositories or similar tasks as independent observations.
 
-## Where the method applies matters more than a higher compliance rate alone
+## Set the boundaries before chasing higher compliance
 
 This approach is most promising when the goal is specific, failures can be localized and corrections are easy to verify. If the requirement is ambiguous or compliance could interfere with completing the task, settle the evaluation criteria first. Otherwise training will simply pursue an ill-defined objective more aggressively.
 
@@ -79,6 +82,6 @@ The research asks whether limited, verifiable corrections can reduce the interfe
 
 ## When the work became public
 
-This analysis uses arXiv v1. It appeared in the [official November 4 announcement batch](https://arxiv.org/list/cs.LG/recent?show=2000). Under the [official announcement rules](https://info.arxiv.org/help/availability.html), that corresponds to 20:00 US Eastern on November 3, or 01:00 UTC on November 4. We infer the announcement time from the batch and rules. The November 3 timestamp of 17:54:33 UTC on the abstract page records submission.
+This analysis uses arXiv v1. It appeared in the [official November 4 announcement batch](https://arxiv.org/list/cs.LG/recent?show=2000). Under the [official announcement rules](https://info.arxiv.org/help/availability.html), that corresponds to 20:00 US Eastern on November 3, or 01:00 UTC on November 4. We infer the announcement time from the batch and rules. The 17:54:33 UTC timestamp on November 3 shown on the abstract page records submission.
 
 As of November 4 at 21:37 UTC, checks of the [Cursor blog](https://cursor.com/blog), [Kevin Frans’s homepage](https://kvfrans.com/), the [paper directory](https://kvfrans.com/publications/) and relevant public searches found no earlier manuscript of the same study. An earlier copy could still exist, but the earliest verifiable public evidence falls within this 24-hour window.

@@ -12,29 +12,32 @@ sources:
   - title: "Qwen2-Audio merge source"
     url: "https://github.com/vllm-project/vllm/blob/9331e90a16faedf78f2ef09ecb5f0170625a3fec/vllm/model_executor/models/qwen2_audio.py"
 permalink: /en/2026/12/22/qwen2-audio-graph-padding/
-translated_on: "2026-12-22"
-source_sha256: "79575816329accdfe1d4ccdc504408ea51a0dba13de5629fbbd918c6d0d9486a"
+translated_on: '2026-12-26'
+source_sha256: 9ffc3a446ed2a0b92c7e3011db11012531987481217295a047ee5986946eab91
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Putting an audio encoder on a CUDA graph does not speed up the whole service. In the published Qwen2-Audio test, a 30-second clip took **12.0%** less median time in the full encoder, but first text over HTTP arrived only **1.3%–4.4%** sooner. Two 5-second clips took **20.4%** longer in the encoder. I would test by clip count and length before enabling replay for all traffic.
 
-## Only the middle stage is captured
+## Only the middle section is captured
 
 ![From audio request to first text, only the middle 32 layers use the fixed graph]({{ '/assets/en/qwen2-audio-graph-padding.svg' | relative_url }})
 
-[vLLM #74883](https://github.com/vllm-project/vllm/pull/74883) merged on December 21 at 18:56 Beijing time. The opt-in path captures the encoder's **32 transformer layers**. Convolutions, packing and position handling stay eager before replay; pooling, normalization and projection stay eager afterward. Audio decoding, feature extraction and the language model are not part of this graph. Inputs beyond the supported graph budget or clip limit fall back to normal eager execution.
+[vLLM #74883](https://github.com/vllm-project/vllm/pull/74883) merged at 18:56 Beijing time on December 21. The opt-in path captures the encoder's **32 transformer layers**. Convolutions, packing and position handling stay eager before replay; pooling, normalization and projection stay eager afterward. Audio decoding, feature extraction and the language model are not part of this graph. Inputs beyond the supported graph budget or clip limit fall back to normal eager execution.
 
 Fewer kernel launches save submission overhead. Reusable graph shapes also require space for extra rows and handling to place real inputs in the replay buffers. Whether two short clips benefit depends on that trade-off for their shape.
 
-## Why might 64 output tokens need 132 graph rows?
+## Why 64 output tokens can need 132 graph rows
 
-The [merged code](https://github.com/vllm-project/vllm/blob/9331e90a16faedf78f2ef09ecb5f0170625a3fec/vllm/model_executor/models/qwen2_audio.py) chooses a budget in tokens **after pooling**. With stride two, a clip producing b tokens can have 2b or 2b+1 rows before pooling. For output budget B and a cap C on positive-output clips, each clip can add at most one row and no more than B clips can consume the budget:
+The [merged code](https://github.com/vllm-project/vllm/blob/9331e90a16faedf78f2ef09ecb5f0170625a3fec/vllm/model_executor/models/qwen2_audio.py) picks a budget by token count **after pooling**. With stride two, a clip producing b tokens can have 2b or 2b+1 rows before pooling. For output budget B and a cap C on positive-output clips, each clip can add at most one row and no more than B clips can consume the budget:
 
 `reserved input rows = 2 × B + min(C, B)`
 
 Take B=64 and four clips producing 16 tokens each. If all four have odd input lengths, they can require 33 rows each, totaling 132 rather than 128. This is a shape bound supported by code and tests. **Reserved rows are not actual attention lengths, HBM occupancy, or executed FLOPs.** Attention metadata still distinguishes true sequence lengths; other graph operations and buffers can be sensitive to the larger shape.
 
-## The two stopwatches are not interchangeable
+## Two stopwatches you can't subtract
 
 | Input | Full encoder P50, excluding CPU audio frontend and LM | Local HTTP to first text |
 |---|---:|---|
@@ -47,7 +50,7 @@ A counterexample from one additional comparison: with a two-second clip, reducin
 
 ## What to measure before enabling it
 
-Use the same recording as **one 10-second clip versus two 5-second clips**, each with its own eager baseline, then sweep concurrency while holding clip composition fixed. Record actual and captured rows, hits/fallbacks, CPU decoding and features, H2D, encoder and LM prefill separately. Interleave matched replays and compare correct answers delivered within latency targets, alongside P95/P99, before selecting a path or a smaller bucket for each traffic shape. Do not transfer the long-clip result to continuous streaming or other hardware.
+Use the same recording as **one 10-second clip versus two 5-second clips**, each with its own eager baseline, then sweep concurrency while holding clip composition fixed. Record actual rows, captured rows, hits and fallbacks, CPU decode and features, H2D, encoder and LM prefill separately. Interleave matched replays and compare correct answers delivered within latency targets, alongside P95/P99, before selecting a path or a smaller bucket for each traffic shape. Do not transfer the long-clip result to continuous streaming or other hardware.
 
 Quality needs a separate check: first-token text did not always match on short clips, and the samples lacked reference answers. That neither proves accuracy loss nor establishes equivalence. Use labeled audio understanding or QA tasks before rolling it out.
 

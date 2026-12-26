@@ -16,13 +16,16 @@ sources:
   - title: "Native vLLM support PR"
     url: "https://github.com/vllm-project/vllm/pull/64832"
 permalink: /en/2026/11/19/sensenova-loop-weight-cache-cost/
-translated_on: "2026-12-03"
-source_sha256: "8c26159b5c37ecb69c7d8356c99ed56d58fcbe81ffd228a34318f92e49789693"
+translated_on: '2026-12-26'
+source_sha256: a0cba1847fa0b8a580028a2bcb978e10efea339e5795cf7b881bbf75bb575c7a
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **Loop decouples parameter storage from execution depth. Compute, memory traffic and cache usage do not automatically fall to the levels of a conventional 9B model.** Low-precision weights help the model fit into device memory. Whether it runs faster and sustains concurrency at long contexts are separate questions.
 
-The new event is the **November 18 release of official AWQ and GGUF weights**, following the formal model launch on the 17th. Hugging Face history shows the AWQ weights and MTP draft were added at 08:53 UTC on the 18th, and GGUF at 09:28 UTC. At 20:52 UTC, the AWQ card directed users to a dedicated LightLLM branch. Our sources are the public model cards, commit records and backend PR. We did not run the model or measure throughput. [AWQ history](https://huggingface.co/sensenova/SenseNova-Loop-9B-AWQ/commits/main), [GGUF history](https://huggingface.co/sensenova/SenseNova-Loop-9B-GGUF/commits/main).
+Following the formal release on November 17, SenseNova published official AWQ and GGUF weights on November 18. Hugging Face history shows the AWQ weights and MTP draft were added at 08:53 UTC on the 18th, and GGUF at 09:28 UTC. At 20:52 UTC, the AWQ card directed users to a dedicated LightLLM branch. Our sources are the public model cards, commit records and backend PR. We did not run the model or measure throughput. [AWQ history](https://huggingface.co/sensenova/SenseNova-Loop-9B-AWQ/commits/main), [GGUF history](https://huggingface.co/sensenova/SenseNova-Loop-9B-GGUF/commits/main).
 
 ## 1. Three meanings of model size
 
@@ -37,17 +40,17 @@ The release has about 9B distinct parameters and 32 physical decoder layers. The
 
 This is an architectural analysis, not an additional performance measurement. In particular, 56/32 cannot be used directly as an end-to-end time multiplier. Embeddings, the vision encoder, output head, operator fusion and scheduling do not scale in that ratio.
 
-## 2. Why shared W does not imply shared KV
+## 2. Shared W still needs separate KV
 
 Consider one layer's linear projection. The key on the first pass is `K₁ = h₁Wₖ` and on the second it is `K₂ = h₂Wₖ`. The shared quantity is `Wₖ`. After the preceding pass, `h₂` generally differs. A single history of K/V cannot replace the state of both logical visits.
 
-There is implementation evidence as well. [vLLM #64832](https://github.com/vllm-project/vllm/pull/64832) explicitly preserves independent attention/recurrent state for each loop visit and binds shared parameters only after weight processing. An important engineering consequence of this implementation is that **peak weight memory during loading can exceed steady-state weight memory**. Using model file size to predict startup success misses this distinction.
+Backend code reflects the same split. [vLLM #64832](https://github.com/vllm-project/vllm/pull/64832) keeps independent attention/recurrent state for each loop visit and binds shared parameters only after weight processing. The PR also surfaces an easy startup trap: peak weight memory during loading can exceed steady-state weight memory. Using model file size to predict startup success misses this distinction.
 
-The public layer pattern implies 14 full-attention and 42 linear-attention visits out of 56. Allocating full-attention caches for only 8 of the 32 physical layers would count 8 in place of 14, an underestimate of `(14−8)/14 ≈ 42.9%`. Dual-stream mHC does not introduce a further factor of two here. Residual streams, KV heads and logical cache slots are different quantities.
+Under the public layer pattern, 56 visits split into 14 full-attention and 42 linear-attention visits. Allocating full-attention caches for only 8 of the 32 physical layers would count 8 in place of 14, an underestimate of `(14−8)/14 ≈ 42.9%`. Dual-stream mHC does not introduce a further factor of two here. Residual streams, KV heads and logical cache slots are different quantities.
 
-### A reproducible capacity estimate with explicit assumptions
+### A reproducible full-attention cache estimate
 
-The [public Preview configuration](https://huggingface.co/sensenova/SenseNova-Loop-9B-Preview/blob/main/config.json) specifies 4 KV heads and a head dimension of 256. The release card also lists 4 KV heads, but our head dimension comes from Preview. **If the release and target backend retain those dimensions and allocate independently for 14 visits**, the full-attention cache payload for one 262,144-token sequence is:
+The [public Preview configuration](https://huggingface.co/sensenova/SenseNova-Loop-9B-Preview/blob/main/config.json) lists 4 KV heads and a head dimension of 256. The release card also lists 4 KV heads, but our head dimension comes from Preview. **If the release and target backend retain those dimensions and allocate independently for 14 visits**, the full-attention cache payload for one 262,144-token sequence is:
 
 ```text
 M_KV = 14 × 2(K,V) × 4(KV heads) × 256(head dim)
@@ -76,7 +79,7 @@ Total memory includes items that stay the same when KV bit width halves. Even if
 
 The capacity points stop at 256K. The model's stated 512K context limit is not a 512K deployment measurement. The minimum budgets are likewise insufficient to specify a highly concurrent service. Larger batches amortize weights while per-sequence state and caches still grow.
 
-## 4. Available paths and the evidence for each
+## 4. Available paths and open evidence gaps
 
 | Path | Current public evidence | What remains unproven |
 | --- | --- | --- |
@@ -92,14 +95,14 @@ The AWQ page explicitly inherits its displayed benchmark scores and BF16 example
 
 The following is a proposed experiment. Hold the checkpoint, backend commit, hardware, input and output lengths, and sampling configuration fixed, then vary one factor at a time:
 
-1. **Separate memory phases.** Record loading peak, prefill peak and steady-state decode occupancy. Group 4K, 64K, 128K and 256K runs and estimate cache bytes per token from the slope across points. Reserved pool size alone does not measure useful payload.
-2. **Isolate precision.** Compare KV8/KV4 with W4 fixed, then compare BF16/W4 at fixed KV precision. Otherwise the effects of weights, cache and backend changes are inseparable. Run long-context retrieval, tool calling and image-text quality tests alongside them.
-3. **Separate latency and throughput.** At fixed concurrency measure p50/p95 TTFT and TPOT, then find maximum concurrency and accepted output tokens/s at the same latency threshold. Single-sequence peak and saturated-card throughput require separate speedup figures.
-4. **Measure repeated work.** Record time fractions for GEMM, attention, mHC, quantization conversion and launches, as well as actual HBM reads and writes. Weight sharing saves capacity. An entire loop block separates visits, so assuming all weights remain in on-chip cache is unjustified.
-5. **Toggle MTP separately.** Alongside throughput, record acceptance rate, accepted tokens per step, and draft and verification cost. Count only final accepted tokens toward delivered throughput.
+1. **Isolate memory phases.** Record loading peak, prefill peak, and steady-state decode occupancy. Group 4K, 64K, 128K and 256K runs and estimate cache bytes per token from the slope across points. Reserved pool size alone does not measure useful payload.
+2. **Isolate precision.** Compare KV8/KV4 with W4 fixed, then compare BF16/W4 at fixed KV precision. Otherwise the effects of weights, cache and backend changes are inseparable. Run long-context retrieval, tool calling, and image-text quality checks alongside them.
+3. **Separate latency from throughput.** Measure p50/p95 TTFT and TPOT at fixed concurrency, then hold a single latency budget to find max concurrency and qualified output tokens/s. Single-sequence peak and saturated-card throughput require separate speedup figures.
+4. **Profile repeated compute.** Capture time fractions for GEMM, attention, mHC, quantization conversion, and kernel launches, plus real HBM reads and writes. Weight sharing saves capacity. An entire loop block separates visits, so assuming all weights remain in on-chip cache is unjustified.
+5. **Toggle MTP independently.** Track acceptance rate, accepted tokens per step, and draft plus verification overhead alongside throughput. Count only final accepted tokens toward delivered throughput.
 
-For agents using tools, add **successful tasks/GPU-hour** and end-to-end time per successful task with the same task set and success criteria. Memory savings that increase concurrency within service limits have practical value. If they increase tail latency or failed retries, tokens/s alone can mislead.
+For tool-using agents, add two task-level metrics on the same task set and success criteria: **successful tasks/GPU-hour** and end-to-end time per successful task. Memory savings that increase concurrency within service limits have practical value. If they increase tail latency or failed retries, tokens/s alone can mislead.
 
 ## Conclusion
 
-SenseNova-Loop seeks to support deeper computation with fewer distinct parameters. The November 18 quantized weights and backend guidance make the deployment paths more concrete. Comparable quality, throughput and long-context experiments remain necessary. Keep four accounts separately: **distinct weight capacity, actual execution work, per-visit cache state and cost per successful task**. Together they show whether fitting into memory translates into speed, accuracy and more requests served.
+SenseNova-Loop bets on squeezing deeper computation out of fewer distinct parameters. The November 18 quantized weights and backend pointers make deployment concrete; apples-to-apples quality, throughput, and long-context runs still come next. Track four separate ledgers: **distinct weight capacity, actual execution work, per-visit cache state, and cost per successful task**. Keep them apart, and you will see whether fitting on the card turns into speed, accuracy, and more requests served.

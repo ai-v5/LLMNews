@@ -18,13 +18,16 @@ sources:
   - title: "vLLM Ascend PR #20291"
     url: "https://github.com/vllm-project/vllm-ascend/pull/20291"
 permalink: /en/2026/11/12/ai-daily-decisions-models/
-translated_on: "2026-12-03"
-source_sha256: "4eeaaff40c0808cc439366e557badbbb0d28e1988f03253c0e1eb5af97b81990"
+translated_on: '2026-12-26'
+source_sha256: debc63c26b78e0b671cd852ce3bab00f205878d0da01c8cd732daab8ee8fc75e
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 This edition covers **05:39 November 11 to 05:39 November 12, 2026, Beijing time**, with information current through the end of the window. We considered models, agents, chip systems, open source and industry applications. These five items have evidence of a release, opening of access or substantive update within the window. We excluded reports with uncertain dates.
 
-## 1. Gemini Decisions API scores predefined options without generating an answer word by word
+## 1. Gemini Decisions API scores fixed options directly
 
 **Facts.** [Google introduced Gemini Decisions API](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/), powered by `gemini-decision-1`. Designed for bounded decisions such as tool selection, model routing and policy checks, it accepts up to 1,000 independent questions in a single submission against common text, image, audio, video or PDF input. It returns candidate probabilities and confidence scores for yes/no, multiple-choice and ordered-rating questions. The price is **$0.10 per million input tokens** with no output-token charge. Each question's instructions and choices still count as input.
 
@@ -34,13 +37,13 @@ This edition covers **05:39 November 11 to 05:39 November 12, 2026, Beijing time
 
 ## 2. Qwen4-Max enters a time-limited preview with a published retirement date
 
-**Facts.** [Alibaba Cloud's official documentation](https://help.aliyun.com/zh/model-studio/qwen4-max-preview) sets out the preview terms for `qwen4-max-preview`. The model supports text, image and video inputs, tool calling and web search. It will stay fixed during the preview and go offline afterward. Access is available exclusively through Token Plan, with no pay-as-you-go option. The documentation also notes that `max_tokens` and `max_completion_tokens` are equivalent in the OpenAI Chat Completions-compatible interface. Both cap the combined tokens for thinking and the final answer.
+**Facts.** [Alibaba Cloud's official documentation](https://help.aliyun.com/zh/model-studio/qwen4-max-preview) sets out the preview terms for `qwen4-max-preview`. It takes text, image, and video inputs and supports tool calling and web search. It will stay fixed during the preview and go offline afterward. Access runs solely through Token Plan, with no pay-as-you-go billing. The documentation also notes that `max_tokens` and `max_completion_tokens` are equivalent in the OpenAI Chat Completions-compatible interface. Both cap the combined tokens for thinking and the final answer.
 
 **Event time.** The documented preview starts at **10:00 Beijing time on November 11** and ends at **24:00 on November 25**. Opening access is the event within our window. Neither the page update nor the first reference to the model establishes its initial disclosure date.
 
 **Analysis and limits.** This short preview suits controlled evaluation. Production integrations need a replacement path for retirement. The budget includes reasoning and can change the length of the visible answer, so blindly carrying over old parameters can give a misleading result. We tested neither capabilities nor access eligibility. A service preview does not constitute an open-weight release.
 
-## 3. AlphaGenome 2 conditions DNA variant predictions on cell type and state
+## 3. AlphaGenome 2 predicts DNA variant effects by cell type and state
 
 **Facts.** [DeepMind's announcement](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/) describes AlphaGenome 2, which conditions predictions on both the DNA sequence and a target cell type or state to estimate a variant's effect on the corresponding biological activity. DeepMind says the research API is available for noncommercial research, with commercial research in private preview. The product has yet to be validated or approved for clinical or diagnostic use, according to the announcement.
 
@@ -48,9 +51,9 @@ This edition covers **05:39 November 11 to 05:39 November 12, 2026, Beijing time
 
 **Analysis and limits.** Conditioning on cell state helps researchers pose more specific experimental hypotheses. A prediction alone cannot establish that a variant causes disease. API access does not establish that the weights have been released or support diagnosing an individual from genetic test results. We have not reproduced the experiments and attribute the evaluations to the authors.
 
-## 4. DeepL releases Aure to preserve expression in speech translation
+## 4. DeepL launches Aure to keep vocal expression in live speech translation
 
-**Facts.** DeepL introduced its Aure voice AI model in a [company press release](https://www.prnewswire.com/news-releases/deepl-unveils-aure-its-most-lifelike-voice-ai-translation-model-yet-302935694.html). The emphasis is on retaining how a speaker's expression changes during real-time conversation, beyond preserving voice identity. The [original DeepL announcement](https://www.deepl.com/en/press-release/aure-voice-ai-model) says the model applies automatically to DeepL Voice for Meetings, face-to-face conversations and the Voice API. The first eight languages are English, German, Spanish, French, Italian, Japanese, Portuguese and Korean. Chinese is absent from the initial release.
+**Facts.** DeepL introduced its Aure voice AI model in a [company press release](https://www.prnewswire.com/news-releases/deepl-unveils-aure-its-most-lifelike-voice-ai-translation-model-yet-302935694.html). Its focus is preserving how a speaker's expression shifts through a live conversation, beyond just keeping voice identity. The [original DeepL announcement](https://www.deepl.com/en/press-release/aure-voice-ai-model) states that Aure applies automatically to DeepL Voice for Meetings, face-to-face conversations, and the Voice API. The first eight languages are English, German, Spanish, French, Italian, Japanese, Portuguese and Korean. Chinese is absent from the initial release.
 
 **Timing evidence.** The company release is dated **03:00 ET on November 11**, or **08:00 UTC and 16:00 Beijing time**.
 

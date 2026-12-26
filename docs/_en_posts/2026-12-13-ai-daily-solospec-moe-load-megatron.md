@@ -7,8 +7,8 @@ label: "AI News"
 tags: [Inference, Training, MoE, Agents]
 demo: false
 permalink: /en/2026/12/13/ai-daily-solospec-moe-load-megatron/
-translated_on: "2026-12-13"
-source_sha256: "5808bfd943731961147b8b6b4e4e9ea2a369cf0a0f48577d5650d5249d87fc88"
+translated_on: '2026-12-26'
+source_sha256: a3ba6fd5d41c184ff346feda2a765ad5892e35f50e198f536bde059b499078ea
 sources:
   - title: "NVIDIA: Nemotron Lightning SoloSpec release model card"
     url: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec/tree/39f3dce71e774b4536bff9977cb1c730a43c2847"
@@ -26,7 +26,10 @@ sources:
     url: "https://github.com/sgl-project/sglang/pull/57254"
   - title: "Nous Research: Hermes Agent v1.0.3"
     url: "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3"
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 Verification window: December 12 at 05:37 to December 13 at 05:37 Beijing time (UTC+8). GitHub times below use Beijing time. Contributor and vendor measurements are not independent reproductions.
 
@@ -44,24 +47,24 @@ Verification window: December 12 at 05:37 to December 13 at 05:37 Beijing time (
 
 ## 3. TorchTitan adds Inkling 2 Small with lower attention activation cost
 
-**TorchTitan #6494 merged to main on December 12 at 16:25.** The native text decoder uses FlexAttention for learned positional bias, and recomputes the bias table during backward. It supports FSDP and all-to-all EP, but not TP, CP, or PP. For one BF16 attention layer on GB200 at 8K tokens, the contributor reports **174–176 ms / 51 GiB** with eager and **14.5–28 ms / 3.9–4.3 GiB** with Flex for forward and backward. This is layer-level, not full-model throughput. In a separate BF16 comparison with real embeddings, the output head, and one layer, logits differed from HF by **0.42% relative L2**, with identical top-1 at **16/16** tested positions.
+**TorchTitan #6494 merged to main on December 12 at 16:25.** The new path expresses the learned positional bias with FlexAttention and recomputes the bias table in the backward pass. It supports FSDP and all-to-all EP, but not TP, CP, or PP. For one BF16 attention layer on GB200 at 8K tokens, the contributor reports **174–176 ms / 51 GiB** with eager and **14.5–28 ms / 3.9–4.3 GiB** with Flex for forward and backward. This is layer-level, not full-model throughput. In a separate BF16 comparison with real embeddings, the output head, and one layer, logits differed from HF by **0.42% relative L2**, with identical top-1 at **16/16** tested positions.
 
 **Why it matters:** The fast path changes rounding order. Matching top-1 does not establish gradient or long-run parity. Measure activation peaks, gradient differences, and model step time on the same batch instead of treating a layer-level gain as a whole-step gain.
 
-## 4. Controlled EP skew on Ascend leaves throughput near flat but raises P95 TTFT by 19.2%
+## 4. Controlled EP skew on Ascend: total throughput barely moves, P95 TTFT rises 19.2%
 
-**vLLM Ascend #25777 merged to main on December 12 at 23:14.** An opt-in synthetic router can set the ratio of the busiest EP rank's received token-to-expert assignments to the mean over EP ranks for that layer and step. The **1.0** default stays evenly balanced; higher ratios shift assignments toward one rank. In a contributor test on **2×910C, Qwen3-30B-A3B BF16, EP2, eager**, with 256 input tokens, 64 outputs and concurrency 16, raising the ratio **from 1.0 to 2.0** sent all routed assignments to one rank. Output rate was **135.29→134.66 tok/s**, while the average of two runs' P95 TTFT rose from **462.43 to 551.00 ms (+19.2%)**. Assignment counters came from a separate short-request probe, not the timed runs.
+**vLLM Ascend #25777 merged to main on December 12 at 23:14.** An opt-in synthetic router can set the ratio of the busiest EP rank's received token-to-expert assignments to the mean over EP ranks for that layer and step. The **1.0** default stays evenly balanced; higher ratios shift assignments toward one rank. In a contributor test on **2×910C, Qwen3-30B-A3B BF16, EP2, eager**, with 256 input tokens, 64 outputs and concurrency 16, raising the ratio **from 1.0 to 2.0** sent all routed assignments to one rank. Output rate went from **135.29→134.66 tok/s**, essentially flat, while the mean of two runs' P95 TTFT went from **462.43→551.00 ms (+19.2%)**. Assignment counters came from a separate short-request probe, not the timed runs.
 
 **Why it matters:** Synthetic skew allows a sweep that holds topology and model fixed. The small test shows why acceptance should track assignment skew, local expert latency, and tail TTFT alongside output rate. It does not predict the penalty under real routing or wider EP.
 
-## 5. SGLang batches equal-length video segments and avoids per-block index reads
+## 5. SGLang vision tower: batch equal-length video segments and drop per-block readbacks
 
-**SGLang #57254 merged to main on December 12 at 15:04.** The Qwen3-VL-family vision tower's SDPA path reuses CPU-side segment offsets instead of copying GPU offsets back for each vision block. It combines equal-length segments into one call only when both the single-segment and batched routes select qualifying Flash SDPA. On one **RTX 5090**, the contributor reports that Qwen3.5-35B-A3B's vision tower took **1,796→1,580 ms (−12%)** for a video with **251,680 patches**, with bitwise-identical output and unchanged peak memory.
+**SGLang #57254 merged to main on December 12 at 15:04.** The Qwen3-VL-family vision tower's SDPA path reuses CPU-side segment offsets instead of copying GPU offsets back for each vision block. Second, equal-length segments are merged into a single call, provided that both the single-segment and batched routes land on a qualifying Flash SDPA kernel. On one **RTX 5090**, the contributor reports that Qwen3.5-35B-A3B's vision tower took **1,796→1,580 ms (−12%)** for a video with **251,680 patches**, with bitwise-identical output and unchanged peak memory.
 
 **Why it matters:** Host synchronization and many little launches can also bottleneck media encoding. The result is vision-tower time for a fixed patch layout, not end-to-end video TTFT. Mixed segment lengths, fallback SDPA backends, and other GPU paths need separate measurements.
 
-## 6. Hermes Agent v1.0.3 drains the Windows background gateway before updating
+## 6. Hermes Agent v1.0.3: Windows updates now shut down the background gateway first
 
-**Nous Research published stable v1.0.3 on December 13 at 04:35.** The maintainers say the release brings together about **372 merged PRs** since v1.0.2 across desktop, CLI, Docker, and Hermes Cloud. More detailed curated notes are deferred to v1.1.0. Starting with v1.0.3, the Windows in-app updater winds down the background gateway before installation, addressing the older failure while the gateway remained active. The release notes disclose that one failed Linux desktop end-to-end test was waived at publication.
+**Nous Research published stable v1.0.3 on December 13 at 04:35.** The maintainers say the release brings together about **372 merged PRs** since v1.0.2 across desktop, CLI, Docker, and Hermes Cloud. More detailed curated notes are deferred to v1.1.0. Starting with v1.0.3, the Windows in-app updater winds down the background gateway first, fixing the old problem where upgrades got stuck on a gateway that was still running. The release notes disclose that one failed Linux desktop end-to-end test was waived at publication.
 
 **Why it matters:** A resident agent can update successfully without resuming work that was in progress. For an agent expected to stay on duty, first test queues, connections, and recovery with a noncritical task. The stable tag does not mean every platform test passed.

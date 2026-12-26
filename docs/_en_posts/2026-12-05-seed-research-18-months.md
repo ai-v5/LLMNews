@@ -1,15 +1,15 @@
 ---
 title: "ByteDance Seed research: What got built, and who used it?"
 date: 2026-12-05T17:10:00+08:00
-last_modified_at: "2026-12-10"
+last_modified_at: '2026-12-26'
 summary: "An 18-month audit of model design, KACoBench, VeOmni and FP8 rollout parity, with downstream sources separating measured gains from adoption."
 section: explainer
 label: "Research map"
 tags: [ByteDance Seed, Foundation models, Reinforcement learning, Training systems]
 demo: false
 permalink: /en/2026/12/05/seed-research-18-months/
-translated_on: "2026-12-10"
-source_sha256: "327fe58849ddbbfa90bb5bf5bfba9cbb811cd046627bf1f8053d5cf6a5b0e546"
+translated_on: '2026-12-26'
+source_sha256: 53acbcac30730f262a1900f936c097a02de3d8e959565c7b1fd19ceb1f7bbae7
 sources:
   - title: "Seed publications index"
     url: "https://seed.bytedance.com/en/public_papers/"
@@ -53,27 +53,28 @@ sources:
     url: "https://arxiv.org/html/2612.10222v1"
   - title: "SAE Interprets MoE v2"
     url: "https://arxiv.org/abs/2611.08089v2"
+editorial_version: v2
 ---
 
-## The three findings
+## Three lines of evidence stand out
 
-As of **December 10, 2026, Beijing time**, we found no verified next-generation general foundation-model report after Seed2.1. The strongest evidence in these 18 months falls into three areas:
+Architecture, end-to-end engineering and downstream uptake are the best measures of Seed’s work over these 18 months. By December 10, 2026, Beijing time, we had verified no next-generation general foundation-model report after Seed2.1.
 
-1. **Architectural lineage.** DeepSeek and Qwen take widened residual streams in different directions: constrained branch mixing versus lighter read and write gates. Their shared ancestor, Hyper-Connections, first appeared in 2024 and falls outside the window. In-window UltraMemV2 and Virtual Width Networks have explicit citations; adoption requires separate evidence.
-2. **Engineering at step level.** KACoBench compares algorithm and kernel choices under the same quality gate. A recent VeOmni result makes the trade-off tangible: a DeepSeek-V4 sparse indexer ran **5.35×** faster on MI308X, while a separate training proxy's step time fell by about **1%**. For capacity planning, measure how much time an operator spends on the critical path and where the bottleneck moves.
-3. **Downstream evidence.** Cognition documents using the extreme importance-ratio mask discussed in Seed's study while training SWE-grep, and Shanghai AI Laboratory documents a thousand-device training job using VeOmni. Seed adapting DeepSeek weights or benchmarking GPT is also useful evidence, but the arrow points the other way. Public sources still do not establish GPT/o-series or gpt-oss adoption of Seed's in-window research in training, architecture or deployment.
+1. DeepSeek and Qwen take widened residuals in different directions: constrained branch mixing and lighter read/write gates. Their ancestor Hyper-Connections first appeared in 2024, outside our window; UltraMemV2 and Virtual Width Networks have explicit in-window citations, with use requiring separate proof.
+2. KACoBench compares algorithm and kernel choices at matched quality. VeOmni's recent DeepSeek-V4 sparse indexer went 5.35× faster on MI308X, while a separate training proxy's step time fell about 1%. Capacity planning needs critical-path share and bottleneck migration.
+3. Cognition documents masking extreme importance ratios, as discussed by Seed, in SWE-grep training; Shanghai AI Laboratory documents a thousand-device VeOmni training job. Seed porting DeepSeek weights or benchmarking GPT points the other way. Public evidence still falls short of establishing use of in-window Seed work in GPT/o-series or gpt-oss training, architecture or deployment.
 
-## 1. Scope and evidence
+## 1. Scope rests on disclosure dates and downstream checks
 {: #method}
 
-- **Window: June 5, 2025 through December 10, 2026.** Use arXiv v1 or the first identifiable official technical artifact. A conference, model card, and product announcement are independently useful, but do not count successive publications of the same work as new research. The index date does not supersede v1.
-- **Attribution:** Seed's publication index, model cards, bylines, repositories, and project pages establish scope. Generic ByteDance or AML affiliation, and the Doubao product name, do not suffice. Joint work remains joint.
-- **Topic:** Language, reasoning, code and general multimodal foundation models; attention, routing, memory, optimization, diffusion and data; RL and agents; training, serving and reliability. The adjacent section covers method-relevant media, speech and world models. Routine vision, robotics hardware, biology and narrow applications remain in the discovery ledger rather than being counted as general foundation-model work.
-- **Discovery is broader than the curated list.** Two downloadable tables separate official discovery records, including exclusions and republished items, from a thematic index with off-index additions. Merging the 15 pages exposed 271 unique official records across all dates, out of 299 reported by the API. The December 5 snapshot contained 157 in-window index dates. On recheck, the official index still listed 299 total, with OpGuard (November 14) the newest visible entry. The revised thematic ledger holds 168 artifacts, including history, revisions and software, not 168 newly published papers. We checked the official pages, the Hugging Face organization, official repositories/model cards and paper indexes. Language filtering, self-submission and publication delays leave a residual risk of missing a collaboration or unindexed preprint.
+- Window: June 5, 2025 through December 10, 2026. Use arXiv v1 or the first identifiable official technical artifact; meetings, reports, model cards and releases furnish their own evidence, while republications count once. Index dates never override v1.
+- Attribution: official Seed index, cards, bylines, repositories and project pages establish membership; generic ByteDance, AML and Doubao affiliation alone is insufficient. Mark joint work.
+- Scope: language, reasoning, code, general multimodal foundation models; attention, routing, memory, optimization, diffusion and data; RL/agents; training, serving and reliability. Review method-relevant media, speech and world models separately, and retain routine vision, robotics hardware, biology and narrow applications in the discovery ledger.
+- Two downloads: official discovery records (including exclusions and reprints) and a thematic index with off-index additions. The 15 pages yielded 271 unique accessible records out of 299 reported by the API; the December 5 snapshot had 157 in-window index dates. Still 299 on recheck, with OpGuard (November 14) newest. The revised index counts 168 artifacts including history, revisions and software, not 168 fresh papers. Checks covered official pages, Hugging Face organization, official cards/repositories and paper indexes; language filtering, self-submission and publication delays may hide collaborations or unindexed preprints.
 
 ![Seed research lineage and evidence map]({{ '/assets/en/seed-research-evidence.svg' | relative_url }})
 
-Arrows distinguish **descent or deployment**, **benchmarking or citation**, and **being studied**. Internal usage and external uptake are independent. Prestige, stars and viral interest do not substitute for either.
+The map separates descent/deployment, benchmarking/citation and being studied. Internal usage and external adoption occupy independent axes; neither venue prestige, stars nor viral interest establishes use.
 
 | Grade | What qualifies | What it does not imply |
 | --- | --- | --- |
@@ -83,7 +84,7 @@ Arrows distinguish **descent or deployment**, **benchmarking or citation**, and 
 | **D: Seed studies someone else's system** | Seed evaluates or adapts DeepSeek, Qwen, GPT, Claude, Gemini or another model | Influence flows in the reverse direction |
 | **I: Internal adoption or author experiment** | Seed's production data, author tests or product card | Independent external use |
 
-## 2. Foundation models: architecture disclosures versus capability reports
+## 2. Capabilities do not disclose the entire foundation architecture
 {: #models}
 
 | First disclosure | Model or report | What is available | What that actually shows |
@@ -97,12 +98,12 @@ Arrows distinguish **descent or deployment**, **benchmarking or citation**, and 
 | 2026-02 / 06 | [Seed2.0 launch](https://seed.bytedance.com/en/blog/seed-2-0-official-launch), [model card](https://arxiv.org/abs/2607.00248) | Pro, Lite, Mini and Code; interactive multimodal and agent evaluation | Launch and later card are not two new architectures. Do not infer HiRes, ConceptMoE or an undisclosed parameter count |
 | 2026-06-23 | [Seed2.1 launch](https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity), [portfolio and cards](https://seed.bytedance.com/en/seed_model_portfolio) | Pro/Turbo, research, systems coding and agents | Benchmark and product scope, not a reproducible pretraining recipe or evidence of architecture transfer |
 
-Read the model timeline separately from the publication index. The [official portfolio](https://seed.bytedance.com/en/seed_model_portfolio) places Seed2.1 on its general-model line; the December Pacta paper calls the existing Seed 2.1 Pro and is not a successor release. Recent audio and visual launches belong on their own lines. A model-specific paper or implementation is still needed to confirm which attention, expert or residual design a checkpoint uses.
+Read releases separately from research. The [official portfolio](https://seed.bytedance.com/en/seed_model_portfolio) lists Seed2.1 on its general-model line; December’s Pacta calls existing Seed 2.1 Pro. Audio and visual releases follow separate tracks, and a checkpoint-specific report or implementation must confirm the attention, expert or residual design.
 
-## 3. Foundation algorithms: which part of computation changes?
+## 3. Seed targets distinct parts of the computation
 {: #algorithms}
 
-### Separate parameter and residual capacity from per-token work
+### Decouple capacity from per-token work
 
 | Work | Mechanism and result | What needs validation |
 | --- | --- | --- |
@@ -113,7 +114,7 @@ Read the model timeline separately from the publication index. The [official por
 | [Spectral condition for μP](https://arxiv.org/abs/2603.00541), [SPARKLING](https://arxiv.org/abs/2602.02472), [Nexus](https://arxiv.org/abs/2604.09258) | How to transfer scaling across width/depth; preserve signals while widening without symmetry; and why solutions with equal pretraining loss can generalize differently | Control data order, optimization, FLOPs and evaluation; loss alone is insufficient |
 | [Token-adaptive FFN](https://arxiv.org/abs/2605.26647) and [LLMs as Noisy Channels](https://arxiv.org/abs/2605.23901) | Token-specific mixtures of activations, and an information-theoretic view of capacity/scaling | Design and analytical ideas, not estimates of closed or frontier model sizes |
 
-### Move less KV and reuse depth without changing the denominator
+### Less KV traffic and deeper reuse need matched denominators
 
 | Work | Dataflow | Limitation |
 | --- | --- | --- |
@@ -127,19 +128,19 @@ Read the model timeline separately from the publication index. The [official por
 | [FlashMorph2](https://arxiv.org/abs/2611.24809) | Selects full versus linear attention by executing discrete sampled architectures and recovering weights jointly | Qwen conversion at 0.6B–8B, not adoption by the Qwen team |
 | [Recycler](https://seed.bytedance.com/en/public_papers/1792932657675) | A lightweight adapter passes a previous continuous hidden state alongside the next discrete token; author MTP experiments motivate what the discrete path loses. Its two-pass training approximation costs about 2× standard training | Changes the target model computation. Not improved speculative acceptance for unchanged weights; test serving and parallel semantics separately |
 
-[In-Place TTT](https://arxiv.org/abs/2604.06169) and [Modular TTT](https://arxiv.org/abs/2608.07110) take a different route: designate adaptable layers instead of carrying continuous state. In-Place TTT updates part of an FFN for the request, not global serving weights. Verify isolation, reset and long-sequence cost.
+[In-Place TTT](https://arxiv.org/abs/2604.06169) and [Modular TTT](https://arxiv.org/abs/2608.07110) replace continuous state transfer with adaptable layers. In-Place TTT updates part of the request’s own FFN, leaving global serving weights intact; test isolation, reset and long-sequence cost.
 
-### Diffusion language and unified multimodality
+### Diffusion and multimodality share testable design choices
 
-- **Seed Diffusion, [Stable-DiffCoder](https://arxiv.org/abs/2601.15892), [Improved Large Language Diffusion Models](https://arxiv.org/abs/2606.25331), and [Multi-Mask DLM](https://arxiv.org/abs/2607.19686)** work on parallel token update, number of steps and controlled baselines. Stable-DiffCoder uses Seed-Coder architecture/data/training as a comparison and starting point; that is internal or joint reuse.
-- **[Cola-DLM](https://arxiv.org/abs/2605.06548) → [Cola2](https://arxiv.org/abs/2610.31305):** diffusion in a continuous semantic space, then decode to words. Cola2 co-adapts span encoding, a flow latent prior, and a block-causal diffusion token decoder. 346.03B is the authors' source-token count; the run has initialized components and the checkpoint was unconverged. It is not a like-for-like scratch-training budget comparison.
-- **[Context Unrolling](https://arxiv.org/abs/2604.21921), [Representation Forcing](https://arxiv.org/abs/2605.31604), [UniDDT](https://arxiv.org/abs/2606.16255), [Long-Context VLM](https://arxiv.org/abs/2605.13831)** cover context organization, representation bottlenecks, joint understanding/generation, and long-context training. These are separately testable mechanisms, not a disclosed combined Seed2.1 recipe.
+- Seed Diffusion, [Stable-DiffCoder](https://arxiv.org/abs/2601.15892), [Improved Large Language Diffusion Models](https://arxiv.org/abs/2606.25331), and [Multi-Mask DLM](https://arxiv.org/abs/2607.19686) address parallel positions, fill steps and equal-budget baselines; Stable-DiffCoder uses Seed-Coder architecture/data/training as a control and starting point, an internal or joint reuse.
+- [Cola-DLM](https://arxiv.org/abs/2605.06548) → [Cola2](https://arxiv.org/abs/2610.31305): diffuse in semantic space, then decode into words; Cola2 co-adapts span encoding, flow latent prior and block-causal diffusion token decoder. Reported source tokens total 346.03B; initialized components and an unconverged checkpoint limit comparison with scratch-training budgets.
+- [Context Unrolling](https://arxiv.org/abs/2604.21921), [Representation Forcing](https://arxiv.org/abs/2605.31604), [UniDDT](https://arxiv.org/abs/2606.16255), [Long-Context VLM](https://arxiv.org/abs/2605.13831) target context organization, representation bottlenecks, joint understanding/generation and long-context training; each can be ablated separately, and their combined deployment in Seed2.1 remains unconfirmed.
 
-### Read expert specialization in feature space, not only routing counts
+### Expert specialization emerges in feature space
 
-[SAE Interprets MoE v2](https://arxiv.org/abs/2611.08089v2), revised December 2, analyzes Qwen3-30B-A3B layers 4, 30 and 46. A sparse autoencoder identifies features in the MoE output. The affine encoder then lets the authors decompose the feature's pre-activation into router-weighted expert contributions. **Selection frequency** and **contribution to a feature** are different measurements. Most features were driven principally by one or two experts. At layer 30, 19 of 20 pairs with Jaccard overlap above 0.05 belonged to the same broad domain. The result depends on the corpus, threshold and model; it does not establish whether 1K or 2K experts is preferable. For larger MoEs, measure feature specialization alongside load balance and cross-device traffic.
+[SAE Interprets MoE v2](https://arxiv.org/abs/2611.08089v2) (revised December 2) trains a sparse autoencoder to identify MoE output features in layers 4, 30 and 46 of Qwen3-30B-A3B, then splits feature pre-activations across router-weighted expert contributions using the affine encoder. Selection frequency and feature contribution diverge; most features depend on one or two experts, and at layer 30, 19 of 20 pairs with Jaccard overlap above 0.05 share a broad domain. Corpus, threshold and model matter, so choosing 1K or 2K experts still requires measuring specialization, load balance and cross-device traffic together.
 
-## 4. RL and systems: sustaining the workload
+## 4. RL and systems make the workload sustainable
 {: #systems}
 
 | Layer | Primary work | What it changes |
@@ -151,18 +152,18 @@ Read the model timeline separately from the publication index. The [official por
 | Data, parallelism, planning | [OSDI data pipeline](https://www.usenix.org/conference/osdi26/presentation/chen-luofan), [MegaScale-Omni](https://arxiv.org/abs/2605.08962), [Charon](https://arxiv.org/abs/2605.17164), [NSP](https://arxiv.org/abs/2609.22755), [veScale-FSDP](https://arxiv.org/abs/2602.22437), [FlexTrain](https://openreview.net/forum?id=h2yhNcbwSL), [FastCI](https://arxiv.org/abs/2610.01967) | The data system reports 16,800→4,000 wasted GPU-hours per evaluation. Omni separates visual and LLM parallelism. Charon simulates. Its tested NVIDIA configurations show <5.35% error and its near-10,000-GPU training case <3.74%, not an error bound for other platforms; NSP handles variable lengths; FSDP and FlexTrain handle distributed state and elasticity; FastCI accelerates engineering validation, not training throughput |
 | Fast inference and communication | [SwiftSpec](https://arxiv.org/abs/2506.11309), [Split-KV](https://arxiv.org/abs/2611.05926), [CoCoQuant](https://openreview.net/forum?id=Bxyc3JZtAB) | SwiftSpec's public Llama3.3-70B int4-AWQ example reports **369 tok/s on eight H800s**. Split-KV keeps K/V local during drafter training and reports 85–91% weak scaling at CP64 or up to 3.67× versus the fastest CP baseline; not serving speed. CoCoQuant co-optimizes communication and compute precision |
 
-An earlier example, [POLARIS](https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning), is a Seed/university recipe that filters data by target model and tunes rollout diversity. Its AIME result does not establish general 4B–235B parity.
+In the Seed/university [POLARIS](https://seed.bytedance.com/en/blog/seed-s-open-source-rl-recipe-makes-4b-model-rival-235b-on-math-reasoning) recipe, filtering data per model and tuning rollout diversity narrows the 4B–235B gap on AIME; general parity remains untested.
 
 ![Agentic RL modules and dataflow]({{ '/assets/en/seed-research-rl-flow.svg' | relative_url }})
 
-The end-to-end workload is **environment/rollout → trajectories and weight versions → aligned logprobs → optimizer → fault recovery → next rollouts**. Evaluate effective training tokens and successful tasks per time, plus alignment error, P95 weight wait, environment tail, dropped samples or steps, and quality after recovery. A faster kernel can simply move the bottleneck.
+The chain runs environment/rollout → trajectories and weight versions → aligned logprobs → optimizer → recovery → next rollouts. Measure useful training tokens and successful tasks per time, alignment error, P95 weight wait, environment tails, dropped samples/steps and quality after recovery. Faster kernels may simply shift the bottleneck.
 
-[VeOmni](https://arxiv.org/abs/2508.02317) packages training recipes, parallelism and sharding for different modalities. Its August 2025 preprint is distinct from the original code release and later proceedings. Unlike the separate Omni training paper, VeOmni has explicit adoption in a downstream team’s own model report.
+[VeOmni](https://arxiv.org/abs/2508.02317) unifies multimodal training recipes, parallelism and sharding. Its August 2025 preprint is separate from initial code release and proceedings; unlike the standalone Omni paper, VeOmni has explicit adoption evidence in a downstream model report.
 
-### Inference optimization: give the algorithm and kernel separate control arms
+### Inference gains need separate algorithm and kernel controls
 {: #kacobench}
 
-[Seed's joint KACoBench paper](https://arxiv.org/pdf/2612.05286v1) (December 3 v1, Tables 2–4 and 9–10) has 67 local-operation, 92 module and 44 model-level cases. The first two levels constrain numerical error; most model-level cases check downstream quality. Agents can change both the algorithm and the kernel. Failed submissions contribute 1, reflecting the option of keeping the baseline. Scores are geometrically aggregated through the hierarchy, not measured fleet throughput multipliers.
+[Seed's joint KACoBench paper](https://arxiv.org/pdf/2612.05286v1) (December 3 v1, Tables 2–4 and 9–10) has 67 local-operation, 92 module and 44 model-level cases. Local and module tests constrain error, most model tests check task quality; agents can alter algorithms and kernels. Failures score 1 (keep baseline), and hierarchical geometric means aggregate the results—deployment throughput awaits measurement.
 
 | Stable Diffusion arm | Algorithm | UNet execution | Speed vs. original baseline |
 | --- | --- | --- | ---: |
@@ -171,14 +172,14 @@ The end-to-end workload is **environment/rollout → trajectories and weight ver
 | Implementation only | 50 PNDM steps | Compilation, channels-last and cuDNN autotune | 0.89× |
 | Both | 20 DPM-Solver++ / Karras steps | Same candidate UNet path | 2.26× |
 
-All four arms matter. Multiplying the separate changes would predict about 1.46× (1.64×0.89), not the observed 2.26×; the paper does not isolate which low-level option explains the interaction. More importantly, **78 of 159** Seed-Evolving submissions that passed the default gate were faster but failed stricter quality checks. On a second unnamed GPU the agent re-optimized and its score rose **2.53→3.47**, with the pass rate staying at **78.3%**. Fix the quality gate, hardware and request shapes, then test startup, steady state and successful end-to-end work.
+The four-arm comparison exposes interaction: multiplying individual changes predicts 1.46× (1.64×0.89) against 2.26× measured, with the specific low-level driver unisolated. Of 159 default-qualified Seed-Evolving submissions, 78 ran faster but failed stricter quality checks; re-optimization on a second unnamed GPU raised the score 2.53→3.47 while pass rate stayed 78.3%. Fix the gate, hardware and request shape; compare startup, steady state and qualified end-to-end throughput.
 
-Scores were Claude Opus 5 **5.43**, Kimi K3 **4.78**, GPT-6.1 Sol **4.74**, Seed-Evolving **2.53**, and DeepSeek-V4.1-Flash **2.42**. Each model/case/setting got one optimization run, capped at two hours and 100 turns. GPT used Codex CLI; the others used Claude Code. These are results of those configurations, not a general backbone capability ranking.
+Scores: Claude Opus 5 5.43, Kimi K3 4.78, GPT-6.1 Sol 4.74, Seed-Evolving 2.53, DeepSeek-V4.1-Flash 2.42. One run per model/case/setting, capped at two hours and 100 turns; GPT used Codex CLI, others Claude Code. This ranks settings and their optimization outcomes; general model capability needs its own evaluation.
 
-### Training optimization: locate each change in the execution path
+### Training gains must reach the critical path
 {: #veomni-systems}
 
-[VeOmni v0.1.15](https://github.com/ByteDance-Seed/VeOmni/releases/tag/v0.1.15) shipped December 9. Separate what is in the release from later merges to main:
+[VeOmni v0.1.15](https://github.com/ByteDance-Seed/VeOmni/releases/tag/v0.1.15) shipped December 9; distinguish the tagged changes from later main merges:
 
 | Mechanism | Public validation | First question for acceptance |
 | --- | --- | --- |
@@ -187,24 +188,24 @@ Scores were Claude Opus 5 **5.43**, Kimi K3 **4.78**, GPT-6.1 Sol **4.74**, Seed
 | **AMD ROCm Triton sparse indexer**, post-tag main. [#1442](https://github.com/ByteDance-Seed/VeOmni/pull/1442) | MI308X indexer forward and backward **25.18→4.71 ms**; eight-device, three-layer BF16 SFT proxy **1036.88→1026.34 ms/step**. Chunked long-context scoring retains exact Top-k. The indexer-loss path requires CP and Ulysses SP both at 1 | **5.35× at operator level, about −1.02% step latency.** Different tests cannot reveal the operator's step-time share. Profile computation, overlap and blocking in one run |
 | **EP reduction and Muon memory**, in release. [#1548](https://github.com/ByteDance-Seed/VeOmni/pull/1548) / [#1532](https://github.com/ByteDance-Seed/VeOmni/pull/1532) / [#1567](https://github.com/ByteDance-Seed/VeOmni/pull/1567) | Stable sort and FP32 accumulation for repeated expert tokens. A100 combined permute/unpermute sped up 1.29–4.11×; the smallest unpermute alone slowed. Muon batches CPU momentum transfers; a separate change released all-to-all temporaries sooner (−14.3% in two local H20 configurations) | Check operator values, global clipping/updates, end-to-end working set and restart. Temporary-buffer savings are not total device-memory savings |
 
-### Reinforcement learning: two FP8 paths can disagree on probabilities
+### FP8 training and rollout can diverge
 {: #rollout-parity}
 
-[VeOmni #1543](https://github.com/ByteDance-Seed/VeOmni/pull/1543) landed after the release. Training exports floating-point weights and the rollout engine quantizes them online. VeOmni rowwise training uses power-of-two weight scales; the vLLM comparison uses amax/448. Even the closer tensorwise/per-tensor pairing uses different kernels and rounding paths. On **Qwen3-0.6B/1.7B, 64 prompts and 7,615 response tokens**, the author reported paired full-vocabulary mean KL of **0.0233 / 0.0248 nats/token**. This compares fixed-version forwards, not RL convergence.
+After release, [VeOmni #1543](https://github.com/ByteDance-Seed/VeOmni/pull/1543) evaluates floating-point training export with online rollout quantization. Rowwise training uses power-of-two weight scales, vLLM amax/448, and even tensorwise/per-tensor pairing differs in kernels and rounding. The author reports on Qwen3-0.6B/1.7B, 64 prompts and 7,615 response tokens: paired mean full-vocabulary KL 0.0233 / 0.0248 nats/token from fixed-version forward passes; RL convergence remains to be measured.
 
 ![Weight and probability alignment between FP8 training and rollout]({{ '/assets/en/seed-research-fp8-parity.svg' | relative_url }})
 
-To qualify a real deployment, pin weights and token prefixes and retain a BF16 reference. Inspect encoding on both paths first, then compare same-token log probabilities and full-vocabulary KL; only then change the asynchronous weight version. This separates numerical drift from stale policy. Cognition's adoption substantiates a stability component, not one threshold for all models.
+Pin weights and prefixes, keep a BF16 reference and inspect both encodings, same-token log probabilities and full-vocabulary KL before varying async weights; this isolates numerical drift from stale policy. Cognition’s adoption establishes a particular stability component, leaving thresholds model-specific.
 
-### Agent outcomes: how much does a correct answer cost?
+### A correct agent result carries its own cost
 {: #agent-contracts}
 
-[Ouroboros](https://arxiv.org/html/2612.08291v1), a Rutgers–ByteDance collaboration, writes, revises and retires reusable **experience assets**. It is unrelated to the looped language model Ouro. SkillsBench increased from **70.3% to 77.4%**; gains do not generalize to every task. [Pacta](https://arxiv.org/html/2612.10222v1) (December 7 submission, ByteDance affiliation) uses existing Seed 2.1 Pro with explicit checks for evidence, plans and outcomes and a validated DSL for data plans. On Spider it scored **88.03%** against **75.36%** for direct SQL with the same model; token use was **14.47M versus 4.28M**, about 3.38× and not budget-matched. Its **93.9%** production resolution comes from **462/492** trackable outcomes in a cohort of 500. That is application evidence. Compare quality and cost with matched token or call budgets and retain separate human review, unexecuted and unresolved states.
+The Rutgers–ByteDance [Ouroboros](https://arxiv.org/html/2612.08291v1) revises, writes and retires reusable experience assets (unrelated to looped Ouro); reported SkillsBench rises 70.3% to 77.4%, with other tasks untested here. [Pacta](https://arxiv.org/html/2612.10222v1) (December 7, ByteDance) prompts existing Seed 2.1 Pro for checkable evidence, plans and outcomes, using validated DSL data plans. Spider achieved 88.03% against 75.36% for same-model direct SQL, spending 14.47M vs. 4.28M tokens (~3.38×, unequal budgets). Production resolution 93.9% covers 462/492 trackable outcomes within 500 cases; compare application quality and cost under matched budgets, distinguishing human review, unexecuted and unresolved states.
 
-## 5. Impact audit: who used what?
+## 5. Trace adoption from the downstream source
 {: #impact}
 
-Start at the downstream report or implementation. Architectural descent, actual use in training, framework support, benchmarking and product distribution are different kinds of evidence. VeOmni porting DeepSeek and Intern Lumina U2 using VeOmni point in opposite directions.
+Read downstream reports and code for architectural descent, training use, framework support, benchmarking and distribution. VeOmni porting DeepSeek and Intern Lumina U2 using VeOmni run in opposite directions.
 
 | Downstream or subject | Direct evidence | Assessment |
 | --- | --- | --- |
@@ -227,10 +228,10 @@ Start at the downstream report or implementation. Architectural descent, actual 
 | **Kimi K2.5 / MiniMax M2** | [Kimi 2.5](https://arxiv.org/html/2602.02276v1) uses Seed-led FinSearchComp T2/T3. [MiniMax M2](https://huggingface.co/MiniMaxAI/MiniMax-M2) reports 65.5 on the global slice and identifies its own evaluations versus third-party official scores | **B, external benchmark adoption.** The two slices are not interchangeable, and this is not training adoption |
 | **Adobe, Vercel and Runway** | [Adobe Firefly](https://www.adobe.com/uk/products/firefly/partner-models/seedance.html), [Vercel AI Gateway](https://vercel.com/changelog/seedance-2.0-video-now-available-on-ai-gateway) and [Runway API](https://dev.runwayml.com/learn/seedance-2-0-api) offer Seedance 2.0 | **A, product distribution.** Not third-party use of its training algorithm |
 
-### What Qwen took from Seed: four residual streams, different reads and writes
+### Qwen keeps four residual streams with lighter gates
 {: #qwen-gated-residual}
 
-Think of the four residual branches as four streams of information per token. Qwen's read gate weights channels within each branch and combines them into one input for attention or the FFN. A scalar per branch controls how much of the result is added back to that branch's previous residual. Removing the **separate matrix that mixes the prior residual across branches** does not make the streams independent: the shared read and write still connects them. DeepSeek mHC instead retains and constrains that mixing matrix. [Qwen §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2) · [DeepSeek mHC](https://arxiv.org/html/2512.24880v2)
+Each token carries four streams. Qwen weights channels per branch and combines them into one attention or FFN input; the output adds back to each branch’s prior residual using a scalar gate. Dropping the separate prior-residual mixing matrix still connects the four streams via shared reads/writes. DeepSeek mHC retains and constrains it. [Qwen §2.2](https://arxiv.org/html/2608.30320v1#S2.SS2) · [DeepSeek mHC](https://arxiv.org/html/2512.24880v2)
 
 | Qwen ablation, 25B-A3B / 560B tokens | Training loss | Mean across nine downstream tests |
 |---|---:|---:|
@@ -239,36 +240,38 @@ Think of the four residual branches as four streams of information per token. Qw
 | Dynamic mHC | 1.594 | 54.47 |
 | Gated Residual | 1.590 | 54.66 |
 
-The last three use four branches each. Static-to-dynamic mHC reduces loss by only 0.002 but adds 1.98 points to the downstream average; pre-norm to static mHC reduces loss by 0.021 and adds 1.58 points. Both measurements matter. This is **Qwen's controlled architecture ablation**, not a component-level attribution for the released Qwen4 checkpoint. The same section separately cites VWN as a related architecture. Qwen attributes its GatedNorm to [Qiu et al.](https://arxiv.org/abs/2601.22966), not SeeDNorm.
+The last three have four branches. Static-to-dynamic mHC cuts loss 0.002 for a downstream gain of 1.98 points, versus pre-norm to static mHC at 0.021 and 1.58 points; track both. Qwen’s controlled ablation leaves component-level effects for released Qwen4 undetermined. VWN receives a related-work citation, and GatedNorm is credited to [Qiu et al.](https://arxiv.org/abs/2601.22966), leaving SeeDNorm adoption unsubstantiated.
 
-Two valuable studies point in the opposite direction:
+Two studies run in the opposite direction:
 
-- **DeepSeek V4 long context is not one number.** In 128K controlled retrieval, [Periodic Weak Spots Fig. 2](https://arxiv.org/pdf/2609.36322) reports best–worst position-phase gaps of about 40.2→19.1 points for V4-Flash base→post-trained, 34.8→14.8 for V4-Pro, and 6.1 for V4.1-Flash-0910. That is a phase gap, not a 40-point loss in average performance. It is a more diagnostic KV test than a pooled score.
-- **Agent scores depend on the environment.** [EdgeBench](https://arxiv.org/html/2607.05155) uses 134 realistic tasks to fit improvement over extended interaction. Codex, Claude Code and context budgets differ. These are environment-learning curves, not foundation pretraining scaling or a clean ranking of backbones. [WideSeek](https://wideseek-ai.github.io/) and [FinSearchComp](https://arxiv.org/abs/2509.13160) test other aspects of GPT/DeepSeek systems: search breadth and financial search, not influence in training.
+- DeepSeek V4 retrieval varies by phase: at 128K, [Periodic Weak Spots Fig. 2](https://arxiv.org/pdf/2609.36322) reports best–worst position-phase gaps of about 40.2→19.1 points for V4-Flash base→post-trained, 34.8→14.8 for V4-Pro, and 6.1 for V4.1-Flash-0910. The 40-point gap concerns phases; average performance needs its own estimate, making this a more diagnostic KV test than pooled scores.
+- [EdgeBench](https://arxiv.org/html/2607.05155) fits experience improvement over long interaction on 134 realistic tasks, with Codex, Claude Code and context budgets differing. These environmental curves confound backbone and executor, leaving pretraining scaling untested. [WideSeek](https://wideseek-ai.github.io/) and [FinSearchComp](https://arxiv.org/abs/2509.13160) study GPT/DeepSeek systems’ search breadth and financial retrieval, leaving training adoption unestablished.
 
-[DeepSeek V4.1 §2.4](https://arxiv.org/html/2609.19969) confirms downstream Single-Pass mHC and Engram. That supports a traceable ancestry and a distinct descendant, not wholesale use of Seed architectures. Original DAPO, [MegaScale-MoE](https://arxiv.org/abs/2505.11432), [MegaScale-Data](https://arxiv.org/abs/2504.09844), [Triton-distributed](https://arxiv.org/abs/2504.19442) and ShadowKV remain important history. Later revisions, indexing and conference publication do not make them first-publication papers in this window.
+[DeepSeek V4.1 §2.4](https://arxiv.org/html/2609.19969) confirms its Single-Pass mHC and Engram. Traceable ancestry leads to a distinct descendant; wholesale use needs separate evidence. Original DAPO, [MegaScale-MoE](https://arxiv.org/abs/2505.11432), [MegaScale-Data](https://arxiv.org/abs/2504.09844), [Triton-distributed](https://arxiv.org/abs/2504.19442) and ShadowKV belong to earlier history despite later revisions, indexing and conference publication.
 
-## 6. Adjacent modalities: distribution is easier to audit than a closed language backbone
+## 6. Adjacent modalities expose visible distribution
 
-[Seedance 1.0](https://arxiv.org/abs/2506.09113), [1.5 pro](https://arxiv.org/abs/2512.13507) and [2.0](https://arxiv.org/abs/2604.14148) progress from video to native audio/video and richer controls; the [2.5 release](https://seed.bytedance.com/en/research/) is distinct from a full report. [SeedVR2](https://arxiv.org/abs/2506.05301) has a [ComfyUI workflow](https://github.com/Comfy-Org/docs/blob/main/tutorials/utility/seedvr2.mdx). [Seedream 4.0](https://arxiv.org/abs/2509.20427) unifies image generation, editing and composition; [Seedream 5.5](https://seed.bytedance.com/en/seedream5_5) is a distinct product source, not an architecture paper. This is externally verifiable distribution or integration, not inherited training methodology.
+[Seedance 1.0](https://arxiv.org/abs/2506.09113), [1.5 pro](https://arxiv.org/abs/2512.13507) and [2.0](https://arxiv.org/abs/2604.14148) progress from video through native audio/video to richer controls; the [2.5 release](https://seed.bytedance.com/en/research/) is a product milestone distinct from a full paper. [SeedVR2](https://arxiv.org/abs/2506.05301) has a [ComfyUI workflow](https://github.com/Comfy-Org/docs/blob/main/tutorials/utility/seedvr2.mdx). [Seedream 4.0](https://arxiv.org/abs/2509.20427) unifies generation, editing and image composition; [Seedream 5.5](https://seed.bytedance.com/en/seedream5_5) marks another product release.
 
-[Seed LiveInterpret 2.0](https://arxiv.org/abs/2507.17527), [SeedRealtime](https://seed.bytedance.com/en/seedrealtime), [full-duplex speech/expression/gesture research](https://arxiv.org/abs/2610.21452), [Seed3D 1.0](https://arxiv.org/abs/2510.19944)/[2.0](https://arxiv.org/abs/2605.13862), and [GR-3](https://arxiv.org/abs/2507.15493) are adjacent work on latency, temporal interaction, unified conditioning, world modeling or action. Their modality-specific scores do not belong on a language-model leaderboard. November 2026 [VaRL](https://arxiv.org/abs/2611.40610) is diffusion post-training research, not confirmed adoption in Seedream or Seedance products.
+External distribution and workflows are verifiable; inherited training methodology requires separate evidence.
 
-Distinguish papers from released artifacts for unified understanding and generation. The August [GenFirst paper](https://arxiv.org/abs/2608.29335) lets the generative objective shape latents first and then raises reconstruction pressure; the December 2 change is [EAR training and sampling code](https://github.com/ByteDance-Seed/GenFirst/commit/138509545c) and [model artifacts](https://huggingface.co/ByteDance-Seed/GenFirst), with separate code and noncommercial weight terms. [UniFlux](https://arxiv.org/html/2612.06439v1) is joint work with ByteDance participation, using a shared cross-modal reward for image understanding and generation. Using FLUX does not imply adoption by its original team. [NativeFOA](https://arxiv.org/abs/2612.03408), a spatial-audio collaboration, remains adjacent work.
+[Seed LiveInterpret 2.0](https://arxiv.org/abs/2507.17527), [SeedRealtime](https://seed.bytedance.com/en/seedrealtime), [full-duplex speech/expression/gesture research](https://arxiv.org/abs/2610.21452), [Seed3D 1.0](https://arxiv.org/abs/2510.19944)/[2.0](https://arxiv.org/abs/2605.13862), and [GR-3](https://arxiv.org/abs/2507.15493) cover interaction latency/temporality, unified conditioning, world models and action; keep their native-modality scores separate from language boards. November 2026 [VaRL](https://arxiv.org/abs/2611.40610) studies diffusion post-training, with Seedream or Seedance uptake unconfirmed.
 
-## 7. An acceptance sequence for model and systems teams
+For unified understanding/generation, distinguish artifacts from papers. The August [GenFirst paper](https://arxiv.org/abs/2608.29335) shapes latents using generation before increasing reconstruction pressure; December 2 brought [EAR training and sampling code](https://github.com/ByteDance-Seed/GenFirst/commit/138509545c) and [model artifacts](https://huggingface.co/ByteDance-Seed/GenFirst), with distinct code and noncommercial weight terms. [UniFlux](https://arxiv.org/html/2612.06439v1) uses shared cross-modal rewards for image understanding and generation in joint ByteDance work, with FLUX creator adoption unsupported. [NativeFOA](https://arxiv.org/abs/2612.03408) is adjacent spatial audio collaboration.
+
+## 7. Test at matched quality before planning capacity
 {: #takeaways}
 
-1. **Architecture: compare cost at matched quality before sizing hardware.** Measure FLOPs, tokens, activation memory, HBM traffic and communication with real token distributions for HiRes, ConceptMoE and MoLT. Do not convert a validation-loss token saving into online latency.
-2. **Inference: use at least four arms.** Cross original/new algorithm with original/new kernel; hold hardware, the quality gate and load fixed. Put operator time, step time and quality-qualified throughput together so the bottleneck is visible.
-3. **RL: pin the policy before comparing numerics, and change one boundary at a time.** Qualify weight encodings, log probabilities, draft gradients and backbone updates separately before changing parallelism or asynchronous refresh. For agents, include tool wait, rewards and verification. Track useful samples and successful tasks at fixed quality.
-4. **Adoption: start with the downstream source.** Distinguish architectural lineage, training implementation, serving support, benchmark integration and product distribution. The strongest evidence in this review is for specific techniques and open tooling, not an undisclosed base-model architecture.
+1. Architecture: compare HiRes, ConceptMoE and MoLT on real token distributions at equal quality, measuring FLOPs, tokens, activation memory, HBM traffic and communication before sizing hardware; verify online latency separately from validation-loss token savings.
+2. Inference: cross old/new algorithms and kernels in at least four arms at fixed load, gate and hardware; report operator/step time and qualified throughput together.
+3. RL: pin policy; test encodings, log probabilities, draft gradients and backbone updates separately, then change parallelism or asynchronous refresh one boundary at a time. Count agent tool wait, rewards and verification; track useful samples and task completion at fixed quality.
+4. Adoption: trace downstream sources for lineage, training implementation, serving, benchmark integration and distribution; strongest evidence covers specific techniques and open tooling—undisclosed base architecture still requires proof.
 
-## Appendix: downloadable research ledgers
+## Appendix: discovery and thematic ledgers
 {: #catalog}
 
-- [Official discovery records (CSV)]({{ '/assets/seed-publications-window.csv' | relative_url }}): the December 5 snapshot of in-window official records, not the later off-index checks. This is the index date rather than first publication, and it retains neighboring fields and exclusions for auditability.
-- [Thematic research index (CSV)]({{ '/assets/seed-research-core-index.csv' | relative_url }}): the main article plus additional reading, with technical group, date basis, artifact class and primary URL. It keeps in-window first disclosures distinct from historical context and product cards.
-- [Hugging Face papers](https://huggingface.co/ByteDance-Seed/papers), [GitHub organization](https://github.com/ByteDance-Seed), and [official publications](https://seed.bytedance.com/en/public_papers/) are not interchangeable indexes.
+- [Official discovery records (CSV)]({{ '/assets/seed-publications-window.csv' | relative_url }}): December 5 snapshot of in-window official index dates, including neighboring areas/exclusions for audit; off-index additions are separate, and index dates may follow publication.
+- [Thematic research index (CSV)]({{ '/assets/seed-research-core-index.csv' | relative_url }}): core and extended reading organized by topic, date basis, artifact class and primary URL, distinguishing in-window first disclosures, prior history and product cards.
+- [Hugging Face papers](https://huggingface.co/ByteDance-Seed/papers), [GitHub organization](https://github.com/ByteDance-Seed), and [official publications](https://seed.bytedance.com/en/public_papers/) cover different slices.
 
-Reproduce the collection by paging through the 15 newest-first official publication pages, deduplicating the language responses by ArticleID, converting dates to China Standard Time, and checking each core item's v1 or original artifact. There is no cross-lab citation-count leaderboard here: arXiv and venue duplicates, mentions, repositories and actual adoption are not interchangeable. Claims are limited to the evidence located.
+Reproduce by traversing the 15 newest-first official pages, deduplicating language responses via ArticleID, converting dates to China Standard Time, and checking core v1 or original artifacts. Cross-lab citation totals would mix arXiv/venue duplicates, mentions, code and adoption; the review confines claims to located evidence.

@@ -14,9 +14,12 @@ sources:
   - title: "Unit tests at the corresponding revision"
     url: "https://github.com/sgl-project/sglang/blob/419c827ef355eee022f34b843ded0e498d096e1c/test/registered/unit/managers/test_data_parallel_controller.py"
 permalink: /en/2026/11/13/sglang-session-routing-cache/
-translated_on: "2026-12-03"
-source_sha256: "a0ac9285f8b57cff23a7863c0f2f7a490179b6cbd2d6e1816dc1835cd6f4ef67"
+translated_on: '2026-12-26'
+source_sha256: 5d31d3862ee69a3b993a8b0c945488a75d5e54f605276dec6e2170c753167d24
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 ## Routing must follow the cache boundary
 
@@ -43,24 +46,24 @@ Ingress knows the engine, while reusable history resides on a particular rank. I
 
 Here rank refers to the logical domain of DP scheduling and caching. A rank need not correspond to a dedicated GPU. TP, DP attention and other settings together determine the execution topology. **For performance modeling, map cache residency and request dispatch before counting cards.**
 
-## 2. What the patch actually implements
+## 2. What the patch actually changes
 
-The proposed switch is `--load-balance-method follow_routing_key`. The OpenAI interface receives the key through the `X-SMG-Routing-Key` header, while `/generate` takes `routing_key` in the request body.
+The proposed flag is `--load-balance-method follow_routing_key`. The OpenAI interface receives the key through the `X-SMG-Routing-Key` header, while `/generate` takes `routing_key` in the request body.
 
 The pinned [controller code](https://github.com/sgl-project/sglang/blob/419c827ef355eee022f34b843ded0e498d096e1c/python/sglang/srt/managers/data_parallel_controller.py#L915-L930) applies these rules in order:
 
-1. Honor an explicitly specified external DP rank first.
-2. If the routing key maps to an active rank, keep sending requests there and update the request budget.
-3. For a new key or an inactive former rank, choose again by request-count load.
-4. Route keyless requests by request count without establishing a mapping.
+1. If an external DP rank is explicitly set, honor it immediately.
+2. If the request carries a routing key whose mapped rank is still active, keep sending it there and update the request budget.
+3. If the key is new or the old rank is inactive, pick a rank again by request-count load.
+4. Route keyless requests by request count without storing a mapping.
 
-The map holds 65,536 entries, stores hashes of the keys and refreshes the order of recent use on a hit. It neither transports KV nor indexes caches globally across ranks. Eviction or rank failure can cost cache locality on reassignment, but a request can still find an execution path.
+The backing map holds 65,536 entries, stores hashed keys, and refreshes recency on hits. It neither transports KV nor indexes caches globally across ranks. Eviction or rank failure can cost cache locality on reassignment, but a request can still find an execution path.
 
 One important detail is that **current load does not override an existing session's affinity**. The [test](https://github.com/sgl-project/sglang/blob/419c827ef355eee022f34b843ded0e498d096e1c/test/registered/unit/managers/test_data_parallel_controller.py) explicitly keeps a session on its existing rank even when that rank is the busiest. This is an understandable priority rule. It makes no claim to jointly optimize cache locality and load.
 
 ## 3. What the author's experiment shows
 
-The [PR experiment](https://github.com/sgl-project/sglang/pull/50180) used four H200s, Qwen3.6-35B-A3B-FP8, TP4/DP4 and DP attention. There were 64 concurrent sessions of eight turns each. They shared a 300-word system prompt. Each turn added 220 words, then used greedy decoding to generate 64 tokens and appended the response to the history. The figures are the author's measurements:
+The [PR experiment](https://github.com/sgl-project/sglang/pull/50180) ran on four H200s with Qwen3.6-35B-A3B-FP8, TP4/DP4, and DP attention. There were 64 concurrent sessions of eight turns each. They shared a 300-word system prompt. Each turn added 220 words, then used greedy decoding to generate 64 tokens and appended the response to the history. The figures are the author's measurements:
 
 | Policy | Cached fraction of prompt tokens, turns 2–8 | Whole-run time |
 |---|---:|---:|
@@ -70,26 +73,24 @@ The [PR experiment](https://github.com/sgl-project/sglang/pull/50180) used four 
 
 Against round robin, elapsed time fell by about 21.2%, equivalent to a run-rate ratio of about 1.27×. These numbers describe neither a 21.2% reduction in every request's latency nor a 27% increase in GPU compute capacity. Without repeated-run distributions, tail latencies and different mixes of session lengths, there is no basis for claiming a universal benefit.
 
-## 4. Why more hits do not guarantee faster responses
+## 4. Why more hits do not always mean faster responses
 
 The following is our analytical model. The PR does not supply this formula. Compare two paths for the same request:
 
-- Stay on the original rank: queue time plus remaining work after reuse of the prefix.
-- Move to a less busy rank: shorter queue time plus recomputation on a cache miss.
-
-The decision can be expressed as:
+- Stay on the original rank: queue wait plus remaining compute after reusing the prefix.
+- Move to a less busy rank: shorter queue wait plus recomputation from the cache miss.
 
 ```text
 Staying on the original rank pays off ⇔ recomputation time saved > additional queue time
 ```
 
-If the system can move KV across domains, add transfer, format conversion and synchronization costs to the right-hand side or to the alternative path. This proposal performs no such transfers. Potential gains from a fast interconnect do not count as realized gains.
+If a system supports moving KV across domains, transfer, format conversion, and synchronization costs belong on the right side or in the alternative path. This proposal performs no such transfers. Potential gains from a fast interconnect do not count as realized gains.
 
-This also explains why fewest requests may perform poorly. One cache miss on a long history can cost far more than several short requests. Request count is a proxy for cost. Even token count is imperfect because cached prefix tokens and new tokens have different costs.
+This also explains why fewest requests may perform poorly. One cache-missing request with a long history can cost far more than several short ones. Request count is a proxy for cost. Even token count is imperfect because cached prefix tokens and new tokens have different costs.
 
 Session affinity can fail too. A few long sessions can generate sustained load, other jobs can evict a rank's cache, or a session can return after a long pause. The mapping can survive after the cache has gone. **The router's memory of a session and the cache's retention of the history are independent states.**
 
-## 5. Engineering follow-up goes beyond changing a default
+## 5. What to test before rollout, and where to go next
 
 For multi-turn agents and long-context services, exercise the following matrix rather than relying solely on uniform-length chat loops:
 
@@ -103,14 +104,14 @@ For multi-turn agents and long-context services, exercise the following matrix r
 
 A more advanced architecture could treat affinity as a preference, moving only when the original rank's excess wait exceeds the estimated recompute cost. This is a direction we propose, **beyond the current patch**. It needs reliable cache residency signals, queue estimates and a stable cost model. That complexity entails maintenance and correctness costs of its own.
 
-## 6. What the red CI status means
+## 6. Reading the red CI checks
 
-A red mark in a PR description alone cannot establish that a code test failed. On the current head, the [Base](https://github.com/sgl-project/sglang/actions/runs/43306943535), [Extra](https://github.com/sgl-project/sglang/actions/runs/43306943135) and [AMD](https://github.com/sgl-project/sglang/actions/runs/43306943230) workflows failed at the `Require run-ci label (optional)` gate. Most subsequent tests were skipped, and the aggregate job failed as a consequence.
+A red mark in a PR description alone cannot establish that a code test failed. Checking the [Base](https://github.com/sgl-project/sglang/actions/runs/43306943535), [Extra](https://github.com/sgl-project/sglang/actions/runs/43306943135), and [AMD](https://github.com/sgl-project/sglang/actions/runs/43306943230) workflows for the current head shows every failure landing at the `Require run-ci label (optional)` gate. Most subsequent tests were skipped, and the aggregate job failed as a consequence.
 
-Public CI therefore **does not establish a complete pass**. Nor does it show a GPU test finding a defect in the scheduling logic. Record the author's reported local unit-test pass separately from the public tests that never ran. The performance table is also not explicitly tied to the precise head after the last force-push. We treat it as the author's experiment on the proposal, without independent performance certification of the final commit.
+Public CI therefore **does not establish a complete pass**. Nor does it show a GPU test finding a defect in the scheduling logic. Record the author's reported local unit-test pass separately from the public tests that never ran. On top of that, the performance table is not tied to the exact head after the final force-push. We treat it as the author's experiment on the proposal, without independent performance certification of the final commit.
 
 ## Final judgment
 
-The most important lesson from this small patch is a deployment question: **Do my ingress routing, internal scheduling and KV cache all use the same locality boundary?**
+The real takeaway from this small patch is one question to ask during every deployment review: **Do my ingress routing, internal scheduling, and KV cache line up on the same locality boundary?**
 
 This question applies to GPU and NPU inference alike. The public experiment used only H200s and supplies no evidence of an Ascend implementation or benefit. Identifying where state resides before choosing how to schedule it often gets closer to the bottleneck than starting with inter-device bandwidth or adding another cache layer.

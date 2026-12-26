@@ -2,7 +2,7 @@
 title: Which Older Flagship Is Qwen4-35B-A3B Closest To? Claude, GPT and DeepSeek Compared
 date: '2026-12-12T18:03:56+08:00'
 summary: Historical Qwen4-35B-A3B comparisons across MMLU-Pro, Epoch and AA, plus a scenario-based 2027 outlook for 100B–200B models.
-last_modified_at: "2026-12-12"
+last_modified_at: '2026-12-26'
 section: explainer
 label: Model evaluations
 tags:
@@ -52,11 +52,13 @@ sources:
 - title: "Snell et al.: scaling test-time compute"
   url: https://arxiv.org/abs/2408.03314
 permalink: /en/2026/12/12/qwen4-35b-a3b-historical-capability/
-translated_on: '2026-12-12'
-source_sha256: 5397a71dff31ab8c1a6694ba33690e676513fe533d71573a1843c4092dcdafac
+translated_on: '2026-12-26'
+source_sha256: df92d75cc116d29887d01acb1944e4848ab1b565da183f7b021cec4ac592eeea
+editorial_version: v2
 ---
 
-If you have a workstation and want to know which older flagship this late-2026 open-weight model might replace, my first three comparison runs would be against **Claude Opus 4.5, GPT-5.2 High and DeepSeek V4 Flash 0731 Max**. Each is useful for a different reason. On the broader Artificial Analysis (AA) historical scale, Qwen sits closer to **Opus 4.7 Max, GPT-5.4 Xhigh and DeepSeek V4 Flash 0731 Max**. DeepSeek’s 0731 release shows up in both comparisons, which makes it the strongest starting point for a direct test.
+
+If you have a workstation and want to know which older flagship this late-2026 open-weight model might replace, my first three comparison runs would be against **Claude Opus 4.5, GPT-5.2 High and DeepSeek V4 Flash 0731 Max**. Each is useful for a different reason. Switch to the broader Artificial Analysis (AA) cross-year composite scale, and the nearest neighbors move to Opus 4.7 Max, GPT-5.4 Xhigh, and DeepSeek V4 Flash 0731 Max. DeepSeek’s 0731 release shows up in both comparisons, which makes it the strongest starting point for a direct test.
 For the one-year outlook, [Section 5 gives the planning reference for 100B–200B models](#one-year-outlook): today’s **Qwen4 Max** in the base case, rather than Fable 5.2 or Astra 6.3 Max.
 
 | What you want to compare | Claude Opus | OpenAI GPT / o | DeepSeek |
@@ -69,9 +71,9 @@ The first row is a **cross-source score comparison**, not a head-to-head ranking
 
 ![Historical model releases on the AA Progress Index relative to Qwen4]({{ '/assets/en/qwen4-historical-capability.svg' | relative_url }})
 
-*Figure 1. Representative releases from the same public AA Progress Index v1 snapshot. Horizontal positions represent scores, not release time. Values are rounded. Similar scores do not imply equal cost or equal performance on each task.*
+*Figure 1. Representative releases from the AA Progress Index v1 public snapshot. Horizontal positions represent scores, not release time. Values are rounded. Similar scores do not imply equal cost or equal performance on each task.*
 
-## 1. MMLU-Pro: where does roughly 85–87% sit among the 2025 models?
+## 1. MMLU-Pro: where 85–87% sits among 2025 releases
 
 [MMLU-Pro’s creators](https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro) expanded the original MMLU’s four choices to up to ten. The test set has 12,032 questions across 14 disciplines. That makes it more useful for separating factual knowledge and short reasoning, but it does not test sustained repository work, searching for evidence or delivering an accepted result. And it is not **MMMU-Pro**, the multimodal benchmark with an extra M.
 
@@ -83,16 +85,16 @@ The first row is a **cross-source score comparison**, not a head-to-head ranking
 | Same project, preregistered second slice | Another 1,000 questions, BF16, High | 85.1% |
 | [TernaryNet, original-model baseline](https://huggingface.co/TernaryNet/T-Qwen4-35B-A3B-GGUF) | Same 1,203-question subset, two evaluation settings | 87.3% / 87.0% |
 
-Combining the two equally sized High slices gives **85.5% (1,710 / 2,000)**. The 85.1–87.3% span is a range of published observations, not a confidence interval or a full-test Xhigh score. For illustration, independent sampling of 1,000 questions at 85.5% gives a binomial standard error of roughly 1.1 percentage points. Subject mix, prompts, output caps and answer extraction can create additional systematic differences. Qwen at 85.5%, o3 at 85.3% and V3.1 at 85.1% are in the same neighborhood; a 0.2-point difference cannot decide a winner.
+Combining the two equally sized High slices yields **85.5% (1,710 / 2,000)**. The 85.1–87.3% span is a range of published observations, not a confidence interval or a full-test Xhigh score. For illustration, independent sampling of 1,000 questions at 85.5% gives a binomial standard error of roughly 1.1 percentage points. Subject mix, prompts, output caps and answer extraction can create additional systematic differences. Qwen at 85.5%, o3 at 85.3% and V3.1 at 85.1% are in the same neighborhood; a 0.2-point difference cannot decide a winner.
 
-[AA’s historical MMLU-Pro results](https://artificialanalysis.ai/evaluations/mmlu-pro) also put GPT-5 High at 87.1%, GPT-5.2 Xhigh at 87.4%, Opus 4.5 Thinking at 89.5% and V3.2 Speciale at 86.3%. Two comparisons explain why the protocol matters:
+[AA’s historical MMLU-Pro results](https://artificialanalysis.ai/evaluations/mmlu-pro) also place GPT-5 High at 87.1%, GPT-5.2 Xhigh at 87.4%, Opus 4.5 Thinking at 89.5%, and V3.2 Speciale at 86.3%. Two comparisons explain why the protocol matters:
 
 - **One model can have more than one number.** The benchmark authors’ early chain-of-thought runs put Claude 3 Opus at 68.45% and early GPT-4o at 70.91%. The [DeepSeek R1 technical table](https://github.com/deepseek-ai/DeepSeek-R1#deepseek-r1-evaluation) lists GPT-4o 0513 at 72.6%, original V3 at 75.9% and original R1 at 84.0%. These historical anchors are useful, but do not form one precise ranking.
 - **The same benchmark name can cover different subjects.** [NIST/CAISI §4.3.1](https://www.nist.gov/system/files/documents/2025/09/30/CAISI_Evaluation_of_DeepSeek_AI_Models.pdf) used 1,000 questions from six STEM subjects, putting GPT-5 at 89.8%, Opus 4 at 90.2% and V3.1 at 89.0%. Compare those results within the study, not directly against Qwen’s slices.
 
-## 2. Under one evaluator, Qwen goes beyond o3 on these exams
+## 2. Same evaluator: clearly past o3 on Epoch’s exams
 
-Both tests below come from public Epoch AI runs. GPQA Diamond has 198 graduate-level science multiple-choice questions. OTIS is **mock AIME from 2024–2025**, not official AIME 2025 or the math test on Qwen’s launch chart. The effort labels follow the evaluation records. Xhigh, High, Max and 32K do not imply the same token, time or dollar budget. Values are percentages rounded to one decimal.
+Both exams below come from Epoch AI’s public runs. GPQA Diamond covers 198 graduate-level science multiple-choice questions. OTIS is **mock AIME from 2024–2025**, not official AIME 2025 or the math test on Qwen’s launch chart. The effort labels follow the evaluation records. Xhigh, High, Max and 32K do not imply the same token, time or dollar budget. Values are percentages rounded to one decimal place.
 
 | Model and effort | GPQA Diamond | OTIS Mock AIME |
 |---|---:|---:|
@@ -112,7 +114,7 @@ Both tests below come from public Epoch AI runs. GPQA Diamond has 198 graduate-l
 
 An o3-like MMLU-Pro score does not mean an o3-like overall profile. Qwen leads o3 High by 6.2 and 12.8 percentage points here. Against GPT-5.2 High, its margins are only −0.2 and +0.6 points. Treat differences under one point as close, not proof of equivalence or statistical superiority. At Xhigh, GPT-5.2 regains a science lead of about 3.4 points. Changing effort on the same release can change which model looks closest.
 
-## 3. Which older flagship is closest overall? Two indexes give different answers
+## 3. Composite scores: AA and Epoch point to different generations
 
 [AA Progress v1](https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index) is designed for comparisons across years. It estimates question difficulty and model capability using tests accumulated by the same evaluator across different periods. A model must have results on at least four evaluations, but every pair need not have taken the same tests. I used the highest-scoring effort per release shown on the official chart and found neighbors around Qwen’s 305. This does not claim that the chart includes every historical snapshot or that effort levels are interchangeable.
 
@@ -122,23 +124,23 @@ An o3-like MMLU-Pro score does not mean an o3-like overall profile. Qwen leads o
 | OpenAI GPT / o | GPT-4o (May 2024) 165; o1 228; o3 258; GPT-5 High 271; GPT-5.2 Xhigh 295 | GPT-5.3 Codex Xhigh 301; **GPT-5.4 Xhigh 309**; GPT-5.5 Xhigh 320 | GPT-5 High 150 (interval not listed on the page); GPT-5.2 Xhigh 154.49; GPT-5.4 Xhigh 157.75 |
 | DeepSeek | Original V3 178; original R1 209; R1-0528 231; V3.2 Reasoning 264 | V4 Pro 0424 Max 292; **V4 Flash Vision Max 306**; **V4 Flash 0731 Max 308**; V4.1 Flash 1017 Max 321 | V3.2 146.24; V4 Flash 0731 Max 154.33 |
 
-Among these releases on AA, Opus 4.7 Max is **6** points higher, GPT-5.3 Codex Xhigh is **4** lower and GPT-5.4 Xhigh **4** higher (GPT-5.4 is slightly nearer using unrounded values, not enough to favor it on that basis alone). DeepSeek Vision is **1** higher and 0731 **3** higher. Those are index points, not percentage points of accuracy. [Epoch ECI](https://epoch.ai/benchmarks/eci) uses different tasks and a separate fit; its nearby references are **Opus 4.5 / GPT-5–5.2 / V4 Flash 0731**. Epoch’s published interval for Qwen is 149.34–153.30, overlapping Opus 4.5 at 150.26–153.33. Opus 4.7 Max is at 155.58–159.32. Overlap alone is not an equivalence test. My reading: **late-2025 flagships are defensible starting points for knowledge and scientific reasoning. A broader historical index puts Qwen near some 2026 releases, without making them interchangeable across tasks.**
+Among these releases on AA, Opus 4.7 Max is **6** points higher, GPT-5.3 Codex Xhigh is **4** lower and GPT-5.4 Xhigh **4** higher (GPT-5.4 is slightly nearer using unrounded values, not enough to favor it on that basis alone). DeepSeek Vision sits 1 point higher and 0731 sits 3 points higher. Those are index points, a different unit from accuracy percentage points. [Epoch ECI](https://epoch.ai/benchmarks/eci) uses a separate task mix and fit, placing Qwen near **Opus 4.5 / GPT-5–5.2 / V4 Flash 0731**. Epoch’s published interval for Qwen is 149.34–153.30, overlapping Opus 4.5 at 150.26–153.33. Opus 4.7 Max is at 155.58–159.32. Overlap alone is not an equivalence test. My reading: **late-2025 flagships are defensible starting points for knowledge and scientific reasoning. A broader historical index puts Qwen near some 2026 releases, without making them interchangeable across tasks.**
 
-AA’s modern tasks make that distinction concrete. Qwen4 Xhigh versus **V4 Flash Vision Max**: **21.2% vs 11.1%** on Terminal-Bench 4.1, and **11.1% vs 21.1%** on HLE-Diamond. The two gaps point in opposite directions, each about 10 points, despite only one point of difference on Progress. **V4.1 Flash 1017 Max** scores **32.3% and 25.3%** on those tests, ahead of Qwen on both. See AA’s pages for [Qwen4](https://artificialanalysis.ai/models/qwen4-35b-a3b), [Vision](https://artificialanalysis.ai/models/deepseek-v4-flash-vision) and [1017](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017). Under AA’s current Intelligence Index v5.0.2, Qwen’s Xhigh / High / Low / non-reasoning scores are **25 / 23 / 23 / 14**. These are not Progress scores, and should not be stitched together with older AA Intelligence Index versions.
+AA’s modern tasks make that distinction concrete. Compare Qwen4 Xhigh with V4 Flash Vision Max: 21.2% vs 11.1% on Terminal-Bench 4.1, and 11.1% vs 21.1% on HLE-Diamond. The two gaps point in opposite directions, each about 10 points, despite only one point of difference on Progress. **V4.1 Flash 1017 Max** scores **32.3% and 25.3%** on those tests, ahead of Qwen on both. See AA’s pages for [Qwen4](https://artificialanalysis.ai/models/qwen4-35b-a3b), [Vision](https://artificialanalysis.ai/models/deepseek-v4-flash-vision), and [1017](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017). Under AA’s current Intelligence Index v5.0.2, Qwen’s Xhigh / High / Low / non-reasoning scores are **25 / 23 / 23 / 14**. These are not Progress scores, and should not be stitched together with older AA Intelligence Index versions.
 
-## 4. Pick comparison models for the job you need done
+## 4. Choosing baselines when swapping models
 
-- **Knowledge, science questions and short math reasoning:** Start with **Opus 4.5, GPT-5.2 High and DeepSeek V4 Flash 0731 Max**. For multiple choice, hold questions, prompts and answer extraction fixed. Break out accuracy by subject, and track truncation and output tokens per question.
-- **Repository repair, multi-tool workflows and complex deliverables:** Do not take those historical labels as a guarantee. Give models the same tools, deadline and total spending cap. Count success by passing tests or human acceptance, then compare cost and tail latency per qualified result. Track skipped tool actions, timeouts and human handoffs separately.
+- **Knowledge, science questions, and short math reasoning:** Start against Opus 4.5, GPT-5.2 High, and DeepSeek V4 Flash 0731 Max. For multiple choice, hold questions, prompts and answer extraction fixed. Break out accuracy by subject, and track truncation and output tokens per question.
+- **Repository repair, multi-tool workflows and complex deliverables:** Do not take those historical labels as a guarantee. Give every model the same tools, time limit, and total budget cap. Count success by passing tests or human acceptance, then compare cost and tail latency per qualified result. Track skipped tool actions, timeouts and human handoffs separately.
 - **Local deployment:** The 35B / 3B name describes total and active parameters of the main language model. The card also lists **20B n-gram embedding and 2B MTP**. Fewer active parameters do not mean storing only 3B weights, and do not guarantee cheaper long tasks. Re-run tests with the quantization, reasoning effort and serving stack you will actually deploy; do not promise the BF16 or hosted scores.
 
 This article analyzes public evidence and does not rerun the closed- or open-weight models. Without a direct comparison on the same questions, effort conditions and item-level outputs, none of these analogies establish “equal intelligence.”
 
-## 5. One year out: which current model could 100B–200B match? {#one-year-outlook}
+## 5. One year out: where 100B–200B models land against today’s ladder {#one-year-outlook}
 
 **If I had to pick one model, I would benchmark the best 100B–200B general-purpose models at the end of 2027 against December 2026’s Qwen4 Max, around 43 points.** My planning range is **40–47**: Qwen4 Max is the central reference and Kimi K3.1 Pro is the upper end of the base case. An exceptional team might approach **GPT-6.1 Terra Max (51)** or even **Claude Sonnet 5.5 Max (55)**. I would not make that the delivery commitment.
 
-Freeze the comparison first: the forecast is for **December 2027**, against releases and effort settings available on **December 12, 2026**, using the same **AA Intelligence Index v5.0.2** scale. The 100B–200B limit is for **all weights in the deployed checkpoint**, including embedding, vision and MTP components carried in the deployment, not 100B–200B active parameters. This is about a few well-trained general-purpose models, not the market average or a promise that compatible weights will be published in 2027.
+Freeze the terms first: the target date is December 2027, measured against models and effort settings from December 12, 2026, all on AA Intelligence Index v5.0.2. The 100B–200B limit is for **all weights in the deployed checkpoint**, including embedding, vision and MTP components carried in the deployment, not 100B–200B active parameters. This is about a few well-trained general-purpose models, not the market average or a promise that compatible weights will be published in 2027.
 
 | End-2027 scenario | December 2026 reference | What would put it in that tier |
 |---|---|---|
@@ -159,6 +161,6 @@ Freeze the comparison first: the forecast is for **December 2027**, against rele
 
 **Transfer verifiable skills first, then improve reliability.** DeepSeek’s 32B distilled student reached 72.6% on AIME 2024 against o1-mini’s 63.6%, but scored 1691 versus 1820 in Codeforces rating and did not match the R1 teacher’s 79.8% on AIME. Some problem-solving techniques transfer, not all capabilities at once. Search, retries and regression tests can improve results when the model already has an appreciable chance of solving a task and a verifier can recognize success. Extra time alone does not solve the verification problem. [DeepSeek R1 evaluation](https://github.com/deepseek-ai/DeepSeek-R1#distilled-model-evaluation) · [Test-time compute research](https://arxiv.org/abs/2408.03314)
 
-**How to use this for planning:** For kernel optimization or short patches, use Qwen4 Max as the 2027 quality target and route hard cases to Astra. For unfamiliar repositories and open-ended work lasting hours, assess unassisted acceptance with equal tools and budgets, not how long the service can keep running. Use difficulty bands of 15/60/240 minutes of human work. For short jobs, measure correctness and speed; for long jobs, track recovery, rework, P95 completion time and cost per accepted result. If a ≤200B checkpoint reaches 51 under the same evaluator and approaches Terra’s cost and delivery rate across multiple blind task groups, revise the plan upward. **My default is to size local deployment for a Qwen4 Max tier, test an upside path toward Terra, and retain Fable/Astra as fallback.**
+For engineering plans, kernel optimization and short code patches can target Qwen4 Max quality locally in 2027 while routing tough cases to Astra. For unfamiliar repositories and open-ended work lasting hours, assess unassisted acceptance with equal tools and budgets, not how long the service can keep running. Use difficulty bands of 15/60/240 minutes of human work. For short jobs, measure correctness and speed; for long jobs, track recovery, rework, P95 completion time and cost per accepted result. If a ≤200B checkpoint reaches 51 under the same evaluator and approaches Terra’s cost and delivery rate across multiple blind task groups, revise the plan upward. **My default is to size local deployment for a Qwen4 Max tier, test an upside path toward Terra, and retain Fable/Astra as fallback.**
 
 These are forward scenarios, not training announcements, 2027 measurements or inferences of undisclosed parameter counts. Equal composite scores do not establish equal multimodal capability, inference cost or Persistent-style reliability on long tasks.

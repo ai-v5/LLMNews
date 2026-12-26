@@ -16,15 +16,18 @@ sources:
     url: "https://arxiv.org/html/2605.01938v1"
   - title: "SC26 Grace Hopper study schedule"
     url: "https://sc26.conference-program.com/presentation/?id=pap448&sess=sess227"
-translated_on: "2026-12-03"
-source_sha256: "a3dc4f203c928176253600cb3f4d24967c11cdf551e5cf28682fb35f0be73235"
+translated_on: '2026-12-26'
+source_sha256: b55ea562eb864bae8e91ff3c31cddcaab11d74ee0a62065df330f321eb4ffd4e
+editorial_version: v2
+last_modified_at: '2026-12-26'
 ---
+
 
 **PHANTOM uses the upcoming training phase to decide GPU frequency.** Its strongest two-node result consumed 20% less GPU energy while taking about 1% longer to finish the same short training run. That result does not establish gains for a thousand-GPU MoE or a 20% drop in power-rail current spikes.
 
 Sources were checked through 05:40 Beijing time on November 20. The PHANTOM technical presentation at SC26 was scheduled for **November 19 at 10:30 Chicago CST, 16:30 UTC, or November 20 at 00:30 Beijing time**. We used the authors' public paper and conference abstract. We did not watch the registration-restricted recording. The presentation date is distinct from the paper's original online publication. [Official schedule](https://sc26.conference-program.com/presentation/?id=pap117&sess=sess227)
 
-Our [article on workload current from FinFETs to GPUs and NPUs]({{ '/en/2026/11/20/gpu-npu-workload-current-from-finfet/' | relative_url }}) explained the physical sources of power. Here the question is how observable training phases can guide a control policy with explicit costs and acceptance criteria.
+Our [article on workload current from FinFETs to GPUs and NPUs]({{ '/en/2026/11/20/gpu-npu-workload-current-from-finfet/' | relative_url }}) explained the physical sources of power. Here we take the next step: turning observable training phases into a control policy with explicit costs and pass criteria.
 
 ## 1. Core frequency is the control input
 
@@ -52,7 +55,7 @@ The authors report about 11.0/30.1 ms p50/p99 from decision to completed clock t
 
 The experiment used **8 or 16 H20s, DeepSpeed ZeRO-3 data parallelism, and gradient checkpointing** with dense 1.3B and 6.7B DeepSeek-Coder-family models. The paper specifies batch 128, sequence length 4096, and 50 pretraining steps. It tested neither DS-V3 nor a long run to convergence.
 
-The values in [Table III](https://rocky-lq.github.io/files/sc26_phantom.pdf) normalize PHANTOM against each setup's default hardware DVFS. Lower is better in every column. GPU counts have separate baselines, so the rows do not yield scaling efficiency.
+The table below follows [Table III](https://rocky-lq.github.io/files/sc26_phantom.pdf), normalizing PHANTOM to each setup's default hardware DVFS. Lower is better in every column. GPU counts have separate baselines, so the rows do not yield scaling efficiency.
 
 | Experiment | Time T | GPU energy E | NPSR | EDP | Mean power change derived from E/T |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -65,31 +68,31 @@ We recomputed the last column from rounded table entries. It is not an additiona
 
 The abstract's 15%–16% energy reduction and 10%–11% EDP improvement cover the single-node results. Across all rows, **energy fell 15%–20%, time rose 1%–6%, and EDP improved about 10%–19%**. Keep these scopes separate and avoid combining the best energy and time values from different configurations.
 
-Baseline choice matters too. Table III's energy-first EngOpt saves more energy than PHANTOM in some cases at greater cost in time. On single-node 1.3B, EngOpt used 0.82 times the energy but took 1.33 times the time, yielding EDP 1.09. PHANTOM offers a trade-off across metrics.
+Baseline choice matters too. In Table III, the energy-first policy EngOpt actually uses less energy than PHANTOM in some configs, at a steep runtime penalty. On single-node 1.3B, EngOpt used 0.82 times the energy but took 1.33 times the time, yielding EDP 1.09. PHANTOM offers a trade-off across metrics.
 
 **Engineering interpretation.** For equal completed work and a fractional increase δ in time, saving energy requires a mean power ratio below `1/(1+δ)`. Improving EDP requires a ratio below `1/(1+δ)²`. This simple budget can screen frequency settings before a full training experiment. Time-to-quality needs separate measurement. Fifty steps do not establish total energy to reach the same target quality.
 
 ## 3. What does NPSR actually smooth?
 
-For each GPU, the paper takes the mean absolute difference between successive telemetry power samples and divides by mean power:
+For each GPU, the paper averages the absolute difference between consecutive telemetry power samples, then divides by mean power:
 
 ```text
 NPSR_g = mean(|P_g[k] − P_g[k−1]|) / mean(P_g[k])
 ```
 
-It then aggregates across GPUs and normalizes against the default policy. This describes **power fluctuations visible through that sampling chain**. Its units are not amperes per second, and the calculation does not divide by the time interval to obtain a physical slope. Sampling interval, sensor averaging window, and update rate can all change the metric. [Full paper §V-A](https://rocky-lq.github.io/files/sc26_phantom.pdf)
+It then aggregates across GPUs and normalizes to the default policy. This describes **power fluctuations visible through that sampling chain**. Its units are not amperes per second, and the calculation does not divide by the time interval to obtain a physical slope. Sampling interval, sensor averaging window, and update rate can all change the metric. [Full paper §V-A](https://rocky-lq.github.io/files/sc26_phantom.pdf)
 
 A 12% NPSR reduction supports smoother samples under the same telemetry method. It does not directly establish any of the following:
 
-- A 12% reduction in peak core-rail current or voltage droop.
-- A 12% reduction in rack AC input power ramp.
+- A 12% drop in peak core-rail current or voltage droop;
+- A 12% drop in rack AC input power ramp;
 - A 12% reduction in regulator failures or training failures.
 
-Rack power is `P_rack(t)=ΣP_g(t)+other loads`. GPUs with similar local variation can produce very different total waveforms depending on whether rises and falls align. **Aggregating per-GPU NPSR cannot recover cross-GPU phase relationships.** Supernode planning therefore requires additional synchronized measurements.
+Rack power follows `P_rack(t)=ΣP_g(t)+other loads`. GPUs with matching local variation can produce very different rack waveforms depending on whether their swings line up in phase or offset each other. Aggregating per-GPU NPSR discards cross-GPU phase relationships, so moving from single-card control to supernode power planning calls for synchronized multi-GPU sampling.
 
-The authors acknowledge that they did not independently calibrate the H20 power sensor's update period, averaging window, or frequency response. They validated up to two nodes, leaving longer training and other parallelism strategies for later. A software read every 50 ms does not establish a physical power sensor with matching temporal bandwidth.
+The authors state their limits plainly: they did not independently calibrate the H20 power sensor's update period, averaging window, or frequency response, and testing stops at two nodes, leaving longer runs and other parallelism schemes for later work. A software read every 50 ms sets the polling schedule; the physical sensor's real bandwidth still needs calibration.
 
-## 4. GH200 evidence: a different measurement boundary can change the conclusion
+## 4. GH200 evidence: shift the meter boundary and the picture moves
 
 Another [Grace Hopper cross-layer energy study](https://arxiv.org/html/2605.01938v1) presented at the conference illustrates this point. Its v1 first appeared May 3. The November 19 presentation prompted this reread. The study reads GPU power and the input power of the wider GH200 module. The module includes CPU, GPU, memory, and interconnect. Adding module and GPU values would double-count energy, and their difference cannot be labeled CPU power.
 
@@ -97,7 +100,7 @@ For 72B activation asynchronous offload, comparing A7→A9, rounded labels in Fi
 
 This is independent evidence, outside a PHANTOM replication. Its “node energy” uses module sensors, not a data center wall meter. GPU mean watts alone miss offload, CPU/memory activity, and elapsed time. Other optimizer-offload comparisons also change local batch size. Check workload equivalence before interpreting them as equal-work energy savings.
 
-## 5. Which experiments should precede transfer to MoE, H-FSDP, or NPUs?
+## 5. Experiments I would run before moving to MoE, H-FSDP, or NPUs
 
 The following checks are our proposed experiments. The paper has not performed them or provided immediately usable frequency settings for these targets.
 
@@ -112,7 +115,7 @@ The following checks are our proposed experiments. The paper has not performed t
 
 For **EP**, check whether lower clocks delay dispatch/combine or the slowest expert. For **CP**, separate attention from overlapping KV communication. For **H-FSDP**, check whether parameter prefetch and compute still hide each other. Identical phase names do not guarantee an identical critical path. Dynamic sequences, imbalanced workloads, and different communication topologies weaken the premise that the next iteration resembles the previous one.
 
-Keep at least four groups: default policy, fixed frequency, phase-only rules, and predictive control. Verify telemetry and control interfaces in an approved test environment before gradually enabling frequency changes. Compare energy and longest step at equal work, beyond a short smooth waveform favored by the controller.
+Keep at least four arms in the trial: default policy, fixed clock, phase-only rules, and predictive control. Verify telemetry and control interfaces in an approved test environment before gradually enabling frequency changes. Compare energy and longest step at equal work, beyond a short smooth waveform favored by the controller.
 
 For NPUs, the transferable idea is phase semantics plus short-term prediction and constrained optimization. The H20 frequency table, 20% gain, and sensor time constants need new evidence. Prediction alone can help identify phases whose frequency changes leave the critical path unaffected before deciding whether to close the loop.
 
