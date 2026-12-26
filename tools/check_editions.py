@@ -84,6 +84,8 @@ class PageLinks(HTMLParser):
         self.anchors = set()
         self.listing = []
         self.switches = []
+        self.version_options = []
+        self.robots = []
         self.images = set()
         self.body_structure = Counter()
         self.body_refs = Counter()
@@ -107,6 +109,8 @@ class PageLinks(HTMLParser):
                 self.body_refs[(tag, attrs.get("src", "") if tag == "img" else href)] += 1
         if tag == "html":
             self.language = attrs.get("lang")
+        elif tag == "meta" and attrs.get("name") == "robots":
+            self.robots.append(attrs.get("content", ""))
         elif tag == "link" and attrs.get("rel") == "canonical":
             self.canonicals.append(href)
         elif tag == "link" and attrs.get("hreflang") and attrs.get("rel") == "alternate":
@@ -119,6 +123,8 @@ class PageLinks(HTMLParser):
                 self.listing.append(href)
             if "language-switch" in classes:
                 self.switches.append(href)
+            if "version-option" in classes:
+                self.version_options.append((href, attrs.get("aria-current")))
         elif tag == "img":
             self.images.add(attrs.get("src", ""))
 
@@ -259,6 +265,89 @@ def check_build(site, articles):
     return errors
 
 
+def check_versions(articles, site=None):
+    """Check optional editorial alternatives outside the canonical post collections."""
+    registry = DOCS / "_data" / "article_versions.yml"
+    if not registry.exists():
+        return []
+    roots = yaml.safe_load(registry.read_text(encoding="utf-8")) or []
+    errors = []
+    originals = {}
+    for name, path in article_paths(DOCS / "_posts").items():
+        front, _ = read_article(path)
+        stamp, slug = name[:10], Path(name).stem[11:]
+        originals[front.get("permalink", f"/{stamp.replace('-', '/')}/{slug}/")] = name
+    if not isinstance(roots, list) or any(not isinstance(r, str) for r in roots):
+        return ["article_versions.yml: expected a list of Chinese canonical routes"]
+    if len(set(roots)) != len(roots):
+        errors.append("article_versions.yml: duplicate routes")
+    config = yaml.safe_load((DOCS / "_config.yml").read_text(encoding="utf-8"))
+    base, origin = config["baseurl"].rstrip("/"), config["url"].rstrip("/")
+    expected_paths = set()
+    for zh in roots:
+        if zh not in articles or zh not in originals:
+            errors.append(f"{zh}: unknown versioned article")
+            continue
+        en = articles[zh]
+        name = originals[zh]
+        variants = {}
+        for lang, directory, source, other in (("zh-CN", "zh", zh, en), ("en", "en", en, zh)):
+            path = DOCS / "versions" / directory / name
+            expected_paths.add(path)
+            if not path.is_file():
+                errors.append(f"{source}: missing v2 source")
+                continue
+            front, body = read_article(path)
+            variants[lang] = path, front, body
+            orig, _ = read_article(DOCS / ("_posts" if directory == "zh" else "_en_posts") / name)
+            route = source + "v2/"
+            if (front.get("permalink") != route or front.get("version_of") != source
+                    or front.get("alternate") != other + "v2/" or front.get("lang") != lang
+                    or front.get("layout") != "post"):
+                errors.append(f"{route}: incorrect version or language metadata")
+            for key in ("date", "section", "demo", "sources"):
+                if front.get(key) != orig.get(key):
+                    errors.append(f"{route}: {key} differs from v1")
+            if not body or not front.get("title") or not front.get("summary"):
+                errors.append(f"{route}: missing editorial content")
+            if site:
+                for view, current in ((source, "v1"), (route, "v2")):
+                    built = page_file(site, view)
+                    if not built.is_file():
+                        errors.append(f"{view}: missing rendered version")
+                        continue
+                    page = PageLinks(built)
+                    expected_options = [(base + source, "page" if current == "v1" else None),
+                                        (base + route, "page" if current == "v2" else None)]
+                    expected_switch = base + other + ("v2/" if current == "v2" else "")
+                    if page.version_options != expected_options or page.switches != [expected_switch]:
+                        errors.append(f"{view}: incorrect version navigation or language switch")
+                    if current == "v2":
+                        if (page.language != lang or page.canonicals != [origin + base + source]
+                                or page.robots != ["noindex,follow"] or page.alternates):
+                            errors.append(f"{view}: v2 must be non-indexed with canonical v1")
+                        if lang == "en":
+                            errors.extend(check_internal_targets(page, site, view, other + "v2/",
+                                                                 origin, base, {base + x for x in articles}))
+        if len(variants) == 2:
+            zpath, _, _ = variants["zh-CN"]
+            _, efront, _ = variants["en"]
+            if efront.get("source_sha256") != source_hash(zpath):
+                errors.append(f"{en}v2/: review the translation against the current Chinese v2")
+            if site and all(page_file(site, r + "v2/").is_file() for r in (zh, en)):
+                errors.extend(check_article_body(site, zh + "v2/", en + "v2/",
+                                                PageLinks(page_file(site, zh + "v2/")),
+                                                PageLinks(page_file(site, en + "v2/")), origin, base))
+    actual_paths = set((DOCS / "versions").glob("*/*.md"))
+    if actual_paths != expected_paths:
+        errors.append("versions/: missing or unregistered v2 source files")
+    if site:
+        sitemap = [el.text for el in ET.parse(site / "sitemap.xml").findall("./{*}url/{*}loc")]
+        if any(origin + base + r + "v2/" in sitemap for z in roots for r in (z, articles.get(z, z))):
+            errors.append("sitemap.xml: v2 editorial alternatives must stay out of the index")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, help="also verify the rendered Jekyll output")
@@ -268,6 +357,7 @@ def main():
         print(source_hash(DOCS / "_posts" / Path(args.source_hash).name))
         return 0
     articles, errors = check_sources()
+    errors.extend(check_versions(articles, args.site))
     if args.site:
         errors.extend(check_build(args.site, articles))
     if errors:

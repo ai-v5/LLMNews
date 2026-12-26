@@ -1,5 +1,11 @@
 {% assign language = page.lang | default: 'zh-CN' %}{% assign ui = site.data.ui[language] %}
 {% assign alternate = page.alternate %}
+{% assign version_root = page.version_of | default: page.url %}
+{% assign version_key = version_root %}
+{% if language == 'en' %}{% assign version_key = version_root | remove_first: '/en' %}{% endif %}
+{% assign has_versions = false %}
+{% if site.data.article_versions contains version_key %}{% assign has_versions = true %}{% endif %}
+{% assign canonical = page.version_of | default: page.url %}
 {% if page.collection == 'posts' %}
   {% assign candidate = page.url | prepend: '/en' %}
   {% assign translation = site.en_posts | where: 'url', candidate | first %}
@@ -22,8 +28,9 @@
   {% if page.title %}<title>{{ page.title | escape }} · {{ site.title | escape }}</title>{% else %}<title>{{ site.title | escape }} · {{ ui.home_title }}</title>{% endif %}
   <meta name="description" content="{{ page.summary | default: ui.description | escape }}">
   <meta name="theme-color" content="#f5f3ed">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  {% if alternate %}
+  <link rel="canonical" href="{{ canonical | absolute_url }}">
+  {% if page.version_of %}<meta name="robots" content="noindex,follow">{% endif %}
+  {% if alternate and page.version_of == nil %}
   <link rel="alternate" hreflang="{{ language }}" href="{{ page.url | absolute_url }}">
   <link rel="alternate" hreflang="{{ other_language }}" href="{{ alternate | absolute_url }}">
   {% endif %}
@@ -45,6 +52,12 @@
         <a href="{{ ui.home | relative_url }}?section=weekly" data-nav-section="weekly">{{ ui.sections.weekly }}</a>
         <a href="{{ ui.home | relative_url }}?section=explainer" data-nav-section="explainer">{{ ui.sections.explainer }}</a>
         {% if alternate %}<a class="language-switch" lang="{{ other_language }}" hreflang="{{ other_language }}" href="{{ alternate | relative_url }}">{{ switch_label }}</a>{% endif %}
+        {% if has_versions %}
+        <span class="version-switch" role="group" aria-label="{% if language == 'en' %}Editorial version{% else %}文章版本{% endif %}">
+          <a class="version-option" href="{{ version_root | relative_url }}"{% unless page.version_of %} aria-current="page"{% endunless %}>v1</a>
+          <a class="version-option" href="{{ version_root | append: 'v2/' | relative_url }}"{% if page.version_of %} aria-current="page"{% endif %}>v2</a>
+        </span>
+        {% endif %}
       </div>
     </nav>
   </header>
