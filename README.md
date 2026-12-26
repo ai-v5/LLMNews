@@ -67,6 +67,12 @@ python tools/check_editions.py
 
 中文订阅保留在 `/LLMNews/feed.xml`，英文订阅位于 `/LLMNews/en/feed.xml`。两种语言的首页和订阅都按原稿日期排列。英文文章页另外标出英文版日期。
 
+## 编辑版本对照（试验）
+
+需要同时展示原稿 v1 和改写稿 v2 时，不覆盖原中英文文章，也不把 v2 当作一篇新新闻。将同名 v2 文件放在 `docs/versions/zh/` 和 `docs/versions/en/`，指定 `layout: post`、`lang`、原文章的 `version_of`、追加 `v2/` 的 `permalink` 和另一语言 v2 的 `alternate`。保留原日期、栏目、来源信息，英文 v2 的原文指纹取中文 v2；在 `docs/_data/article_versions.yml` 登记原中文文章路径。导航会显示 v1 / v2，并在切换语言时保留版本。v2 保留独立阅读地址，同时 canonical 指向 v1、标记 noindex，不重复进入首页、RSS 和站点地图。
+
+运行 `python tools/check_editions.py`（CI 还验证四个页面的实际版本、语言导航与索引设置）。试验之外的文章仍按原发布流程处理。
+
 ## 托管与交互边界
 
 GitHub Pages 提供静态文件托管：Jekyll 在发布时把 Markdown 生成 HTML，读者访问时不运行服务端代码。首页的搜索和筛选由浏览器对已发布文章执行；RSS 提供订阅。新增文章要提交并等待重新发布，不能通过网页直接写入服务器。
