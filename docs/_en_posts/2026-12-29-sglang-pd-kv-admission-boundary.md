@@ -5,7 +5,8 @@ summary: "A public SGLang reproduction traces a 300-second queue stall to duplic
 section: explainer
 label: "Inference Systems"
 tags: [SGLang, PD disaggregation, KV cache, Scheduling]
-demo: falsesources:
+demo: false
+sources:
   - title: "SGLang issue #62240"
     url: "https://github.com/sgl-project/sglang/issues/62240"editorial_version: v2
 permalink: /en/2026/12/29/sglang-pd-kv-admission-boundary/
@@ -49,4 +50,5 @@ Issue #62240 opened on December 27, 2026. The pool is 8,192 tokens and the trigg
 The environment is lmsysorg/sglang:v1.0.1, NVIDIA L4 (23,034 MiB), driver 580.178.04, one GPU, Mooncake TCP and Qwen3-0.6B. Prefill and Decode use ports 30000 and 30001; the router uses 8000; static memory fractions are 0.35 and 0.65. The proposed formula is min(reserve, max_new_tokens - len(output_ids)).
 
 Source: [SGLang issue #62240](https://github.com/sgl-project/sglang/issues/62240).
+
 

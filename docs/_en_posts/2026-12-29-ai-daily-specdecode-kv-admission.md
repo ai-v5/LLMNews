@@ -5,7 +5,8 @@ summary: "Public vLLM and SGLang updates on speculative decoding, H20 cluster li
 section: daily
 label: "AI News"
 tags: [Inference, Speculative decoding, KV cache, Multimodal, vLLM, SGLang]
-demo: falsesources:
+demo: false
+sources:
   - title: "vLLM Muse streaming parser"
     url: "https://github.com/vllm-project/vllm/pull/78333"
   - title: "vLLM adaptive verification profiling"
@@ -73,4 +74,5 @@ Source: [SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/6
 ## The engineering read
 
 Acceptance tests should include token-pool boundaries, P99 latency, probe curves, tenant cache isolation, SM/CTA limits and recovery paths. Average tok/s alone hides the conditions that can stall a service.
+
 
