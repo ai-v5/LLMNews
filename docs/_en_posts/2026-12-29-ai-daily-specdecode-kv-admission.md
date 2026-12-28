@@ -5,8 +5,21 @@ summary: "Public vLLM and SGLang updates on speculative decoding, H20 cluster li
 section: daily
 label: "AI News"
 tags: [Inference, Speculative decoding, KV cache, Multimodal, vLLM, SGLang]
-demo: false
-editorial_version: v2
+demo: falsesources:
+  - title: "vLLM Muse streaming parser"
+    url: "https://github.com/vllm-project/vllm/pull/78333"
+  - title: "vLLM adaptive verification profiling"
+    url: "https://github.com/vllm-project/vllm/pull/78332"
+  - title: "vLLM DFlash-2 Tree-16"
+    url: "https://github.com/vllm-project/vllm/pull/78331"
+  - title: "vLLM grammar cache salt"
+    url: "https://github.com/vllm-project/vllm/pull/78329"
+  - title: "vLLM GLM-5.3-Flash on H20"
+    url: "https://github.com/vllm-project/vllm/pull/78328"
+  - title: "SGLang PD KV admission"
+    url: "https://github.com/sgl-project/sglang/issues/62240"
+  - title: "SGLang inline MP4 input"
+    url: "https://github.com/sgl-project/sglang/issues/62420"editorial_version: v2
 permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/
 translated_on: "2026-12-29"
 ---
@@ -60,3 +73,4 @@ Source: [SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/6
 ## The engineering read
 
 Acceptance tests should include token-pool boundaries, P99 latency, probe curves, tenant cache isolation, SM/CTA limits and recovery paths. Average tok/s alone hides the conditions that can stall a service.
+
