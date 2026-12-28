@@ -20,7 +20,8 @@ sources:
   - title: "SGLang PD KV admission"
     url: "https://github.com/sgl-project/sglang/issues/62240"
   - title: "SGLang inline MP4 input"
-    url: "https://github.com/sgl-project/sglang/issues/62420"`neditorial_version: v2
+    url: "https://github.com/sgl-project/sglang/issues/62420"
+editorial_version: v2
 permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/
 translated_on: "2026-12-29"
 ---
@@ -74,6 +75,7 @@ Source: [SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/6
 ## The engineering read
 
 Acceptance tests should include token-pool boundaries, P99 latency, probe curves, tenant cache isolation, SM/CTA limits and recovery paths. Average tok/s alone hides the conditions that can stall a service.
+
 
 
 
