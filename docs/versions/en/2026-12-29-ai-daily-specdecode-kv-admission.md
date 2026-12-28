@@ -28,8 +28,6 @@ permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/v1/
 alternate: /2026/12/29/ai-daily-specdecode-kv-admission/v1/
 translated_on: "2026-12-29"
 source_sha256: "67672c31faaa9ecfcf6fcf563ffaaed0bd2930a237ce4ff9a8d453aeda481df5"
-permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/
-translated_on: "2026-12-29"
 ---
 
 The latest inference work is moving toward edge conditions rather than average throughput. The cutoff is December 29 at 05:35 Beijing time; figures come from public PRs and issues, and we did not rerun hardware.
@@ -85,4 +83,8 @@ Acceptance tests should include token-pool boundaries, P99 latency, probe curves
 
 
 
+
+
+
+This preserved v1 edition keeps the original measurement notes for comparison with the v2 editorial rewrite.
 

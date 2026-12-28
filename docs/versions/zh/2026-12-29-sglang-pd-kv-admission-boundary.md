@@ -55,3 +55,7 @@ Issue 于 2026 年 12 月 27 日打开；Decode pool 是 8,192 tokens，触发�
 
 复现使用 lmsysorg/sglang:v1.0.1、NVIDIA L4（23,034 MiB）、driver 580.178.04、一个 GPU、Mooncake TCP、Qwen3-0.6B；Prefill/Decode 端口为 30000/30001，router 端口为 8000，静态显存比例为 0.35/0.65。公开修复式是 min(reserve, max_new_tokens - len(output_ids))。
 
+
+
+此 v1 保留原始测量说明，供 v2 编辑稿对照。
+

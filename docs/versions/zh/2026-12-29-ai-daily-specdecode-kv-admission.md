@@ -89,3 +89,7 @@ SGLang #62420 提议把 inline MP4 统一接入 Chat Completions、Messages 和 
 
 部署验收要把 token pool 临界值、P99、探测曲线、缓存租户隔离、SM/CTA 约束和失败恢复一起测。只看平均 tok/s，会把这些真正能让服务卡死的条件藏掉。
 
+
+
+此 v1 保留原始测量说明，供 v2 编辑稿对照。
+

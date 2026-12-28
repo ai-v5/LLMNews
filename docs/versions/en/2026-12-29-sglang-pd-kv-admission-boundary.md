@@ -16,8 +16,6 @@ permalink: /en/2026/12/29/sglang-pd-kv-admission-boundary/v1/
 alternate: /2026/12/29/sglang-pd-kv-admission-boundary/v1/
 translated_on: "2026-12-29"
 source_sha256: "fe51f77f5b0c3306ad21449867b3268fd7feff089380020c214d2cfc086b5e97"
-permalink: /en/2026/12/29/sglang-pd-kv-admission-boundary/
-translated_on: "2026-12-29"
 ---
 
 SGLang's failure turns one scheduling detail into a queue-wide incident: with an 8,192-token Decode KV pool, a 7,800-token prompt makes later short requests wait 298 seconds. The fault is admission accounting, not GPU compute or networking.
@@ -61,4 +59,8 @@ Source: [SGLang issue #62240](https://github.com/sgl-project/sglang/issues/62240
 
 
 
+
+
+
+This preserved v1 edition keeps the original measurement notes for comparison with the v2 editorial rewrite.
 
