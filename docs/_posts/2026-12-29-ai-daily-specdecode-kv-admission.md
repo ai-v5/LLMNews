@@ -88,6 +88,8 @@ SGLang #62420 提议把 inline MP4 统一接入 Chat Completions、Messages 和 
 来源：[SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/62420)。
 
 从工程视角看，今天的共同主题不是再堆一个峰值数字，而是让测量、隔离和准入在边界上仍然可解释。
+本篇同时保留 v1 与 v2 两个版本，方便读者逐项核对来源、数字和判断。
+
 ## 一句话判断
 
 部署验收要把 token pool 临界值、P99、探测曲线、缓存租户隔离、SM/CTA 约束和失败恢复一起测。只看平均 tok/s，会把这些真正能让服务卡死的条件藏掉。
