@@ -22,7 +22,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/30/ai-daily-state-movement/
 translated_on: "2026-12-30"
-source_sha256: "17e351f6745ccba3c665d63b8cb798b7b6c4d9b50901adb8c53a75a09e40ffa9"
+source_sha256: "c008866defd07625fc0a05990ac682c9e75c3cb402aca1ddd997add9417594ee"
 ---
 The last 24 hours centered on state movement: when VRAM may be reused, whether long prompts can skip draft work, and whether P/D can carry different KV formats. Cutoff: December 30, 2026, 05:35 Beijing time; figures come from public PRs and issues.
 
