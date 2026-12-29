@@ -14,7 +14,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/30/nixl-vram-lifetime/
 translated_on: "2026-12-30"
-source_sha256: "a5e1bb5c1fa528ed620d7f6712a986c0d5f33d7d416e515ea67fe06f5513bffd"
+source_sha256: "9e9967be89c282e6928cac521ffd64f850124f1b273050531a1e81feef438364"
 ---
 NIXL turned a timeout into a data-integrity incident. An unfinished RDMA READ was abandoned, the receive arena returned to PyTorch, and the next allocation reused its address. The old transfer overwrote **128 MiB**, or **134,217,728 / 134,217,728 bytes (100%)**, in the public reproduction.
 
