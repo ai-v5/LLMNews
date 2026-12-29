@@ -5,6 +5,7 @@ summary: "The public reproduction shows the arena returning to the allocator bef
 section: explainer
 label: "Inference Systems"
 tags: [vLLM, NIXL, RDMA, VRAM, Weight Transfer]
+demo: false
 sources:
   - title: "vLLM issue #78793"
     url: "https://github.com/vllm-project/vllm/issues/78793"
@@ -13,7 +14,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/30/nixl-vram-lifetime/
 translated_on: "2026-12-30"
-source_sha256: "824767eeffc72fecde417381a4f1ca0789fb85943076fc2e8d7629d606277cbf"
+source_sha256: "6929d3d469bd8a53fea6f6bc07708e2f3390e782d9292ad78cf63d18bbe3fd10"
 ---
 NIXL turned a timeout into a data-integrity incident. An unfinished RDMA READ was abandoned, the receive arena returned to PyTorch, and the next allocation reused its address. The old transfer overwrote **128 MiB**, or **134,217,728 / 134,217,728 bytes (100%)**, in the public reproduction.
 
