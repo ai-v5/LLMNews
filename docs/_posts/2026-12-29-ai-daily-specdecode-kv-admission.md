@@ -32,6 +32,7 @@ vLLM PR #78333 让 Python 版 Muse / Muse Glimmer 不必等完整 invoke 块结�
 
 测试覆盖 9 个 turn 的切分、逐字符扫描、频道隔离，以及 17,945 字符报告产生的 3,719 个 delta。非流式结果不变，改善的是交互路径，不是模型算力。
 
+工程上，首个工具增量更早到达，意味着客户端可以更早开始准备下一步动作；它并没有减少模型生成的工作量，也不应被当成吞吐提升。
 来源：[vLLM Muse streaming parser](https://github.com/vllm-project/vllm/pull/78333)。
 
 ## 2. Adaptive verification 先把测量做对
@@ -40,6 +41,7 @@ PR #78332 修补了 speculative decoding 启动探测中的几类状态污染：
 
 Qwen3.6-35B-A3B 的公开异常是 verify_curve 在 N=1..256 只由 2.44 ms 走到 3.54 ms，却在 256→384 形成 3.2× 假悬崖。PR 仍 open，数字说明的是测量风险，不是新的线上加速结果。
 
+这类修补的价值在于把探测曲线变成可信的测量对象。只有先排除缓存别名和状态残留，后续的接受率或延迟比较才有意义。
 来源：[vLLM adaptive verification profiling](https://github.com/vllm-project/vllm/pull/78332)。
 
 ## 3. DFlash-2 用 Tree-16 扩大候选覆盖
@@ -48,6 +50,7 @@ vLLM 新增可选 dflash2_selector=tree：beta0=0.5、beta_deep=0.5、tau=1.5 �
 
 默认仍是线性链，树模式需要显式打开。PR 没有给出接受率或 TPOT，所以它是验证路径更新，不是已量化的端到端收益。
 
+树形候选的实际收益取决于候选质量、验证成本和调度开销。当前公开材料只说明实现路径，不能据此推导服务端加速比例。
 来源：[vLLM DFlash-2 Tree-16](https://github.com/vllm-project/vllm/pull/78331)。
 
 ## 4. Tenant boundaries move into the grammar cache key
@@ -56,6 +59,7 @@ PR #78329 用 cache_salt 隔离编译后的 structured-output grammar。租户 B
 
 作者测得 25-field JSON schema 在 Python 3.12、gpt2 tokenizer 下，miss 约 8 ms，hit 约 0.01–0.04 ms。代价是每个 salt 都要各编译一次。
 
+这是一项隔离与性能之间的取舍：缓存命中少了，但租户之间不会因为共享编译结果而互相影响。多租户服务应把编译次数和缓存占用一起纳入容量规划。
 来源：[vLLM grammar cache salt](https://github.com/vllm-project/vllm/pull/78329)。
 
 ## 5. H20 的 78 个 SM 不够跑现有 cluster stage
@@ -64,6 +68,7 @@ PR #78328 发现 H20 在 v0.36.0 的 TP8+MTP、小于等于 64 token CUDA graph 
 
 方案是：SM90 且少于 114 SM 时，把 boundary、dsa_indexer 退回 stock；H100 PCIe 的 114 SM 和 H100/H200 SXM 的 132 SM 保持专用阶段。CPU 单测为 2 passed，但 8×H20 服务没有重跑，PR 还是 draft。
 
+这里暴露的是硬件资源约束与内核假设之间的错位。回退到通用内核可以保住可运行性，但是否牺牲延迟和吞吐，仍需服务级复测。
 来源：[vLLM GLM-5.3-Flash on H20](https://github.com/vllm-project/vllm/pull/78328)。
 
 ## 6. PD KV 池的一个边界值能拖住整条队列
@@ -72,14 +77,17 @@ SGLang issue #62240 在 8,192-token Decode pool 上复现了这个问题：7,600
 
 公开根因是 admission 同时预留 prompt 和完整 512-token reserve，而 intake 已按 max_new_tokens 调整过输出空间。建议把 reserve 限制到 min(reserve, max_new_tokens - len(output_ids))；目前这是 issue 中的修复方案，不是主线已合入事实。
 
+这个案例提醒我们，准入逻辑本身就是性能关键路径。一个看似保守的预留策略，可能把单请求边界问题放大成全局队首阻塞。
 来源：[SGLang PD KV admission](https://github.com/sgl-project/sglang/issues/62240)。
 
 ## 7. inline MP4 还在需求阶段
 
 SGLang #62420 提议把 inline MP4 统一接入 Chat Completions、Messages 和 Responses。它是 12 月 28 日新开的 feature issue，尚无实现、性能或兼容性数据。
 
+接口统一不等于后端已经支持。真正上线前还要确认编码格式、流式语义、显存生命周期以及不同请求入口之间的行为是否一致。
 来源：[SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/62420)。
 
+从工程视角看，今天的共同主题不是再堆一个峰值数字，而是让测量、隔离和准入在边界上仍然可解释。
 ## 一句话判断
 
 部署验收要把 token pool 临界值、P99、探测曲线、缓存租户隔离、SM/CTA 约束和失败恢复一起测。只看平均 tok/s，会把这些真正能让服务卡死的条件藏掉。
