@@ -24,7 +24,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/
 translated_on: "2026-12-29"
-source_sha256: "83c7f0f06e5272854845e932f4147071f9bae24b993f4dbf1fb42a879b4e4a15"
+source_sha256: "22048350fc15ab6b759f421a4d64d2d3a1a5e82449a35093dcb37ad0add1e6e8"
 ---
 
 The latest inference work is moving toward edge conditions rather than average throughput. The cutoff is December 29 at 05:35 Beijing time; figures come from public PRs and issues, and we did not rerun hardware.
@@ -81,6 +81,8 @@ A unified interface does not mean backend support is ready. Before launch, encod
 Source: [SGLang inline MP4 input](https://github.com/sgl-project/sglang/issues/62420).
 
 The shared theme is not another peak number. It is keeping measurement, isolation and admission explainable at the boundary conditions that production actually reaches.
+This release keeps both v1 and v2 editions so readers can compare the sources, numbers and conclusions.
+
 ## The engineering read
 
 Acceptance tests should include token-pool boundaries, P99 latency, probe curves, tenant cache isolation, SM/CTA limits and recovery paths. Average tok/s alone hides the conditions that can stall a service.
