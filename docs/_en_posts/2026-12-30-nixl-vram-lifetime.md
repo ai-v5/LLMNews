@@ -1,0 +1,48 @@
+---
+title: "NIXL was still writing when PyTorch reused 128 MiB"
+date: 2026-12-30T05:35:00+08:00
+summary: "The public reproduction shows the arena returning to the allocator before RDMA READ completion, so the next allocation was overwritten."
+section: explainer
+label: "Inference Systems"
+tags: [vLLM, NIXL, RDMA, VRAM, Weight Transfer]
+demo: false
+sources:
+  - title: "vLLM issue #78793"
+    url: "https://github.com/vllm-project/vllm/issues/78793"
+  - title: "vLLM PR #78832"
+    url: "https://github.com/vllm-project/vllm/pull/78832"
+editorial_version: v2
+permalink: /en/2026/12/30/nixl-vram-lifetime/
+translated_on: "2026-12-30"
+source_sha256: "9e9967be89c282e6928cac521ffd64f850124f1b273050531a1e81feef438364"
+---
+NIXL turned a timeout into a data-integrity incident. An unfinished RDMA READ was abandoned, the receive arena returned to PyTorch, and the next allocation reused its address. The old transfer overwrote **128 MiB**, or **134,217,728 / 134,217,728 bytes (100%)**, in the public reproduction.
+
+## DMA still owned the arena
+
+NIXLConsumerAPI.get() launches asynchronous READs and keeps handles locally. A size mismatch, peer failure or stall timeout exits without draining or releasing the remaining handles. Recovery calls _drop_plan(), unpins the arena and returns its address to the allocator. deregister_memory() returns in about **0.05 ms** without waiting for active transfers.
+
+## The environment and numbers are explicit
+
+Issue #78793 uses an NVIDIA RTX PRO 5000 72GB Blackwell, driver 580.126.09, CUDA 13.0, Python 3.12.13, PyTorch 2.14.0+cu130 and a real C++ NIXL UCX backend.
+
+| Run | reused_ptr | unpin_ms | corrupted_bytes | bytes_overwritten_with_0x5A |
+|---|---|---:|---:|---:|
+| Unmodified upstream | True | 0.05 | 134217728 | 134217728 |
+| With --verify-fix | True | 0.11 | 0 | 0 |
+
+The issue records **134,217,728 / 134,217,728 bytes (100% of the 128 MiB)** overwritten. A later request may fail without a CUDA warning; IB/RoCE can surface IBV_WC_LOC_PROT_ERR.
+
+## The patch follows transfer lifetime
+
+PR #78832 validates bucket sizes before READs, retains unfinished handles after failure, waits and releases them, then clears _pulls. unpin() and close() wait for reads; an endless transfer keeps the arena and agent until process exit. Tests report **26 passed in 15.92s**, **7** new cases and **0.31–0.61s** per case. The fixed reproduction keeps reused_ptr True but records **0** corrupted bytes and about **0.11 ms** unpin.
+
+## The lifetime contract
+
+Transfer ownership must outlive the DMA operation.
+
+## Async cleanup needs its own tests
+
+A finally block alone cannot prove that PROC DMA stopped. Keep the buffer out of the general allocator until completion, or wait, quarantine or retain it when NIXL cannot cancel. Test size mismatch, peer failure, stall timeout, close/re-init and normal sync across UCX, IB/RoCE and cross-GPU paths. Sentinel buffers, handle counts and allocator reuse should be part of the check.
+
+Source: [vLLM issue #78793](https://github.com/vllm-project/vllm/issues/78793); [vLLM PR #78832](https://github.com/vllm-project/vllm/pull/78832).
