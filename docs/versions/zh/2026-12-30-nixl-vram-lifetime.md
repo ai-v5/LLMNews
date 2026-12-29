@@ -11,6 +11,12 @@ sources:
     url: "https://github.com/vllm-project/vllm/issues/78793"
   - title: "vLLM PR #78832"
     url: "https://github.com/vllm-project/vllm/pull/78832"
+layout: post
+lang: zh-CN
+version_of: /2026/12/30/nixl-vram-lifetime/
+permalink: /2026/12/30/nixl-vram-lifetime/v1/
+alternate: /en/2026/12/30/nixl-vram-lifetime/v1/
+translated_on: "2026-12-30"
 ---
 NIXL 的这个故障把超时变成了数据完整性事故：未完成的 RDMA READ 没被回收，接收 arena 却回到 PyTorch allocator；下一次分配复用同一地址后，旧传输覆盖新 tensor。公开复现里，**128 MiB** 的 **134,217,728 / 134,217,728 bytes（100%）** 被改写。
 
@@ -43,4 +49,10 @@ finally 能安排 handle 清理，却无法保证 PROC DMA 已停止。传输完
 
 测试 size mismatch、peer failure、stall timeout、close/re-init 和正常同步，检查活跃 DMA、memory registration 与 allocator reuse。还应写入 sentinel，统计 handle、arena 保留量和 allocator reuse，并覆盖 UCX、IB/RoCE 和跨 GPU。这个 issue 把异步清理竞态变成了可复现的 **128 MiB** 完整性测试。
 
-来源：[vLLM issue #78793](https://github.com/vllm-project/vllm/issues/78793)；[vLLM PR #78832](https://github.com/vllm-project/vllm/pull/78832)。\nlayout: post\nlang: zh-CN\nversion_of: /2026/12/30/nixl-vram-lifetime/\npermalink: /2026/12/30/nixl-vram-lifetime/v1/\nalternate: /en/2026/12/30/nixl-vram-lifetime/v1/\ntranslated_on: "2026-12-30"
+来源：[vLLM issue #78793](https://github.com/vllm-project/vllm/issues/78793)；[vLLM PR #78832](https://github.com/vllm-project/vllm/pull/78832)。
+layout: post
+lang: zh-CN
+version_of: /2026/12/30/nixl-vram-lifetime/
+permalink: /2026/12/30/nixl-vram-lifetime/v1/
+alternate: /en/2026/12/30/nixl-vram-lifetime/v1/
+translated_on: "2026-12-30"
