@@ -24,7 +24,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/29/ai-daily-specdecode-kv-admission/
 translated_on: "2026-12-29"
-source_sha256: "22048350fc15ab6b759f421a4d64d2d3a1a5e82449a35093dcb37ad0add1e6e8"
+source_sha256: "afff791212574cad3084700818e473d868bc5288f434304e6b2522add5843b57"
 ---
 
 The latest inference work is moving toward edge conditions rather than average throughput. The cutoff is December 29 at 05:35 Beijing time; figures come from public PRs and issues, and we did not rerun hardware.
