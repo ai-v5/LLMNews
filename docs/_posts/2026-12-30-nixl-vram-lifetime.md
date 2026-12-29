@@ -31,7 +31,7 @@ issue #78793 使用 NVIDIA RTX PRO 5000 72GB Blackwell、driver 580.126.09、CUD
 
 ## 修复跟随 transfer 生命周期
 
-修复先验证 bucket size，再发 READ；失败或超时后保留未完成 handle，等待并释放，再清理 _pulls。unpin() 与 close() 等待读完成；传输一直不结束时，arena 和 agent 留到进程结束。
+vLLM PR #78832 先验证 bucket size，再发 READ；失败或超时后保留未完成 handle，等待并释放，再清理 _pulls。unpin() 与 close() 等待读完成；传输一直不结束时，arena 和 agent 留到进程结束。
 
 测试为 **26 passed in 15.92s**，新增 **7** 个用例，单个用例耗时 **0.31–0.61s**。修复复现中 reused_ptr 仍为 True，但 corrupted_bytes 和 bytes_overwritten_with_0x5A 都是 **0**，unpin 约 **0.11 ms**。
 
