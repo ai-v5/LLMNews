@@ -43,4 +43,4 @@ finally 能安排 handle 清理，却无法保证 PROC DMA 已停止。传输完
 
 测试 size mismatch、peer failure、stall timeout、close/re-init 和正常同步，检查活跃 DMA、memory registration 与 allocator reuse。还应写入 sentinel，统计 handle、arena 保留量和 allocator reuse，并覆盖 UCX、IB/RoCE 和跨 GPU。这个 issue 把异步清理竞态变成了可复现的 **128 MiB** 完整性测试。
 
-来源：[vLLM issue #78793](https://github.com/vllm-project/vllm/issues/78793)；[vLLM PR #78832](https://github.com/vllm-project/vllm/pull/78832)。\nlayout: post\nlang: en\nversion_of: /en/2026/12/30/nixl-vram-lifetime/\npermalink: /en/2026/12/30/nixl-vram-lifetime/v1/\nalternate: /2026/12/30/nixl-vram-lifetime/v1/\ntranslated_on: "2026-12-30"\nsource_sha256: "undefined"
+来源：[vLLM issue #78793](https://github.com/vllm-project/vllm/issues/78793)；[vLLM PR #78832](https://github.com/vllm-project/vllm/pull/78832)。\nlayout: post\nlang: en\nversion_of: /en/2026/12/30/nixl-vram-lifetime/\npermalink: /en/2026/12/30/nixl-vram-lifetime/v1/\nalternate: /2026/12/30/nixl-vram-lifetime/v1/\ntranslated_on: "2026-12-30"\nsource_sha256: "824767eeffc72fecde417381a4f1ca0789fb85943076fc2e8d7629d606277cbf"
