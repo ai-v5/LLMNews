@@ -63,4 +63,4 @@ SGLang issue #62859 proposes pausing a request at a safe point, saving KV cache,
 
 ## The common state-ownership problem
 
-Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.\neditorial_version: v2\npermalink: /en/2026/12/30/nixl-vram-lifetime/\ntranslated_on: "2026-12-30"\nsource_sha256: "undefined"
+Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.\neditorial_version: v2\npermalink: /en/2026/12/30/nixl-vram-lifetime/\ntranslated_on: "2026-12-30"\nsource_sha256: "824767eeffc72fecde417381a4f1ca0789fb85943076fc2e8d7629d606277cbf"
