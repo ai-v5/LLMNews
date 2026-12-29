@@ -63,5 +63,4 @@ SGLang issue #62859 proposes pausing a request at a safe point, saving KV cache,
 
 ## The systems signal
 
-Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.\nlayout: post\nlang: en\nversion_of: /en/2026/12/30/ai-daily-state-movement/\npermalink: /en/2026/12/30/ai-daily-state-movement/v1/\nalternate: /2026/12/30/ai-daily-state-movement/v1/\ntranslated_on: "2026-12-30"\nsource_sha256: "17e351f6745ccba3c665d63b8cb798b7b6c4d9b50901adb8c53a75a09e40ffa9  /tmp/z1
-824767eeffc72fecde417381a4f1ca0789fb85943076fc2e8d7629d606277cbf  /tmp/x1"
+Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.\nlayout: post\nlang: en\nversion_of: /en/2026/12/30/ai-daily-state-movement/\npermalink: /en/2026/12/30/ai-daily-state-movement/v1/\nalternate: /2026/12/30/ai-daily-state-movement/v1/\ntranslated_on: "2026-12-30"\nsource_sha256: "17e351f6745ccba3c665d63b8cb798b7b6c4d9b50901adb8c53a75a09e40ffa9"
