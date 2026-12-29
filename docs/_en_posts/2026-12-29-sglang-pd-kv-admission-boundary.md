@@ -12,6 +12,7 @@ sources:
 editorial_version: v2
 permalink: /en/2026/12/29/sglang-pd-kv-admission-boundary/
 translated_on: "2026-12-29"
+source_sha256: "83c7f0f06e5272854845e932f4147071f9bae24b993f4dbf1fb42a879b4e4a15"
 ---
 
 SGLang's failure turns one scheduling detail into a queue-wide incident: with an 8,192-token Decode KV pool, a 7,800-token prompt makes later short requests wait 298 seconds. The fault is admission accounting, not GPU compute or networking.
@@ -37,6 +38,10 @@ After a stuck case, ten short requests alone recover within 0.5 s. The GPU is no
 The issue points to DecodePreallocator admission accounting. It adds the prompt and a full 512-token reserve even though intake has already adjusted the output space using max_new_tokens. Thus 7,600 + 512 = 8,112 fits the 8,192-token pool, while 7,800 + 512 = 8,312 does not.
 
 The proposed fix is min(reserve, max_new_tokens - len(output_ids)), reserving only what the request may still write.
+
+This kind of failure is easy to miss in averages: normal requests may look healthy, while one admission decision determines whether later requests can enter execution. A load test therefore needs to observe neighboring requests, not only the long request in isolation.
+
+The key idea in the proposed fix is not simply making the pool larger. Each stage should reserve only the future work it owns, so admission state stays aligned with actual generation progress and does not consume capacity unnecessarily.
 
 ## This is head-of-line blocking, not a full pool
 
