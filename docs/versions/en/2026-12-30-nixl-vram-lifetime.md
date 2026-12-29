@@ -40,6 +40,10 @@ The issue records **134,217,728 / 134,217,728 bytes (100% of the 128 MiB)** over
 
 PR #78832 validates bucket sizes before READs, retains unfinished handles after failure, waits and releases them, then clears _pulls. unpin() and close() wait for reads; an endless transfer keeps the arena and agent until process exit. Tests report **26 passed in 15.92s**, **7** new cases and **0.31–0.61s** per case. The fixed reproduction keeps reused_ptr True but records **0** corrupted bytes and about **0.11 ms** unpin.
 
+## The lifetime contract
+
+Transfer ownership must outlive the DMA operation.
+
 ## Production checks
 
 A finally block alone cannot prove that PROC DMA stopped. Keep the buffer out of the general allocator until completion, or wait, quarantine or retain it when NIXL cannot cancel. Test size mismatch, peer failure, stall timeout, close/re-init and normal sync across UCX, IB/RoCE and cross-GPU paths. Sentinel buffers, handle counts and allocator reuse should be part of the check.
