@@ -19,6 +19,7 @@ sources:
     url: "https://github.com/sgl-project/sglang/issues/62681"
   - title: "SGLang issue #62859"
     url: "https://github.com/sgl-project/sglang/issues/62859"
+editorial_version: v2
 ---
 过去 24 小时的主线落在状态搬运边界：显存何时能复用，长 prompt 能否少做 draft 计算，P/D 能否容纳不同 KV 格式。截点是北京时间 12 月 30 日 05:35，数字来自公开 PR 和 issue。
 
