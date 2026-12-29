@@ -25,7 +25,13 @@ version_of: /en/2026/12/30/ai-daily-state-movement/
 permalink: /en/2026/12/30/ai-daily-state-movement/v1/
 alternate: /2026/12/30/ai-daily-state-movement/v1/
 translated_on: "2026-12-30"
-source_sha256: "e44dc412a8de8960fa02c354d4bd01efca945ad649030b35fe66a6c2772ae951"
+source_sha256: "bcf595467dee098997e16bc2598e825f30ff24bb62349d2ed4cbfad3bf464234"
+layout: post
+lang: en
+version_of: /en/2026/12/30/ai-daily-state-movement/
+permalink: /en/2026/12/30/ai-daily-state-movement/v1/
+alternate: /2026/12/30/ai-daily-state-movement/v1/
+translated_on: "2026-12-30"
 ---
 The last 24 hours centered on state movement: when VRAM may be reused, whether long prompts can skip draft work, and whether P/D can carry different KV formats. Cutoff: December 30, 2026, 05:35 Beijing time; figures come from public PRs and issues.
 
@@ -70,4 +76,4 @@ SGLang issue #62859 proposes pausing a request at a safe point, saving KV cache,
 
 ## The systems signal
 
-Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.\nlayout: post\nlang: en\nversion_of: /en/2026/12/30/ai-daily-state-movement/\npermalink: /en/2026/12/30/ai-daily-state-movement/v1/\nalternate: /2026/12/30/ai-daily-state-movement/v1/\ntranslated_on: "2026-12-30"\nsource_sha256: "17e351f6745ccba3c665d63b8cb798b7b6c4d9b50901adb8c53a75a09e40ffa9"
+Serving gains depend on state ownership: NIXL controls VRAM reuse, KV offload schedules files, MTP reduces draft KV work, the P/D RFC names wire format and checkpointing preserves client progress.
