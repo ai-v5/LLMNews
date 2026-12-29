@@ -20,19 +20,13 @@ sources:
   - title: "SGLang issue #62859"
     url: "https://github.com/sgl-project/sglang/issues/62859"
 
-layout: post
-lang: zh-CN
-version_of: /2026/12/30/ai-daily-state-movement/
-permalink: /2026/12/30/ai-daily-state-movement/v1/
-alternate: /en/2026/12/30/ai-daily-state-movement/v1/
-translated_on: "2026-12-30"
-layout: post
-lang: zh-CN
-version_of: /2026/12/30/ai-daily-state-movement/
-permalink: /2026/12/30/ai-daily-state-movement/v1/
-alternate: /en/2026/12/30/ai-daily-state-movement/v1/
-translated_on: "2026-12-30"
 
+layout: post
+lang: zh-CN
+version_of: /2026/12/30/ai-daily-state-movement/
+permalink: /2026/12/30/ai-daily-state-movement/v1/
+alternate: /en/2026/12/30/ai-daily-state-movement/v1/
+translated_on: "2026-12-30"
 ---
 过去 24 小时的主线落在状态搬运边界：显存何时能复用，长 prompt 能否少做 draft 计算，P/D 能否容纳不同 KV 格式。截点是北京时间 12 月 30 日 05:35，数字来自公开 PR 和 issue。
 
@@ -78,9 +72,3 @@ SGLang issue #62859 讨论在安全点暂停请求，保存 KV cache、model/sam
 ## 判断
 
 推理系统的下一轮效率，取决于状态能否同时做到快、稳、可恢复。
-layout: post
-lang: zh-CN
-version_of: /2026/12/30/ai-daily-state-movement/
-permalink: /2026/12/30/ai-daily-state-movement/v1/
-alternate: /en/2026/12/30/ai-daily-state-movement/v1/
-translated_on: "2026-12-30"
