@@ -19,7 +19,7 @@ version_of: /en2026/12/31/llm-rsi-harness-runtime-kernel/
 permalink: /en2026/12/31/llm-rsi-harness-runtime-kernel/v1/
 alternate: /2026/12/31/llm-rsi-harness-runtime-kernel/v1/
 translated_on: "2026-12-31"
-source_sha256: "d14d5d5a6ffba80b7cad597bf7ea4b6b92c49e0acfc226407789d294ae52253e"
+source_sha256: "60dcd913dbe2072c3e298549e973c94c22f61c37602085826c896b8f306fc1ac"
 ---
 LLMRSIHarness turns “let agents keep improving” into a runtime that can be audited, recovered, and stopped. Written in Rust, the RSI (Recursive Self-Improvement) kernel puts goals, candidates, evaluation, budgets, permissions, and recovery state on one traceable path.
 
