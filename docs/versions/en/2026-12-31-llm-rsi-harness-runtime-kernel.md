@@ -15,8 +15,8 @@ sources:
     url: "https://github.com/ai-v5/LLMRSIHarness-public/blob/main/README.md"
 layout: post
 lang: en
-version_of: /en2026/12/31/llm-rsi-harness-runtime-kernel/
-permalink: /en2026/12/31/llm-rsi-harness-runtime-kernel/v1/
+version_of: /en/2026/12/31/llm-rsi-harness-runtime-kernel/
+permalink: /en/2026/12/31/llm-rsi-harness-runtime-kernel/v1/
 alternate: /2026/12/31/llm-rsi-harness-runtime-kernel/v1/
 translated_on: "2026-12-31"
 source_sha256: "60dcd913dbe2072c3e298549e973c94c22f61c37602085826c896b8f306fc1ac"
