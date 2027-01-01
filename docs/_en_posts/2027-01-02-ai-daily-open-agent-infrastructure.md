@@ -18,7 +18,7 @@ sources:
 editorial_version: v2
 permalink: /en/2027/01/02/ai-daily-open-agent-infrastructure/
 translated_on: "2027-01-02"
-source_sha256: "3b1371d585fe75205c0bae0528f1b08b4a5f2765f3b9335400eac3d7e95316dc"
+source_sha256: "f4f384b1951208e4067f597aba43e974aa7ae504b58777633410c313af2facfe"
 ---
 
 By the 05:30 Beijing cutoff on January 2, 2027, only four updates clear today’s bar, and they form a coherent systems picture: 2.66T-scale sparse models separate capacity from per-token compute, agents move tool and data discovery out of static context, execution environments retain state across steps, and specialized security models buy down task cost.
