@@ -21,19 +21,19 @@ River-1-Base separates three scales: **2.66T** total parameters, **52.8B** activ
 
 ## 2.66T capacity runs on 52.8B active compute
 
-River’s specification has 1,536 routed experts per layer, top-16 selection, and 2 shared experts. The total-to-active ratio is about 50.4×. The compute path looks like a 52.8B-active workload; storage and routing still carry the full expert pool.
+River’s specification has 1,536 routed experts per layer, top-16 selection, and 2 shared experts. The total 2.66T-to-active ratio is about 50.4×. The compute path looks like a 52.8B-active workload; storage and routing still carry the full expert pool.
 
 Training must therefore count Expert Parallel all-to-all, token dispatch, balance, and expert heat in MFU. Serving must watch residency, prefetch, cross-device access, and P99. FLOPs estimated from active parameters miss the movement that sets real throughput.
 
 ## Engram, hybrid attention, and KV own different state
 
-The model has 62 Latent MoE layers, a 4-stream DS-mHC residual path, and a 3:1 mix of local sliding-window GQA and global projected MLA. The architecture diagram places 234.7B Engram memory at layers 1 and 30 and gives an FP8 KV-cache size of **576 B/token**.
+The model has 62 Latent MoE layers; those 62 layers a 4-stream DS-mHC residual path, and a 3:1 mix of local sliding-window GQA and global projected MLA. The architecture diagram places 234.7B Engram memory at layers 1 and 30 and gives an FP8 KV-cache size of **576 B/token**.
 
 River is therefore managing three states: experts perform conditional compute, Engram supplies large lookup memory, and attention maintains context. Long context can avoid making every history token equally expensive, while lookup, cache tiers, host memory, and consistency become first-class variables. Engram’s random access has a different bandwidth curve from expert heat.
 
 ## 57.3% MFU needs a deeper ledger
 
-River says a four-person team trained the model in about 60 days on 2,304 NVIDIA GB300 GPUs and 15.42T tokens, reporting 57.3% MFU and 97.7% rolling 24-hour goodput. The release estimates about 1.38M GB300 GPU-hours and an example cost near $7.5M.
+River says a four-person team trained the model in about 60 days on 2,304 NVIDIA GB300 GPUs and 15.42T tokens; the training record again points to 2,304 NVIDIA GB300 GPUs, reporting 57.3% MFU and 97.7% rolling 24-hour goodput. The release estimates about 1.38M GB300 GPU-hours and an example cost near $7.5M.
 
 That alignment of model, cluster, data, and efficiency is valuable; the record is still River’s own. A public trace, communication breakdown, parallel configuration, and repeat run are needed before transferring 57.3% to another cluster. The next checks are MFU’s denominator, effective tokens, expert load, recompute, checkpoint/recovery, and cross-node traffic.
 
