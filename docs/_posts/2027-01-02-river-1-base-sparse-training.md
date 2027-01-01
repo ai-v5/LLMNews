@@ -44,10 +44,10 @@ River 在自家 base-to-base 表格中报告：SWE-bench Verified Func **59.91%*
 
 这类模型的 EP 目标已经从摊平专家矩阵乘，扩展到让专家池像缓存一样工作。训练与推理至少要把四组数据放在一张表里：
 
-- **路由通信**：token dispatch/combine 字节数、跨节点比例、尾部 rank、容量因子丢弃率。
-- **专家热度**：每层每专家 token 分布、top-k 波动、热点驻留时间和迁移频率。
-- **Engram 访问**：lookup 命中、HBM/主存读带宽、随机访问尾延迟，以及与 A2A、GEMM 的重叠。
-- **有效 MFU**：padding、重算、通信等待、checkpoint 和故障恢复单独记账。
+1. **路由通信**：token dispatch/combine 字节数、跨节点比例、尾部 rank、容量因子丢弃率。
+2. **专家热度**：每层每专家 token 分布、top-1/top-k 波动、热点驻留时间和迁移频率。
+3. **Engram 访问**：lookup 命中、HBM/主存读带宽、随机访问尾延迟，以及与 A2A、GEMM 的重叠。
+4. **有效 MFU**：padding、重算、通信等待、checkpoint 和故障恢复单独记账。
 
 映射到昇腾超节点时，HBM 可放热点专家和活跃 KV，DDR 或远端内存承接冷专家与条件记忆，EP A2A 要和 dispatch、GEMM、prefetch 做重叠。验收合同应同时写 active FLOPs、专家迁移字节、A2A P95、负载不均衡和每 token 的 HBM/DDR 流量。
 
