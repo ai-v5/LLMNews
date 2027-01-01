@@ -18,19 +18,19 @@ River-1-Base 的价值在于它把三个尺度拆开：**2.66T** 总参数、**5
 
 ## 2.66T 容量由 52.8B 计算驱动
 
-River 的规格表显示，每层有 1,536 个路由专家，每个 token 取 top-16，并配 2 个 shared experts。总参数与激活参数的比例约为 50.4×。计算路径接近 52.8B active，存储和路由却仍要管理完整专家池。
+River 的规格表显示，每层有 1,536 个路由专家，每个 token 取 top-16，并配 2 个 shared experts。总参数 2.66T 与激活参数的比例约为 50.4×。计算路径接近 52.8B active，存储和路由却仍要管理完整专家池。
 
 训练端因此要把 Expert Parallel 的 all-to-all、token dispatch、负载均衡和专家热度一起算进 MFU；推理端则要盯住专家驻留、预取、跨卡访问和 P99。只按 active 参数估算 FLOPs，会漏掉决定实际吞吐的搬运成本。
 
 ## Engram、混合注意力和 KV 各管一段状态
 
-模型有 62 层 Latent MoE，采用 4-stream DS-mHC 残差路径，注意力按 3:1 混合局部 sliding-window GQA 与全局 projected MLA。官方架构图把 234.7B Engram 条件记忆放在第 1 层和第 30 层，并给出 FP8 KV-cache **576 B/token**。
+模型有 62 层 Latent MoE，这 62 层采用 4-stream DS-mHC 残差路径，注意力按 3:1 混合局部 sliding-window GQA 与全局 projected MLA。官方架构图把 234.7B Engram 条件记忆放在第 1 层和第 30 层，并给出 FP8 KV-cache **576 B/token**。
 
 River 由此形成三种状态：专家负责条件计算，Engram 负责大规模查表式记忆，注意力维护上下文。长上下文可以少走一些昂贵的 dense attention，但 lookup、缓存层级、主存容量和一致性也成为新的系统变量。Engram 访问的随机性，和专家热度的带宽曲线并不相同。
 
 ## 57.3% MFU 需要继续拆账
 
-River 公开记录称，4 人团队约 60 天完成训练，使用 2,304 张 NVIDIA GB300 和 15.42T tokens，MFU 57.3%，滚动 24 小时 goodput 97.7%。发布页还估算约 1.38M GB300 GPU-hours，示例总成本约 750 万美元。
+River 公开记录称，4 人团队约 60 天完成训练，使用 2,304 张 NVIDIA GB300 和 15.42T tokens；训练记录仍指向 2,304 张 NVIDIA GB300，MFU 57.3%，滚动 24 小时 goodput 97.7%。发布页还估算约 1.38M GB300 GPU-hours，示例总成本约 750 万美元。
 
 这组数字把模型、集群、数据量和效率放到了一起，参考价值很高；证据仍来自 River 自己的记录。没有公开 trace、通信分解、并行配置与重复运行，57.3% 还不能直接迁移到别的集群。下一步应追问 MFU 分母、有效 token、专家负载分布、重算、checkpoint/恢复和跨节点通信占比。
 
