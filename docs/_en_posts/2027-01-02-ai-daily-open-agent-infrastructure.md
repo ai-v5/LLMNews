@@ -18,10 +18,10 @@ sources:
 editorial_version: v2
 permalink: /en/2027/01/02/ai-daily-open-agent-infrastructure/
 translated_on: "2027-01-02"
-source_sha256: "1d3988ba369e27fde96c1695ef50644766beb0884f5e3f4121be3a49385f0c7a"
+source_sha256: "94a1b24fb951f4c5f5a43797fe9ccb651e15730c8726a84000000000eb6027a0"
 ---
 
-Only four updates clear today’s bar, and they form a coherent systems picture: models separate capacity from per-token compute, agents move tool and data discovery out of static context, execution environments retain state across steps, and specialized security models buy down task cost.
+By the 05:30 Beijing cutoff on January 2, 2027, only four updates clear today’s bar, and they form a coherent systems picture: models separate capacity from per-token compute, agents move tool and data discovery out of static context, execution environments retain state across steps, and specialized security models buy down task cost.
 
 ## River-1-Base drives 2.66T capacity with 52.8B active
 
