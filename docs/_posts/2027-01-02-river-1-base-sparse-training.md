@@ -22,7 +22,7 @@ River 的规格表显示，每层有 1,536 个路由专家，每个 token 取 to
 
 训练端因此要把 Expert Parallel 的 all-to-all、token dispatch、负载均衡和专家热度一起算进 MFU；推理端则要盯住专家驻留、预取、跨卡访问和 P99。只按 active 参数估算 FLOPs，会漏掉决定实际吞吐的搬运成本。
 
-## Engram、混合注意力和 KV 各管一段状态
+## 62 层与 Engram、混合注意力和 KV 各管一段状态
 
 River-1-Base 有 62 层 Latent MoE，这些层采用 4-stream DS-mHC 残差路径，注意力按 3:1 混合局部 sliding-window GQA 与全局 projected MLA。官方架构图把 234.7B Engram 条件记忆放在第 1 层和第 30 层，并给出 FP8 KV-cache **576 B/token**。
 
