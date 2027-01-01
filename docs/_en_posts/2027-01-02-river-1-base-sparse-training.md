@@ -27,7 +27,7 @@ Training must therefore count Expert Parallel all-to-all, token dispatch, balanc
 
 ## Engram, hybrid attention, and KV own different state
 
-The model has 62 Latent MoE layers; those 62 layers a 4-stream DS-mHC residual path, and a 3:1 mix of local sliding-window GQA and global projected MLA. The architecture diagram places 234.7B Engram memory at layers 1 and 30 and gives an FP8 KV-cache size of **576 B/token**.
+The model has 62 Latent MoE layers with a 4-stream DS-mHC residual path, and a 3:1 mix of local sliding-window GQA and global projected MLA. The architecture diagram places 234.7B Engram memory at layers 1 and 30 and gives an FP8 KV-cache size of **576 B/token**.
 
 River is therefore managing three states: experts perform conditional compute, Engram supplies large lookup memory, and attention maintains context. Long context can avoid making every history token equally expensive, while lookup, cache tiers, host memory, and consistency become first-class variables. Engram’s random access has a different bandwidth curve from expert heat.
 
@@ -39,7 +39,7 @@ That alignment of model, cluster, data, and efficiency is valuable; the record i
 
 ## Read quality and limits together
 
-River reports, in its base-to-base table, SWE-bench Verified Func **59.91%** versus **44.40%** for DeepSeek-V4-Pro-Base, MATH 4-shot **82.18%** versus **71.24%**, GPQA Diamond Base **57.07%** versus **51.52%**, and LongBench-v2 256K **50.50%** versus **47.71%**. The comparison uses River’s harness, and the model is still a pure base model without instruction tuning or RL.
+River-1-Base reports, in its base-to-base table, SWE-bench Verified Func **59.91%** versus **44.40%** for DeepSeek-V4-Pro-Base, MATH 4-shot **82.18%** versus **71.24%**, GPQA Diamond Base **57.07%** versus **51.52%**, and LongBench-v2 256K **50.50%** versus **47.71%**. The comparison uses River’s harness, and the model is still a pure base model without instruction tuning or RL.
 
 The release gives two limits: it trails the 33T-token DeepSeek-V4-Pro-Base on closed-book recall such as SimpleQA and TriviaQA, and **25.5%** of SwiGLU units in the first twenty layers remain dormant. The evidence supports strength in code, math, science reasoning, and long documents; it does not support universal capability leadership.
 
