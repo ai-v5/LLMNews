@@ -14,7 +14,7 @@ sources:
 editorial_version: v2
 permalink: /en/2027/01/02/river-1-base-sparse-training/
 translated_on: "2027-01-02"
-source_sha256: "c7539a7d16f2a09bb7946194b273955476f8fb1ef44d530c1574f91fe19528d6"
+source_sha256: "5d37f0553b610acb997b1b113d274be37dcc3ac2e4c907b104582d2d0c683ab3"
 ---
 
 River-1-Base separates three scales: **2.66T** total parameters, **52.8B** active per token, and a 1M context. Add 1,536 routed experts and 234.7B of Engram conditional memory, and the hard problem moves from matrix size to finding, moving, caching, and balancing experts.
