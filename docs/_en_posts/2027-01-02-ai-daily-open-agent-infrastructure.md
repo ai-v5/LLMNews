@@ -23,7 +23,7 @@ source_sha256: "b092d8efa30d8ddc987a923dbd61b0a7f564c9e0cafac1f012ba9ff19d8807d7
 
 By the 05:30 Beijing cutoff on January 2, 2027, only four updates clear today’s bar, and they form a coherent systems picture: models separate capacity from per-token compute, agents move tool and data discovery out of static context, execution environments retain state across steps, and specialized security models buy down task cost.
 
-## River-1-Base drives 2.66T capacity with 52.8B active
+## River-1-Base pushes sparse capacity further
 
 River AI published River-1-Base on December 31 with **2.66T** total parameters, **52.8B** active per token, and a native 1M context. Each layer has 1,536 routed experts, top-16 selection, and Engram conditional memory. River says the run used 2,304 NVIDIA GB300 GPUs and 15.42T tokens at 57.3% MFU; those figures come from River’s own record.
 
