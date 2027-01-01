@@ -24,7 +24,7 @@ River 的规格表显示，每层有 1,536 个路由专家，每个 token 取 to
 
 ## Engram、混合注意力和 KV 各管一段状态
 
-模型有 62 层 Latent MoE，这 62 层采用 4-stream DS-mHC 残差路径，注意力按 3:1 混合局部 sliding-window GQA 与全局 projected MLA。官方架构图把 234.7B Engram 条件记忆放在第 1 层和第 30 层，并给出 FP8 KV-cache **576 B/token**。
+River-1-Base 有 62 层 Latent MoE，这些层采用 4-stream DS-mHC 残差路径，注意力按 3:1 混合局部 sliding-window GQA 与全局 projected MLA。官方架构图把 234.7B Engram 条件记忆放在第 1 层和第 30 层，并给出 FP8 KV-cache **576 B/token**。
 
 River 由此形成三种状态：专家负责条件计算，Engram 负责大规模查表式记忆，注意力维护上下文。长上下文可以少走一些昂贵的 dense attention，但 lookup、缓存层级、主存容量和一致性也成为新的系统变量。Engram 访问的随机性，和专家热度的带宽曲线并不相同。
 
@@ -36,7 +36,7 @@ River 公开记录称，4 人团队约 60 天完成训练，使用 2,304 张 NVI
 
 ## 质量结果和能力边界同时看
 
-River 在自家 base-to-base 表格中报告：SWE-bench Verified Func **59.91%** 对 DeepSeek-V4-Pro-Base 的 **44.40%**，MATH 4-shot **82.18%** 对 **71.24%**，GPQA Diamond Base **57.07%** 对 **51.52%**，LongBench-v2 256K **50.50%** 对 **47.71%**。比较使用 River 公布的相同 harness，模型本身是纯 base model，还没有 instruction tuning 或 RL。
+River-1-Base 在自家 base-to-base 表格中报告：SWE-bench Verified Func **59.91%** 对 DeepSeek-V4-Pro-Base 的 **44.40%**，MATH 4-shot **82.18%** 对 **71.24%**，GPQA Diamond Base **57.07%** 对 **51.52%**，LongBench-v2 256K **50.50%** 对 **47.71%**。比较使用 River 公布的相同 harness，模型本身是纯 base model，还没有 instruction tuning 或 RL。
 
 发布页也写出两个限制：SimpleQA、TriviaQA 等闭卷回忆落后于 33T-token 的 DeepSeek-V4-Pro-Base，前 20 层仍有 **25.5%** 的 SwiGLU 单元 dormant。公开结果更支持“代码、数学、科学推理和长文档是强项”，撑不起通用能力全面领先的结论。
 
