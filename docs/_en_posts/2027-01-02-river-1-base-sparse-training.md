@@ -14,7 +14,7 @@ sources:
 editorial_version: v2
 permalink: /en/2027/01/02/river-1-base-sparse-training/
 translated_on: "2027-01-02"
-source_sha256: "8ebda08a5392b44f0df64df20d734beb6f803a1751604413a63c27ec485dc1b4"
+source_sha256: "c7539a7d16f2a09bb7946194b273955476f8fb1ef44d530c1574f91fe19528d6"
 ---
 
 River-1-Base separates three scales: **2.66T** total parameters, **52.8B** active per token, and a 1M context. Add 1,536 routed experts and 234.7B of Engram conditional memory, and the hard problem moves from matrix size to finding, moving, caching, and balancing experts.
@@ -47,10 +47,10 @@ The release gives two limits: it trails the 33T-token DeepSeek-V4-Pro-Base on cl
 
 For this class of model, EP must spread more than expert GEMMs. Training and serving should put four data groups on one sheet:
 
-- **Routing traffic**: token dispatch/combine bytes, cross-node share, tail rank, and capacity-factor drops.
-- **Expert heat**: per-layer and per-expert token distributions, top-k volatility, hot-expert residency, and migration frequency.
-- **Engram access**: lookup hits, HBM/host-memory bandwidth, random-access tail latency, and overlap with A2A and GEMM.
-- **Effective MFU**: padding, recompute, communication wait, checkpointing, and recovery recorded separately.
+1. **Routing traffic**: token dispatch/combine bytes, cross-node share, tail rank, and capacity-factor drops.
+2. **Expert heat**: per-layer and per-expert token distributions, top-1/top-k volatility, hot-expert residency, and migration frequency.
+3. **Engram access**: lookup hits, HBM/host-memory bandwidth, random-access tail latency, and overlap with A2A and GEMM.
+4. **Effective MFU**: padding, recompute, communication wait, checkpointing, and recovery recorded separately.
 
 On an Ascend supernode, HBM can hold hot experts and active KV, while DDR or remote memory carries cold experts and conditional memory; EP A2A should overlap with dispatch, GEMM, and prefetch. The acceptance contract should include active FLOPs, expert-migration bytes, A2A P95, imbalance, and HBM/DDR bytes per token.
 
