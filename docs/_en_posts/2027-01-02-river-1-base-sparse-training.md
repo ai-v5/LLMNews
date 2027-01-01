@@ -35,7 +35,7 @@ River is therefore managing three states: experts perform conditional compute, E
 
 River says a four-person team trained the model in about 60 days on 2,304 NVIDIA GB300 GPUs and 15.42T tokens; the training record again points to 2,304 NVIDIA GB300 GPUs, reporting 57.3% MFU and 97.7% rolling 24-hour goodput. The release estimates about 1.38M GB300 GPU-hours and an example cost near $7.5M.
 
-That alignment of model, cluster, data, and efficiency is valuable; the record is still River’s own. A public trace, communication breakdown, parallel configuration, and repeat run are needed before transferring 57.3% to another cluster. The next checks are MFU’s denominator, effective tokens, expert load, recompute, checkpoint/recovery, and cross-node traffic.
+That alignment of model, cluster, data, and efficiency is valuable; the record is still River’s own. A public trace, communication breakdown, parallel configuration, and repeat run are needed before transferring 57.3% to another cluster. The same 57.3% figure still needs the MFU denominator, effective tokens, expert load, recompute, checkpoint/recovery, and cross-node traffic.
 
 ## Read quality and limits together
 
